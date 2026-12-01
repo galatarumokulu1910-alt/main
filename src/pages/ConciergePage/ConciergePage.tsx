@@ -9,6 +9,7 @@ import { submitVenueInquiry } from '../../services/formSubmissionService';
 import { VENUE_INFO, PRODUCTION_SITE_ORIGIN } from '../../config/venueInfo';
 import SEO from '../../components/SEO/SEO';
 import Breadcrumbs from '../../components/Breadcrumbs/Breadcrumbs';
+import { trackEvent } from '../../utils/analytics';
 import heroFacadeImage from '../../assets/hero-facade-wide.webp';
 import './ConciergePage.css';
 
@@ -238,7 +239,19 @@ export default function ConciergePage() {
         },
     };
 
-    const handleNext = () => setStep(prev => Math.min(3, prev + 1));
+    const handleNext = () => {
+        const nextStep = Math.min(3, step + 1);
+        if (nextStep !== step) {
+            trackEvent('venue_inquiry_step', {
+                step_number: nextStep,
+                event_type: formData.eventType || 'unspecified',
+                selected_levels: formData.selectedLevels.join(',') || 'none',
+                guest_range: formData.guestCount || 'unspecified',
+                page_lang: lang,
+            });
+        }
+        setStep(nextStep);
+    };
     const handleBack = () => setStep(prev => Math.max(1, prev - 1));
     const handleCancel = () => navigate(localizePath('/'));
 
@@ -303,6 +316,17 @@ export default function ConciergePage() {
             setSubmitErrorMessage(result.message[lang]);
             return;
         }
+        const leadPayload = {
+            lead_type: 'venue_hire',
+            event_type: formData.eventType || 'unspecified',
+            selected_levels: formData.selectedLevels.join(',') || 'none',
+            guest_range: formData.guestCount || 'unspecified',
+            has_event_date: Boolean(formData.proposedDate),
+            tech_count: formData.techRequirements.length,
+            page_lang: lang,
+        };
+        trackEvent('generate_lead', leadPayload);
+        trackEvent('venue_inquiry_submit', leadPayload);
         setSubmitted(true);
     };
 
@@ -410,7 +434,18 @@ export default function ConciergePage() {
                                             <Phone size={18} className="cp-info-item__icon" aria-hidden="true" />
                                             <div>
                                                 <span className="cp-info-item__label">{content.sidebar.phoneLabel[lang]}</span>
-                                                <a href={VENUE_INFO.contact.telephoneHref} className="cp-info-item__link" translate="no">
+                                                <a
+                                                    href={VENUE_INFO.contact.telephoneHref}
+                                                    className="cp-info-item__link"
+                                                    translate="no"
+                                                    onClick={() =>
+                                                        trackEvent('venue_contact_click', {
+                                                            contact_method: 'phone',
+                                                            placement: 'concierge_sidebar',
+                                                            page_lang: lang,
+                                                        })
+                                                    }
+                                                >
                                                     {VENUE_INFO.contact.telephoneDisplay}
                                                 </a>
                                             </div>
@@ -420,7 +455,18 @@ export default function ConciergePage() {
                                             <Mail size={18} className="cp-info-item__icon" aria-hidden="true" />
                                             <div>
                                                 <span className="cp-info-item__label">{content.sidebar.emailLabel[lang]}</span>
-                                                <a href={VENUE_INFO.contact.emailHref} className="cp-info-item__link" translate="no">
+                                                <a
+                                                    href={VENUE_INFO.contact.emailHref}
+                                                    className="cp-info-item__link"
+                                                    translate="no"
+                                                    onClick={() =>
+                                                        trackEvent('venue_contact_click', {
+                                                            contact_method: 'email',
+                                                            placement: 'concierge_sidebar',
+                                                            page_lang: lang,
+                                                        })
+                                                    }
+                                                >
                                                     {VENUE_INFO.contact.email}
                                                 </a>
                                             </div>
@@ -445,6 +491,13 @@ export default function ConciergePage() {
                                                             rel="noopener noreferrer"
                                                             className="cp-info-item__link"
                                                             style={{ textDecoration: 'underline' }}
+                                                            onClick={() =>
+                                                                trackEvent('venue_contact_click', {
+                                                                    contact_method: 'simone_catering',
+                                                                    placement: 'concierge_sidebar',
+                                                                    page_lang: lang,
+                                                                })
+                                                            }
                                                         >
                                                             {VENUE_INFO.simoneRestaurant.name[lang]}
                                                         </a>:

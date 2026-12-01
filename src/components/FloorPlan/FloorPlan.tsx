@@ -20,6 +20,7 @@ import {
     type MiceTechSpec,
 } from '../../services/dbSync';
 import { normalizeLegacyMediaUrl } from '../../config/venueInfo';
+import { trackEvent } from '../../utils/analytics';
 import './FloorPlan.css';
 
 /* ──────────────── Types ──────────────── */
@@ -239,6 +240,12 @@ export default function FloorPlan({ initialVenues, externalLoading, selectedLeve
                                         setActiveLevel(level);
                                         setPhotoIndex(0);
                                         onSelectLevel?.(level);
+                                        trackEvent('venue_floor_select', {
+                                            floor_level: level,
+                                            floor_name: room ? room.nameTr : `level_${level}`,
+                                            source: 'floor_tabs',
+                                            page_lang: l,
+                                        });
                                     }}
                                 >
                                     <span className="floor-plan-tab__level">{levelLabel(level)}</span>
@@ -287,9 +294,16 @@ export default function FloorPlan({ initialVenues, externalLoading, selectedLeve
                             <>
                                 <button
                                     className="floor-plan-carousel__arrow floor-plan-carousel__arrow--prev"
-                                    onClick={() =>
-                                        setPhotoIndex((i) => (i - 1 + currentRoom.images.length) % currentRoom.images.length)
-                                    }
+                                    onClick={() => {
+                                        const nextIdx = (photoIndex - 1 + currentRoom.images.length) % currentRoom.images.length;
+                                        setPhotoIndex(nextIdx);
+                                        trackEvent('venue_gallery_view', {
+                                            floor_level: activeLevel,
+                                            photo_index: nextIdx + 1,
+                                            total_photos: currentRoom.images.length,
+                                            page_lang: l,
+                                        });
+                                    }}
                                     type="button"
                                     aria-label={
                                         l === 'tr'
@@ -314,7 +328,16 @@ export default function FloorPlan({ initialVenues, externalLoading, selectedLeve
                                 </button>
                                 <button
                                     className="floor-plan-carousel__arrow floor-plan-carousel__arrow--next"
-                                    onClick={() => setPhotoIndex((i) => (i + 1) % currentRoom.images.length)}
+                                    onClick={() => {
+                                        const nextIdx = (photoIndex + 1) % currentRoom.images.length;
+                                        setPhotoIndex(nextIdx);
+                                        trackEvent('venue_gallery_view', {
+                                            floor_level: activeLevel,
+                                            photo_index: nextIdx + 1,
+                                            total_photos: currentRoom.images.length,
+                                            page_lang: l,
+                                        });
+                                    }}
                                     type="button"
                                     aria-label={
                                         l === 'tr'
@@ -342,7 +365,15 @@ export default function FloorPlan({ initialVenues, externalLoading, selectedLeve
                                         <button
                                             key={i}
                                             className={`floor-plan-carousel__dot ${i === photoIndex ? 'floor-plan-carousel__dot--active' : ''}`}
-                                            onClick={() => setPhotoIndex(i)}
+                                            onClick={() => {
+                                                setPhotoIndex(i);
+                                                trackEvent('venue_gallery_view', {
+                                                    floor_level: activeLevel,
+                                                    photo_index: i + 1,
+                                                    total_photos: currentRoom.images.length,
+                                                    page_lang: l,
+                                                });
+                                            }}
                                             type="button"
                                             aria-label={`${l === 'tr' ? 'Fotoğraf' : l === 'el' ? 'Φωτογραφία' : 'Photo'} ${i + 1}`}
                                             aria-current={i === photoIndex}
@@ -437,6 +468,13 @@ export default function FloorPlan({ initialVenues, externalLoading, selectedLeve
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     className="floor-plan-svg-toolbar__btn"
+                                    onClick={() =>
+                                        trackEvent('venue_floorplan_view', {
+                                            floor_level: activeLevel,
+                                            floor_plan_url: currentRoom.floorPlanSvgUrl,
+                                            page_lang: l,
+                                        })
+                                    }
                                 >
                                     <span>{labels.openPlanBtn[l]}</span>
                                     <ExternalLink size={13} aria-hidden="true" />

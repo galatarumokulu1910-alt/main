@@ -7,6 +7,7 @@ import { useI18n } from '../../i18n/I18nContext';
 import SEO from '../../components/SEO/SEO';
 import FloorPlan from '../../components/FloorPlan/FloorPlan';
 import Breadcrumbs from '../../components/Breadcrumbs/Breadcrumbs';
+import { trackEvent } from '../../utils/analytics';
 import './VenueHirePage.css';
 
 export default function VenueHirePage() {
@@ -104,6 +105,12 @@ export default function VenueHirePage() {
 
     const handleQuickInquirySubmit = (e: React.FormEvent) => {
         e.preventDefault();
+        trackEvent('venue_quick_inquiry_start', {
+            event_type: quickInquiry.type,
+            floor_level: quickInquiry.level,
+            guest_range: quickInquiry.guests,
+            page_lang: l,
+        });
         const params = new URLSearchParams({
             type: quickInquiry.type,
             level: quickInquiry.level,
@@ -258,21 +265,56 @@ export default function VenueHirePage() {
         return parts.map((part, i) => {
             if (part === 'Simone Restaurant') {
                 return (
-                    <a key={i} href={VENUE_INFO.simoneRestaurant.websiteUrl} target="_blank" rel="noopener noreferrer" style={linkStyle}>
+                    <a
+                        key={i}
+                        href={VENUE_INFO.simoneRestaurant.websiteUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        style={linkStyle}
+                        onClick={() =>
+                            trackEvent('venue_contact_click', {
+                                contact_method: 'simone_catering',
+                                placement: 'venue_hire_faq',
+                                page_lang: l,
+                            })
+                        }
+                    >
                         Simone Restaurant
                     </a>
                 );
             }
             if (part === '+90 212 244 86 36') {
                 return (
-                    <a key={i} href={VENUE_INFO.contact.telephoneHref} style={linkStyle}>
+                    <a
+                        key={i}
+                        href={VENUE_INFO.contact.telephoneHref}
+                        style={linkStyle}
+                        onClick={() =>
+                            trackEvent('venue_contact_click', {
+                                contact_method: 'phone',
+                                placement: 'venue_hire_faq',
+                                page_lang: l,
+                            })
+                        }
+                    >
                         +90 212 244 86 36
                     </a>
                 );
             }
             if (part === 'info@galatarumokulu.org') {
                 return (
-                    <a key={i} href={VENUE_INFO.contact.emailHref} style={linkStyle}>
+                    <a
+                        key={i}
+                        href={VENUE_INFO.contact.emailHref}
+                        style={linkStyle}
+                        onClick={() =>
+                            trackEvent('venue_contact_click', {
+                                contact_method: 'email',
+                                placement: 'venue_hire_faq',
+                                page_lang: l,
+                            })
+                        }
+                    >
                         info@galatarumokulu.org
                     </a>
                 );
@@ -691,6 +733,12 @@ export default function VenueHirePage() {
                                 onClick={() => {
                                     const lvl = Number(venue.level) || 1;
                                     setSelectedFloorLevel(lvl);
+                                    trackEvent('venue_floor_select', {
+                                        floor_level: lvl,
+                                        floor_name: venue.title_tr || `level_${lvl}`,
+                                        source: 'gallery_card',
+                                        page_lang: l,
+                                    });
                                     document.getElementById('venue-floor-plan-tabs')?.scrollIntoView({
                                         behavior: 'smooth',
                                         block: 'start',
@@ -753,25 +801,13 @@ export default function VenueHirePage() {
                             target="_blank"
                             rel="noopener noreferrer"
                             className="venue-cta__btn"
-                            onClick={() => {
-                                const w = window as unknown as {
-                                    gtag?: (...args: unknown[]) => void;
-                                    dataLayer?: Array<Record<string, unknown>>;
-                                };
-                                if (typeof w.gtag === 'function') {
-                                    w.gtag('event', 'media_kit_download', {
-                                        page_lang: l,
-                                        link_url: '/medya-kiti',
-                                    });
-                                } else {
-                                    w.dataLayer = w.dataLayer || [];
-                                    w.dataLayer.push({
-                                        event: 'media_kit_download',
-                                        page_lang: l,
-                                        link_url: '/medya-kiti',
-                                    });
-                                }
-                            }}
+                            onClick={() =>
+                                trackEvent('media_kit_download', {
+                                    link_url: '/medya-kiti',
+                                    placement: 'venue_hire_media_kit',
+                                    page_lang: l,
+                                })
+                            }
                         >
                             {l === 'tr'
                                 ? 'Medya Kitini İndir (Google Drive) ↗'
@@ -797,7 +833,19 @@ export default function VenueHirePage() {
                                 : 'With its monumental 19th-century neoclassical architecture, high-ceilinged halls, and timeless atmosphere, the Galata Greek School Cultural Center hosts unforgettable gatherings — from international biennials and contemporary art exhibitions to prestigious conferences and exclusive receptions.'}
                     </p>
                     <div className="venue-cta__actions">
-                        <Link to={localizePath('/bize-ulasin')} className="venue-cta__btn">{t('hero.cta')}</Link>
+                        <Link
+                            to={localizePath('/bize-ulasin')}
+                            className="venue-cta__btn"
+                            onClick={() =>
+                                trackEvent('venue_contact_click', {
+                                    contact_method: 'cta_button',
+                                    placement: 'venue_hire_closing_cta',
+                                    page_lang: l,
+                                })
+                            }
+                        >
+                            {t('hero.cta')}
+                        </Link>
                         <Link to={localizePath('/gecmis-etkinlikler')} className="venue-cta__phone">
                             {lang === 'tr' ? 'Geçmiş Etkinlikleri İnceleyin →' : lang === 'el' ? 'Δείτε Παρελθούσες Εκδηλώσεις →' : 'Explore Past Events →'}
                         </Link>
