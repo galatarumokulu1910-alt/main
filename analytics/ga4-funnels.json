@@ -28,7 +28,7 @@
                 { "funnelEventFilter": { "eventName": "page_view" } },
                 {
                   "funnelFieldFilter": {
-                    "fieldName": "pagePath",
+                    "fieldName": "pageLocation",
                     "stringFilter": { "matchType": "CONTAINS", "value": "/mekan-kiralama" }
                   }
                 }
@@ -57,7 +57,7 @@
                 { "funnelEventFilter": { "eventName": "page_view" } },
                 {
                   "funnelFieldFilter": {
-                    "fieldName": "pagePath",
+                    "fieldName": "pageLocation",
                     "stringFilter": { "matchType": "CONTAINS", "value": "/bize-ulasin" }
                   }
                 }
@@ -94,7 +94,7 @@
                 { "funnelEventFilter": { "eventName": "page_view" } },
                 {
                   "funnelFieldFilter": {
-                    "fieldName": "pagePath",
+                    "fieldName": "pageLocation",
                     "stringFilter": { "matchType": "CONTAINS", "value": "/mekan-kiralama" }
                   }
                 }
@@ -110,7 +110,7 @@
                 { "funnelEventFilter": { "eventName": "page_view" } },
                 {
                   "funnelFieldFilter": {
-                    "fieldName": "pagePath",
+                    "fieldName": "pageLocation",
                     "stringFilter": { "matchType": "CONTAINS", "value": "/bize-ulasin" }
                   }
                 }
@@ -140,7 +140,7 @@
                 { "funnelEventFilter": { "eventName": "page_view" } },
                 {
                   "funnelFieldFilter": {
-                    "fieldName": "pagePath",
+                    "fieldName": "pageLocation",
                     "stringFilter": { "matchType": "CONTAINS", "value": "/mekan-kiralama" }
                   }
                 }
@@ -198,13 +198,13 @@
                     "expressions": [
                       {
                         "funnelFieldFilter": {
-                          "fieldName": "pagePath",
+                          "fieldName": "pageLocation",
                           "stringFilter": { "matchType": "CONTAINS", "value": "/tarihce" }
                         }
                       },
                       {
                         "funnelFieldFilter": {
-                          "fieldName": "pagePath",
+                          "fieldName": "pageLocation",
                           "stringFilter": { "matchType": "CONTAINS", "value": "/gecmis-etkinlikler" }
                         }
                       }
@@ -232,13 +232,13 @@
                     "expressions": [
                       {
                         "funnelFieldFilter": {
-                          "fieldName": "pagePath",
+                          "fieldName": "pageLocation",
                           "stringFilter": { "matchType": "CONTAINS", "value": "/mekan-kiralama" }
                         }
                       },
                       {
                         "funnelFieldFilter": {
-                          "fieldName": "pagePath",
+                          "fieldName": "pageLocation",
                           "stringFilter": { "matchType": "CONTAINS", "value": "/bize-ulasin" }
                         }
                       }
