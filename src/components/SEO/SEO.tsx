@@ -55,6 +55,7 @@ export default function SEO({
     // Check if the current document was pre-rendered for this exact route path
     let prerenderTitle: string | null = null;
     let prerenderDescription: string | null = null;
+    let hasMatchingPrerenderLd = false;
     if (typeof document !== 'undefined') {
         const prerenderRouteEl = document.querySelector('meta[name="prerender-route"]');
         const prerenderRouteVal = prerenderRouteEl?.getAttribute('content');
@@ -63,6 +64,7 @@ export default function SEO({
                 document.querySelector('meta[name="prerender-title"]')?.getAttribute('content') || null;
             prerenderDescription =
                 document.querySelector('meta[name="prerender-description"]')?.getAttribute('content') || null;
+            hasMatchingPrerenderLd = Boolean(document.querySelector('script[data-prerender-ld="true"]'));
         }
     }
 
@@ -149,11 +151,11 @@ export default function SEO({
     const effectiveNoIndex = noindex || isAdminRoute;
     const robotsContent = effectiveNoIndex ? 'noindex, nofollow' : 'index, follow';
 
-    // Remove static prerendered JSON-LD once React Helmet mounts its live schema so rendered DOM has a single canonical block
+    // Remove stale static prerendered JSON-LD when navigating client-side to a different route
     useEffect(() => {
-        if (!aiSchema || typeof document === 'undefined') return;
+        if (hasMatchingPrerenderLd || typeof document === 'undefined') return;
         document.querySelectorAll('script[data-prerender-ld="true"]').forEach((el) => el.remove());
-    }, [aiSchema, currentRoutePath]);
+    }, [hasMatchingPrerenderLd, currentRoutePath]);
 
     return (
         <Helmet>
@@ -188,8 +190,8 @@ export default function SEO({
             <meta name="twitter:description" content={description} />
             <meta name="twitter:image" content={image} />
 
-            {/* AI SEO Schema (JSON-LD) */}
-            {aiSchema && (
+            {/* AI SEO Schema (JSON-LD) — skip duplicate injection when matching prerendered JSON-LD is already in <head> */}
+            {aiSchema && !hasMatchingPrerenderLd && (
                 <script
                     type="application/ld+json"
                     dangerouslySetInnerHTML={{ __html: JSON.stringify(aiSchema) }}

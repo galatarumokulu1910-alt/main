@@ -1396,7 +1396,7 @@ function run() {
     fs.writeFileSync(path.join(distDir, '404.html'), notFoundHtml, 'utf8');
 
     // 6. Write public/sitemap.xml & dist/sitemap.xml
-    const lastmod = '2026-11-18';
+    const lastmod = new Date().toISOString().slice(0, 10);
     const xmlLines = [
         '<?xml version="1.0" encoding="UTF-8"?>',
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"',
