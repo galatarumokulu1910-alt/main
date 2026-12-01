@@ -1,4 +1,4 @@
-import { Suspense, lazy, useState, useEffect, type ComponentType, type ReactNode } from 'react';
+import { Suspense, lazy, useState, useEffect, useRef, type ComponentType, type ReactNode } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { Helmet, HelmetProvider } from 'react-helmet-async';
 import { I18nProvider, useI18n } from './i18n/I18nContext';
@@ -163,6 +163,31 @@ function AppLayout() {
   );
 }
 
+function RouteAnalyticsTracker() {
+  const location = useLocation();
+  const { lang } = useI18n();
+  const isFirstRender = useRef(true);
+
+  useEffect(() => {
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      return;
+    }
+    if (/^\/((en|el)\/)?admin(\/|$)/.test(location.pathname)) return;
+    const w = window as unknown as { dataLayer?: Array<Record<string, unknown>> };
+    w.dataLayer = w.dataLayer || [];
+    w.dataLayer.push({
+      event: 'page_view',
+      page_path: `${location.pathname}${location.search}`,
+      page_location: window.location.href,
+      page_title: document.title,
+      page_lang: lang || 'tr',
+    });
+  }, [location.pathname, location.search, lang]);
+
+  return null;
+}
+
 function App() {
   return (
     <ThemeProvider>
@@ -170,6 +195,7 @@ function App() {
         <I18nProvider>
           <HelmetProvider>
             <ScrollToTop />
+            <RouteAnalyticsTracker />
             <AppLayout />
           </HelmetProvider>
         </I18nProvider>

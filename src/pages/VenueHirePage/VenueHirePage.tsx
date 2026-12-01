@@ -753,6 +753,15 @@ export default function VenueHirePage() {
                             target="_blank"
                             rel="noopener noreferrer"
                             className="venue-cta__btn"
+                            onClick={() => {
+                                const w = window as unknown as { dataLayer?: Array<Record<string, unknown>> };
+                                w.dataLayer = w.dataLayer || [];
+                                w.dataLayer.push({
+                                    event: 'media_kit_download',
+                                    page_lang: l,
+                                    link_url: '/medya-kiti',
+                                });
+                            }}
                         >
                             {l === 'tr'
                                 ? 'Medya Kitini İndir (Google Drive) ↗'
