@@ -754,13 +754,23 @@ export default function VenueHirePage() {
                             rel="noopener noreferrer"
                             className="venue-cta__btn"
                             onClick={() => {
-                                const w = window as unknown as { dataLayer?: Array<Record<string, unknown>> };
-                                w.dataLayer = w.dataLayer || [];
-                                w.dataLayer.push({
-                                    event: 'media_kit_download',
-                                    page_lang: l,
-                                    link_url: '/medya-kiti',
-                                });
+                                const w = window as unknown as {
+                                    gtag?: (...args: unknown[]) => void;
+                                    dataLayer?: Array<Record<string, unknown>>;
+                                };
+                                if (typeof w.gtag === 'function') {
+                                    w.gtag('event', 'media_kit_download', {
+                                        page_lang: l,
+                                        link_url: '/medya-kiti',
+                                    });
+                                } else {
+                                    w.dataLayer = w.dataLayer || [];
+                                    w.dataLayer.push({
+                                        event: 'media_kit_download',
+                                        page_lang: l,
+                                        link_url: '/medya-kiti',
+                                    });
+                                }
                             }}
                         >
                             {l === 'tr'

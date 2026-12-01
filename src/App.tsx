@@ -174,10 +174,11 @@ function RouteAnalyticsTracker() {
       return;
     }
     if (/^\/((en|el)\/)?admin(\/|$)/.test(location.pathname)) return;
+    // Push SPA navigation metadata for GTM triggers (GA4 Enhanced Measurement auto-tracks history page_view)
     const w = window as unknown as { dataLayer?: Array<Record<string, unknown>> };
     w.dataLayer = w.dataLayer || [];
     w.dataLayer.push({
-      event: 'page_view',
+      event: 'spa_route_change',
       page_path: `${location.pathname}${location.search}`,
       page_location: window.location.href,
       page_title: document.title,
