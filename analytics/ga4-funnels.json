@@ -80,6 +80,53 @@
       ]
     },
     {
+      "id": "gro_venue_lead_simple",
+      "name": "GRO — Simplified Venue Lead Funnel",
+      "active": true,
+      "openFunnel": false,
+      "note": "Supplementary simplified lead funnel capturing visitors who move from /mekan-kiralama to /bize-ulasin and submit generate_lead without interacting with floor tabs, gallery, or floor plan.",
+      "steps": [
+        {
+          "name": "1. Venue Page View",
+          "filterExpression": {
+            "andGroup": {
+              "expressions": [
+                { "funnelEventFilter": { "eventName": "page_view" } },
+                {
+                  "funnelFieldFilter": {
+                    "fieldName": "pagePath",
+                    "stringFilter": { "matchType": "CONTAINS", "value": "/mekan-kiralama" }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "2. Inquiry Page View",
+          "filterExpression": {
+            "andGroup": {
+              "expressions": [
+                { "funnelEventFilter": { "eventName": "page_view" } },
+                {
+                  "funnelFieldFilter": {
+                    "fieldName": "pagePath",
+                    "stringFilter": { "matchType": "CONTAINS", "value": "/bize-ulasin" }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "3. Confirmed Lead",
+          "filterExpression": {
+            "funnelEventFilter": { "eventName": "generate_lead" }
+          }
+        }
+      ]
+    },
+    {
       "id": "gro_media_kit",
       "name": "GRO — Press & Media Kit Funnel",
       "active": true,
