@@ -402,9 +402,9 @@ function buildCommonHeaders(contentType, extra = {}) {
         'Content-Type': contentType,
         'Access-Control-Allow-Origin': '*',
         'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS',
-        'Cache-Control': `public, max-age=3600, s-maxage=${CACHE_TTL_SECONDS}, stale-while-revalidate=${STALE_TTL_SECONDS}`,
-        'CDN-Cache-Control': `public, max-age=${CACHE_TTL_SECONDS}, stale-while-revalidate=${STALE_TTL_SECONDS}`,
-        'Vercel-CDN-Cache-Control': `public, max-age=${CACHE_TTL_SECONDS}, stale-while-revalidate=${STALE_TTL_SECONDS}`,
+        'Cache-Control': `public, max-age=3600, s-maxage=${CACHE_TTL_SECONDS}, stale-while-revalidate=${STALE_TTL_SECONDS}, stale-if-error=${STALE_TTL_SECONDS}`,
+        'CDN-Cache-Control': `public, max-age=${CACHE_TTL_SECONDS}, stale-while-revalidate=${STALE_TTL_SECONDS}, stale-if-error=${STALE_TTL_SECONDS}`,
+        'Vercel-CDN-Cache-Control': `public, max-age=${CACHE_TTL_SECONDS}, stale-while-revalidate=${STALE_TTL_SECONDS}, stale-if-error=${STALE_TTL_SECONDS}`,
         ...extra,
     };
 }

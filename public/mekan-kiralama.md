@@ -17,7 +17,9 @@
 
 - **Trifaze Elektrik & AV Altyapısı:** Kat 1 ve Kat 3’te `3×63A`, Kat 2’de `3×32A` trifaze enerji panoları; müze standardında ray aydınlatma; çift yönlü (Doğu/Batı) engelli erişimli asansörler.
 - **Tarihi Doku Koruma Protokolü:** Yapı 2. derece tescilli tarihi eserdir. Tüm sahne, ses/ışık (AV), dekor ve yükleme-boşaltma süreçlerinde duvar, tavan, ahşap veya zemin yüzeylerine çivi, vida, dübel veya yapıştırıcı uygulanamaz; kurulumlar zemin koruyuculu, zeminden destekli (freestanding) sistemlerle yapılır.
-- **Catering & İkram:** Kat 1’de 11,10 m² servis mutfağı ve iki açık hava avlusu (28 m² + 37 m²) bulunur; ayrıca binanın teras katında bağımsız olarak hizmet veren **Simone Restaurant** (https://www.simoneistanbul.com/) üzerinden etkinliklere doğrudan catering sağlanabilir.
+- **Catering & İkram:** Kat 1’de 11,10 m² servis mutfağı, harici catering firmaları için ayrı hazırlık alanı ve iki açık hava avlusu (28 m² + 37 m²) bulunur; ayrıca binanın teras katında bağımsız olarak hizmet veren **Simone Restaurant** (https://www.simoneistanbul.com/) üzerinden etkinliklere doğrudan catering sağlanabilir.
+- **Destek & Ek Alanlar:** Kat 1’de piyanolu ve kilitli dolaplı **Sanatçı Odası / Kulis** yer alır; ayrıca etkinlik ve sergi kiralamaları için opsiyonel **Asma Kat Galeri Ek Alanı** mevcuttur. *(Giriş holü kiralama kapsamına dahil değildir.)*
+- **Basın & Medya Kiti (Yüksek Çözünürlüklü Mekân Fotoğrafları):** https://galatarumokulu.org/medya-kiti
 
 ## Konum ve Ulaşım
 

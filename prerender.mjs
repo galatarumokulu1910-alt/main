@@ -494,6 +494,52 @@ function buildInstitutionalSchema(canonicalUrl, basePath = '', lang = 'tr') {
             openingHours: 'Tu-Sa 10:00-18:00',
             maximumAttendeeCapacity: 850,
             hasMap: 'https://maps.app.goo.gl/PjFPYqEuqGoSXb178',
+            image: `${PRODUCTION_SITE_ORIGIN}/images/venue/kat1-01-buyuk-salon.webp`,
+            photo: [
+                {
+                    '@type': 'ImageObject',
+                    contentUrl: `${PRODUCTION_SITE_ORIGIN}/images/venue/kat1-01-buyuk-salon.webp`,
+                    name: 'Level 1 Multipurpose Grand Hall — Galata Greek School Cultural Center',
+                },
+                {
+                    '@type': 'ImageObject',
+                    contentUrl: `${PRODUCTION_SITE_ORIGIN}/images/venue/kat1-02-ana-fuaye-cini-zemin.webp`,
+                    name: 'Level 1 Main Foyer & Mosaic Tiles',
+                },
+                {
+                    '@type': 'ImageObject',
+                    contentUrl: `${PRODUCTION_SITE_ORIGIN}/images/venue/kat1-05-sanatci-odasi-kulis.webp`,
+                    name: 'Level 1 Artist Green Room & Backstage Lounge',
+                },
+                {
+                    '@type': 'ImageObject',
+                    contentUrl: `${PRODUCTION_SITE_ORIGIN}/images/venue/kat2-01-ust-balkon-buyuk-salon-panorama.webp`,
+                    name: 'Level 2 U-Shaped Upper Gallery Balcony',
+                },
+                {
+                    '@type': 'ImageObject',
+                    contentUrl: `${PRODUCTION_SITE_ORIGIN}/images/venue/kat3-01-sergi-salonlari-enfilade.webp`,
+                    name: 'Level 3 Enfilade Exhibition Galleries',
+                },
+                {
+                    '@type': 'ImageObject',
+                    contentUrl: `${PRODUCTION_SITE_ORIGIN}/images/venue/asmakat-01-galeri-ek-alan-perspektif.webp`,
+                    name: 'Optional Mezzanine Gallery Extension',
+                },
+                {
+                    '@type': 'ImageObject',
+                    contentUrl: `${PRODUCTION_SITE_ORIGIN}/images/venue/buyout-01-tarihi-ana-merdiven.webp`,
+                    name: 'Historic Double-Flight Main Staircase',
+                },
+            ],
+            subjectOf: {
+                '@type': 'DigitalDocument',
+                name: 'Galata Rum Okulu — Press & Venue Hire Media Kit (High-Resolution Photos)',
+                description:
+                    'Official high-resolution architectural and event space photography archive of all rentable floors for MICE agencies, event planners, curators, and press.',
+                url: `${PRODUCTION_SITE_ORIGIN}/medya-kiti`,
+                inLanguage: ['tr', 'en', 'el'],
+            },
             floorSize: {
                 '@type': 'QuantitativeValue',
                 value: 1060,
@@ -532,6 +578,11 @@ function buildInstitutionalSchema(canonicalUrl, basePath = '', lang = 'tr') {
                     '@type': 'LocationFeatureSpecification',
                     name: 'AV & Three-Phase Power',
                     value: '3×63A (Levels 1 & 3) and 3×32A (Level 2) 3-Phase AV Panels',
+                },
+                {
+                    '@type': 'LocationFeatureSpecification',
+                    name: 'Catering & Backstage Facilities',
+                    value: 'Rooftop Simone Restaurant catering, dedicated Level 1 external caterer prep kitchen, Level 1 artist green room with piano & lockers, and optional mezzanine gallery extension',
                 },
                 {
                     '@type': 'LocationFeatureSpecification',
@@ -1047,6 +1098,8 @@ function run() {
               </table>
               <h3>Konum ve Ulaşım Mesafeleri</h3>
               <p>Galataport İstanbul liman ve otoparkına 400 m (5 dk yürüyüş), Tophane T1 Tramvay İstasyonu’na 250 m (3 dk yürüyüş), Karaköy İskelesi ve Tarihi Tünel hattına 500 m (6 dk yürüyüş) mesafededir. Mekan ziyareti ve teklif için <a href="/bize-ulasin">Bize Ulaşın</a> sayfasından başvurabilirsiniz.</p>
+              <h3>Destek Alanları, Basın &amp; Medya Kiti</h3>
+              <p>1. katta piyanolu sanatçı odası/kulis ve Simone Restaurant dışında harici catering ile çalışıldığında kullanılabilen hazırlık mutfağı alanı bulunur; ayrıca kiralama için opsiyonel asma kat galeri ek alanı sunulmaktadır. Tüm kiralanabilir katların yüksek çözünürlüklü profesyonel fotoğraflarına <a href="/medya-kiti">Galata Rum Okulu Basın &amp; Medya Kiti (Google Drive)</a> üzerinden erişebilirsiniz.</p>
             </section>`;
         }
         if (lang === 'el') {
@@ -1067,6 +1120,8 @@ function run() {
               </table>
               <h3>Τοποθεσία &amp; Πρόσβαση</h3>
               <p>Σε απόσταση 400 m από το Galataport, 250 m από τον σταθμό τραμ T1 Tophane και 500 m από την αποβάθρα Καράκιοϊ.</p>
+              <h3>Βοηθητικοί Χώροι &amp; Press / Media Kit</h3>
+              <p>Διατίθενται αίθουσα καλλιτεχνών/παρασκήνιο με πιάνο, χώρος προετοιμασίας για εξωτερικό catering και προαιρετική γκαλερί ημιωρόφου. Για φωτογραφίες υψηλής ανάλυσης των διαθέσιμων χώρων, επισκεφθείτε το <a href="/medya-kiti?lang=el">Press &amp; Media Kit (Google Drive)</a>.</p>
             </section>`;
         }
         return `<section>
@@ -1086,6 +1141,8 @@ function run() {
           </table>
           <h3>Location &amp; Transport Distances</h3>
           <p>Situated 400 m (5-min walk) from Galataport Istanbul Cruise Terminal, 250 m (3-min walk) from Tophane T1 Tram Station, and 500 m (6-min walk) from Karaköy Ferry Terminal &amp; Tünel Funicular. Contact our team via <a href="/en/bize-ulasin">Contact Us</a> to schedule a venue visit or request a proposal.</p>
+          <h3>Support Spaces &amp; Press / Media Kit</h3>
+          <p>Level 1 includes a daylit artist green room with piano and lockers plus a dedicated prep kitchen for external caterers (alongside rooftop Simone Restaurant catering), with an optional mezzanine gallery rental extension. Download high-resolution venue photographs via our <a href="/medya-kiti?lang=en">Press &amp; Media Kit (Google Drive)</a>.</p>
         </section>`;
     };
 

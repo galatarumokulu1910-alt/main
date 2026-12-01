@@ -97,7 +97,10 @@ It is at **Kemeraltı Caddesi No:25, 34425 Karaköy, Beyoğlu, Istanbul** — a 
 The Cultural Center and exhibition halls are open **Tuesday through Saturday** and closed on **Sunday and Monday**. For exact daily exhibition hours, contact `+90 212 244 86 36` or `info@galatarumokulu.org`.
 
 ### How is catering arranged for galas and corporate receptions?
-Level 1 features an 11.10 m² catering service kitchen and two open-air courtyards (28 m² + 37 m²). Organizers may also arrange direct in-house catering through rooftop **Simone Restaurant** (https://www.simoneistanbul.com/).
+Level 1 features an 11.10 m² service kitchen, a dedicated preparation area for external caterers, a daylit Artist Green Room (with piano and lockers), and two open-air courtyards (28 m² + 37 m²). Organizers may also arrange direct in-house catering through rooftop **Simone Restaurant** (https://www.simoneistanbul.com/), and optionally add the **Mezzanine Gallery Extension** for expanded reception or exhibition setups.
+
+### Where can I download high-resolution venue photos and the Press / Media Kit?
+Event planners, MICE agencies, curators, and press can access the full high-resolution architectural photo archive of all rentable spaces directly via https://galatarumokulu.org/medya-kiti (redirects to the official Google Drive Press & Media Kit).
 
 ### How do I request a venue hire proposal or schedule a site visit?
 Submit an inquiry via https://galatarumokulu.org/bize-ulasin (TR), https://galatarumokulu.org/en/bize-ulasin (EN), or https://galatarumokulu.org/el/bize-ulasin (EL), or reach the venue office at `+90 212 244 86 36` / `info@galatarumokulu.org`.
@@ -108,6 +111,8 @@ Submit an inquiry via https://galatarumokulu.org/bize-ulasin (TR), https://galat
 
 - [Ana Sayfa (TR)](https://galatarumokulu.org/) | [Home (EN)](https://galatarumokulu.org/en) | [Αρχική (EL)](https://galatarumokulu.org/el)
 - [Mekan Kiralama (TR)](https://galatarumokulu.org/mekan-kiralama) | [Venue Hire (EN)](https://galatarumokulu.org/en/mekan-kiralama) | [Ενοικίαση Χώρου (EL)](https://galatarumokulu.org/el/mekan-kiralama)
+- [Press & Media Kit — High-Resolution Venue Photos](https://galatarumokulu.org/medya-kiti)
+- [Public Events & Exhibitions Feed (JSON / RSS / iCal)](https://galatarumokulu.org/events.json) | [RSS](https://galatarumokulu.org/events.xml) | [iCal](https://galatarumokulu.org/events.ics)
 - [Geçmiş Etkinlikler (TR)](https://galatarumokulu.org/gecmis-etkinlikler) | [Past Events (EN)](https://galatarumokulu.org/en/gecmis-etkinlikler) | [Παρελθούσες Εκδηλώσεις (EL)](https://galatarumokulu.org/el/gecmis-etkinlikler)
 - [Tarihçe (TR)](https://galatarumokulu.org/tarihce) | [History (EN)](https://galatarumokulu.org/en/tarihce) | [Ιστορία (EL)](https://galatarumokulu.org/el/tarihce)
 - [AMMF (TR)](https://galatarumokulu.org/ammf) | [AMMF (EN)](https://galatarumokulu.org/en/ammf) | [AMMF (EL)](https://galatarumokulu.org/el/ammf)

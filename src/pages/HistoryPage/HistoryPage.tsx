@@ -352,6 +352,19 @@ export default function HistoryPage() {
                 el: 'Οι ιστορικοί λίθινοι τοίχοι και οι πλίνθινες καμάρες που αποκαλύφθηκαν, συντηρήθηκαν και εντάχθηκαν στο πολιτιστικό κέντρο.',
             },
         },
+        {
+            src: '/images/venue/tarihce-mermer-giris-merdiveni.webp',
+            title: {
+                tr: 'Tarihi Giriş Holü ve Mermer Merdiven',
+                en: 'Historic Entrance Hall & Marble Staircase',
+                el: 'Ιστορική Είσοδος & Μαρμάρινο Κλιμακοστάσιο',
+            },
+            desc: {
+                tr: '1910 neoklasik yapının özgün mermer basamakları, taş korkulukları ve ferforje işçiliğiyle korunan tarihi giriş holü.',
+                en: 'The conserved 1910 neoclassical entrance hall featuring original carved marble steps, stone balustrades, and wrought-iron railings.',
+                el: 'Η διατηρημένη νεοκλασική είσοδος του 1910 με τα αυθεντικά μαρμάρινα σκαλοπάτια, τα λίθινα κιγκλιδώματα και τη σιδηρουργία.',
+            },
+        },
     ];
 
     const historyFaqItems = [

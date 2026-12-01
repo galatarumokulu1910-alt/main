@@ -309,6 +309,57 @@ export default function VenueHirePage() {
                             "description": "Monumental 1910 neoclassical heritage venue in Karaköy, Beyoğlu, Istanbul offering 1,060 m² of net event space across 3 floors (up to 850 guests) for MICE conferences, global brand launches, corporate gala dinners, fashion shows, and international art exhibitions.",
                             "url": pageUrl,
                             "image": `${PRODUCTION_SITE_ORIGIN}/images/venue/kat1-01-buyuk-salon.webp`,
+                            "photo": [
+                                {
+                                    "@type": "ImageObject",
+                                    "contentUrl": `${PRODUCTION_SITE_ORIGIN}/images/venue/kat1-01-buyuk-salon.webp`,
+                                    "name": "Level 1 Multipurpose Grand Hall — Galata Greek School Cultural Center",
+                                    "caption": "227 m² double-height (6.26 m) neoclassical Grand Hall with original patterned floor tiles for conferences, galas, and exhibitions."
+                                },
+                                {
+                                    "@type": "ImageObject",
+                                    "contentUrl": `${PRODUCTION_SITE_ORIGIN}/images/venue/kat1-02-ana-fuaye-cini-zemin.webp`,
+                                    "name": "Level 1 Main Foyer & Marble Steps",
+                                    "caption": "100 m² mosaic-tiled main foyer opening into the Level 1 Grand Hall."
+                                },
+                                {
+                                    "@type": "ImageObject",
+                                    "contentUrl": `${PRODUCTION_SITE_ORIGIN}/images/venue/kat1-05-sanatci-odasi-kulis.webp`,
+                                    "name": "Artist Green Room & Backstage Lounge",
+                                    "caption": "Daylit Level 1 artist and VIP speaker green room with piano and private lockers."
+                                },
+                                {
+                                    "@type": "ImageObject",
+                                    "contentUrl": `${PRODUCTION_SITE_ORIGIN}/images/venue/kat2-01-ust-balkon-buyuk-salon-panorama.webp`,
+                                    "name": "Level 2 U-Shaped Upper Gallery Balcony",
+                                    "caption": "2nd-floor neoclassical U-shaped balcony overlooking the Grand Hall."
+                                },
+                                {
+                                    "@type": "ImageObject",
+                                    "contentUrl": `${PRODUCTION_SITE_ORIGIN}/images/venue/kat3-01-sergi-salonlari-enfilade.webp`,
+                                    "name": "Level 3 Interconnected Enfilade Exhibition Galleries",
+                                    "caption": "458 m² 3rd-floor exhibition galleries with historic timber joinery and museum lighting."
+                                },
+                                {
+                                    "@type": "ImageObject",
+                                    "contentUrl": `${PRODUCTION_SITE_ORIGIN}/images/venue/asmakat-01-galeri-ek-alan-perspektif.webp`,
+                                    "name": "Optional Mezzanine Gallery Extension",
+                                    "caption": "Additional contemporary mezzanine gallery space available for venue hire extensions."
+                                },
+                                {
+                                    "@type": "ImageObject",
+                                    "contentUrl": `${PRODUCTION_SITE_ORIGIN}/images/venue/buyout-01-tarihi-ana-merdiven.webp`,
+                                    "name": "Historic Double-Flight Main Staircase",
+                                    "caption": "1910 neoclassical double-flight staircase connecting the event levels."
+                                }
+                            ],
+                            "subjectOf": {
+                                "@type": "DigitalDocument",
+                                "name": "Galata Rum Okulu — Press & Venue Hire Media Kit (High-Resolution Photos)",
+                                "description": "Official high-resolution architectural and event space photography archive of all rentable floors for MICE agencies, event planners, curators, and press.",
+                                "url": `${PRODUCTION_SITE_ORIGIN}/medya-kiti`,
+                                "inLanguage": ["tr", "en", "el"]
+                            },
                             "maximumAttendeeCapacity": 850,
                             "openingHours": "Tu-Sa 10:00-18:00",
                             "hasMap": VENUE_INFO.contact.mapsUrl,
@@ -339,7 +390,8 @@ export default function VenueHirePage() {
                                 { "@type": "LocationFeatureSpecification", "name": "Seated Gala Dinner Capacity", "value": "450 Guests (Buyout) / 220 (Level 3) / 160 (Level 1) / 90 (Level 2)" },
                                 { "@type": "LocationFeatureSpecification", "name": "AV & Three-Phase Power", "value": "3×63A (Levels 1 & 3) and 3×32A (Level 2) 3-Phase AV Panels" },
                                 { "@type": "LocationFeatureSpecification", "name": "Accessibility", "value": "Dual East & West Accessible Elevators" },
-                                { "@type": "LocationFeatureSpecification", "name": "Catering Facilities", "value": "Level 1 Service Kitchen & Rooftop Simone Restaurant Catering" },
+                                { "@type": "LocationFeatureSpecification", "name": "Catering Facilities", "value": "Rooftop Simone Restaurant Catering or Dedicated Level 1 Prep Kitchen for External Caterers" },
+                                { "@type": "LocationFeatureSpecification", "name": "Backstage & Support Spaces", "value": "Level 1 Artist Green Room (with Piano & Lockers) and Optional Mezzanine Gallery Extension" },
                                 { "@type": "LocationFeatureSpecification", "name": "Heritage Protection Classification", "value": "2nd-Degree Registered Historic Monument (2. Derece Tarihi Eser) — Sensitive Non-Invasive Setup Required" }
                             ],
                             "hasOfferCatalog": {
@@ -661,8 +713,9 @@ export default function VenueHirePage() {
                 )}
 
                 {hasMediaKitLink && (
-                    <div
+                    <section
                         id="medya-kiti"
+                        aria-labelledby="medya-kiti-heading"
                         style={{
                             marginTop: 'var(--space-10)',
                             padding: '1.5rem 1.75rem',
@@ -677,19 +730,22 @@ export default function VenueHirePage() {
                         }}
                     >
                         <div style={{ maxWidth: '62ch' }}>
-                            <strong style={{ display: 'block', fontFamily: 'var(--font-serif)', fontSize: '1.15rem', marginBottom: '0.3rem', color: 'var(--color-ink)' }}>
+                            <h3
+                                id="medya-kiti-heading"
+                                style={{ fontFamily: 'var(--font-serif)', fontSize: '1.15rem', fontWeight: 600, margin: '0 0 0.3rem', color: 'var(--color-ink)' }}
+                            >
                                 {l === 'tr'
-                                    ? 'Yüksek Çözünürlüklü Mekân Fotoğraf Arşivi & Medya Kiti'
+                                    ? 'Basın & Medya Kiti — Yüksek Çözünürlüklü Mekân Fotoğraf Arşivi'
                                     : l === 'el'
-                                      ? 'Αρχείο Φωτογραφιών Υψηλής Ανάλυσης & Press Kit'
-                                      : 'High-Resolution Venue Photo Archive & Media Kit'}
-                            </strong>
+                                      ? 'Press & Media Kit — Αρχείο Φωτογραφιών Χώρων Υψηλής Ανάλυσης'
+                                      : 'Press & Media Kit — High-Resolution Venue Photo Archive'}
+                            </h3>
                             <p style={{ margin: 0, fontSize: '0.92rem', lineHeight: 1.6, color: 'var(--color-inscription)' }}>
                                 {l === 'tr'
-                                    ? 'Etkinlik planlama, sunum ve basın kullanımı için tüm kiralanabilir katların profesyonel çekimlerine Google Drive üzerinden erişebilirsiniz.'
+                                    ? 'MICE etkinlik planlama, kurumsal sunumlar ve basın yayınları için tüm kiralanabilir katların profesyonel çekimlerine Google Drive medya kitimizden erişebilirsiniz.'
                                     : l === 'el'
-                                      ? 'Αποκτήστε πρόσβαση σε όλες τις επαγγελματικές φωτογραφίες των διαθέσιμων χώρων μέσω Google Drive για παρουσιάσεις και Τύπο.'
-                                      : 'Access the full collection of professional architectural photographs of all rentable floors via Google Drive for event proposals and press.'}
+                                      ? 'Αποκτήστε πρόσβαση σε όλες τις επαγγελματικές φωτογραφίες των διαθέσιμων χώρων μέσω του Google Drive Press & Media Kit για παρουσιάσεις MICE και Τύπο.'
+                                      : 'Access the official high-resolution architectural photo archive of all rentable event floors via our Google Drive Press & Media Kit for MICE proposals and press.'}
                             </p>
                         </div>
                         <a
@@ -699,12 +755,12 @@ export default function VenueHirePage() {
                             className="venue-cta__btn"
                         >
                             {l === 'tr'
-                                ? 'Tüm Fotoğrafları İndir (Google Drive) ↗'
+                                ? 'Medya Kitini İndir (Google Drive) ↗'
                                 : l === 'el'
-                                  ? 'Λήψη Φωτογραφιών (Google Drive) ↗'
-                                  : 'Download All Photos (Google Drive) ↗'}
+                                  ? 'Λήψη Media Kit (Google Drive) ↗'
+                                  : 'Download Media Kit (Google Drive) ↗'}
                         </a>
-                    </div>
+                    </section>
                 )}
             </div>
 

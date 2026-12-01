@@ -189,7 +189,9 @@ export const CANONICAL_VENUE_MICE_DATA: Record<number, CanonicalVenueMiceConfig>
         thumbnail_images: [
             '/images/venue/kat1-02-ana-fuaye-cini-zemin.webp',
             '/images/venue/kat1-03-buyuk-salon-tas-duvar.webp',
+            '/images/venue/kat1-07-buyuk-salon-genis-perspektif.webp',
             '/images/venue/kat1-04-buyuk-salon-sahne-tiyatro.webp',
+            '/images/venue/tarihce-mermer-giris-merdiveni.webp',
             '/images/venue/kat1-05-sanatci-odasi-kulis.webp',
             '/images/venue/kat1-06-harici-catering-hazirlik-alani.webp',
         ],
@@ -269,9 +271,12 @@ export const CANONICAL_VENUE_MICE_DATA: Record<number, CanonicalVenueMiceConfig>
         image_url: '/images/venue/kat2-01-ust-balkon-buyuk-salon-panorama.webp',
         thumbnail_images: [
             '/images/venue/kat2-02-ust-balkon-sahne-perspektif.webp',
+            '/images/venue/kat2-09-ust-balkon-tas-duvar-aci.webp',
             '/images/venue/kat2-03-ust-kat-sergi-salonu.webp',
+            '/images/venue/kat2-08-ust-salon-genis-aci.webp',
             '/images/venue/kat2-04-balkon-ahsap-cam-bolme.webp',
             '/images/venue/kat2-05-merkez-fuaye-asansor.webp',
+            '/images/venue/kat2-07-merdiven-fuaye-perspektif.webp',
             '/images/venue/kat2-06-lambrili-toplanti-salonu.webp',
         ],
         techSpecs: {
@@ -351,9 +356,11 @@ export const CANONICAL_VENUE_MICE_DATA: Record<number, CanonicalVenueMiceConfig>
         thumbnail_images: [
             '/images/venue/kat3-02-genis-kose-galeri-salonu.webp',
             '/images/venue/kat3-03-dogal-isikli-galeri.webp',
+            '/images/venue/kat3-07-sergi-salonu-genis.webp',
             '/images/venue/kat3-04-neoklasik-uclu-pencere-salonu.webp',
             '/images/venue/kat3-05-cok-amacli-sergi-salonu.webp',
             '/images/venue/kat3-06-merkez-fuaye-koridor.webp',
+            '/images/venue/kat3-08-fuaye-kapilar-koridor.webp',
         ],
         techSpecs: {
             ceilingHeight: {
