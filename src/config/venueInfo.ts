@@ -622,7 +622,7 @@ export const STATIC_PAGE_SEO: Record<string, StaticPageSeoSpec> = {
         },
         h1: {
             tr: 'Asırlık Mimari, Zamansız Prestij',
-            en: 'Centuries of Architecture, Timeless Prestige',
+            en: 'A Century of Architecture, Timeless Prestige',
             el: 'Αρχιτεκτονική Ενός Αιώνα, Διαχρονικό Κύρος',
         },
         description: {

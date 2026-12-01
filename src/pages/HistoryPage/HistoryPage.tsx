@@ -83,6 +83,10 @@ export default function HistoryPage() {
             title: 'Επαναλειτουργία ως Νηπιαγωγείο',
             desc: 'Το διδακτήριο επαναλειτουργεί αποκλειστικά ως Νηπιαγωγείο την περίοδο 2000–2007.',
         },
+        'Yalnızca Anaokulu Dönemi ile Yeniden Açılış': {
+            title: 'Επαναλειτουργία ως Νηπιαγωγείο',
+            desc: 'Το διδακτήριο επαναλειτουργεί αποκλειστικά ως Νηπιαγωγείο την περίοδο 2000–2007.',
+        },
         'Restorasyon Projesi': {
             title: 'Μελέτη Αποκατάστασης',
             desc: 'Εκπονείται ολοκληρωμένη μελέτη αποκατάστασης για τη διαφύλαξη της ιστορικής φυσιογνωμίας του κτιρίου.',
@@ -104,6 +108,10 @@ export default function HistoryPage() {
             desc: 'Ξεκινούν οι εργασίες της εκτεταμένης αρχιτεκτονικής αποκατάστασης του κτιρίου υπό τη διεύθυνση του αρχιτέκτονα Murat Tabanlıoğlu (Tabanlıoğlu Architects).',
         },
         'AMMF İşbirliği & Yeniden Açılış': {
+            title: 'Χορηγία AMMF & Επαναλειτουργία',
+            desc: 'Μετά την ολοκλήρωση της αποκατάστασης με την ευγενική χορηγία του Ιδρύματος Αθανασίου και Μαρίνας Μαρτίνου (AMMF), η Αστική Σχολή Γαλατά επαναλειτουργεί ως σύγχρονο Πολιτιστικό Κέντρο.',
+        },
+        'AMMF İş Birliği & Yeniden Açılış': {
             title: 'Χορηγία AMMF & Επαναλειτουργία',
             desc: 'Μετά την ολοκλήρωση της αποκατάστασης με την ευγενική χορηγία του Ιδρύματος Αθανασίου και Μαρίνας Μαρτίνου (AMMF), η Αστική Σχολή Γαλατά επαναλειτουργεί ως σύγχρονο Πολιτιστικό Κέντρο.',
         },
@@ -134,8 +142,8 @@ export default function HistoryPage() {
 
     const content = {
         hero: {
-            title1: { tr: cms.get('hero_title1', l, '140 Yıllık'), en: cms.get('hero_title1', 'en', '140 Years of'), el: cms.get('hero_title1', 'el', '140 Χρόνια') },
-            title2: { tr: cms.get('hero_title2', l, 'Tarih'), en: cms.get('hero_title2', 'en', 'History'), el: cms.get('hero_title2', 'el', 'Ιστορίας') },
+            title1: { tr: cms.get('hero_title1', 'tr', '140 Yıllık'), en: cms.get('hero_title1', 'en', '140 Years of'), el: cms.get('hero_title1', 'el', '140 Χρόνια') },
+            title2: { tr: cms.get('hero_title2', 'tr', 'Tarih'), en: cms.get('hero_title2', 'en', 'History'), el: cms.get('hero_title2', 'el', 'Ιστορίας') },
             subtitle: {
                 tr: cms.get('hero_subtitle', 'tr', 'Galata\'nın kalbinde neoklasik tarih, akademik mükemmellik ve kültürel dönüşümün 140 yılı.'),
                 en: cms.get('hero_subtitle', 'en', '140 years of neoclassical history, academic excellence, and cultural transformation in the heart of Galata.'),
@@ -182,7 +190,7 @@ export default function HistoryPage() {
                 el: cms.get('restoration_p2', 'el', 'Η Αστική Σχολή Γαλατά φιλοδοξεί να λειτουργήσει ως μια ανοιχτή εστία τέχνης και παιδείας στην Κωνσταντινούπολη.')
             },
             p3: {
-                tr: 'Okulun fiziki yapısı, 1903 ve 1958 yıllarına ait iki dönemlik restitüsyon projesi temel alınarak; deprem yönetmeliğine uygun yapısal güçlendirme, yangın ve koruma önlemleri, çağdaş iklimlendirme altyapısı ve katlar arası engelsiz erişimi sağlayan çift yönlü asansör ile merdiven kovaları eklenerek yeniden tasarlanmıştır. Sokak kotundan erişilen sol taraftaki iki dükkan alanı birleştirilerek ana girişle bağlantılı akışkan bir giriş fuayesine dönüştürülmüş; Çok Amaçlı Büyük Salon’un iki yanındaki avlular ise açık hava fuaye alanları olarak yeniden kurgulanmıştır.',
+                tr: 'Okulun fiziki yapısı, 1903 ve 1958 yıllarına ait iki dönemlik restitüsyon projesi temel alınarak; deprem yönetmeliğine uygun yapısal güçlendirme, yangın ve koruma önlemleri, çağdaş iklimlendirme altyapısı ve katlar arası engelsiz erişimi sağlayan çift yönlü asansör ile merdiven kovaları eklenerek yeniden tasarlanmıştır. Sokak kotundan erişilen sol taraftaki iki dükkân alanı birleştirilerek ana girişle bağlantılı akışkan bir giriş fuayesine dönüştürülmüş; Çok Amaçlı Büyük Salon’un iki yanındaki avlular ise açık hava fuaye alanları olarak yeniden kurgulanmıştır.',
                 en: 'Based on two-period restitution projects from 1903 and 1958, the building’s physical structure was comprehensively redesigned with seismic reinforcement, fire and conservation systems, contemporary climate control, and dual accessible elevators and staircases. On the street level, two adjacent shop spaces to the left of the main entrance were unified into a fluid entrance foyer connected to the main hall, while the two courtyards flanking the Multipurpose Grand Hall were reconfigured as open-air foyer spaces.',
                 el: 'Με βάση τις μελέτες αρχιτεκτονικής ανασύστασης δύο περιόδων (1903 και 1958), η κτιριακή δομή του διδακτηρίου επανασχεδιάστηκε με αντισεισμική ενίσχυση, συστήματα πυρασφάλειας και προστασίας, σύγχρονο κλιματισμό, καθώς και διπλούς ανελκυστήρες ΑμεΑ και κλιμακοστάσια για την απρόσκοπτη πρόσβαση μεταξύ των ορόφων. Στο επίπεδο του δρόμου, οι δύο χώροι καταστημάτων αριστερά της κύριας εισόδου ενοποιήθηκαν σε ένα ενιαίο φουαγιέ συνδεδεμένο με την κύρια είσοδο, ενώ οι δύο εσωτερικές αυλές εκατέρωθεν της Μεγάλης Αίθουσας Πολλαπλών Χρήσεων διαμορφώθηκαν ως υπαίθριοι χώροι φουαγιέ.',
             },
@@ -529,10 +537,12 @@ export default function HistoryPage() {
                                 "location": {
                                     "@type": ["Place", "LandmarksOrHistoricalBuildings"],
                                     "name": VENUE_INFO.institutionName.en,
-                                    "containsPlace": {
-                                        "@type": "Archive",
-                                        "name": "Istanbul Greek Community Archive"
-                                    }
+                                    ...(ARCHIVE_PUBLIC_ENABLED ? {
+                                        "containsPlace": {
+                                            "@type": "Archive",
+                                            "name": "Istanbul Greek Community Archive"
+                                        }
+                                    } : {})
                                 }
                             }
                         },
@@ -565,7 +575,7 @@ export default function HistoryPage() {
                             transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
                         >
                             <span className="hp-header__eyebrow">
-                                {l === 'tr' ? 'Kurumsal Tarihçe — Est. 1885' : l === 'el' ? 'Ιστορία της Σχολής — Ιδρ. 1885' : 'Institutional History — Est. 1885'}
+                                {l === 'tr' ? 'Kurumsal Tarihçe — Kuruluş 1885' : l === 'el' ? 'Ιστορία της Σχολής — Ιδρ. 1885' : 'Institutional History — Est. 1885'}
                             </span>
                             <h1 className="hp-header__title">
                                 {content.hero.title1[l]} <span className="hp-header__title-italic">{content.hero.title2[l]}</span>

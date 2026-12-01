@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '../../services/supabaseClient';
 import { enrichVenueEventsWithMiceSpecs } from '../../services/dbSync';
-import { PRODUCTION_SITE_ORIGIN, VENUE_INFO, normalizeLegacyMediaUrl } from '../../config/venueInfo';
+import { ARCHIVE_PUBLIC_ENABLED, PRODUCTION_SITE_ORIGIN, VENUE_INFO, normalizeLegacyMediaUrl } from '../../config/venueInfo';
 import { Link, useNavigate } from 'react-router-dom';
 import { useI18n } from '../../i18n/I18nContext';
 import SEO from '../../components/SEO/SEO';
@@ -82,7 +82,7 @@ export default function VenueHirePage() {
         {
             point: {
                 tr: 'Bina Girişi & Engelsiz Erişim',
-                en: 'Main Entrance & Accessible Access',
+                en: 'Main Entrance & Step-Free Access',
                 el: 'Κεντρική Είσοδος & Πρόσβαση ΑμεΑ',
             },
             distance: {
@@ -447,11 +447,13 @@ export default function VenueHirePage() {
                                     { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "International Art Exhibitions, Biennials & Curatorial Programs" } }
                                 ]
                             },
-                            "containsPlace": {
-                                "@type": "Archive",
-                                "name": "Istanbul Greek Community Archive",
-                                "description": "Historical archive preserving documents, photographs, and educational records of the Greek community of Istanbul."
-                            },
+                            ...(ARCHIVE_PUBLIC_ENABLED ? {
+                                "containsPlace": {
+                                    "@type": "Archive",
+                                    "name": "Istanbul Greek Community Archive",
+                                    "description": "Historical archive preserving documents, photographs, and educational records of the Greek community of Istanbul."
+                                }
+                            } : {}),
                             "sameAs": [
                                 "https://www.instagram.com/galatarumokulukulturmerkezi/",
                                 "https://tr.wikipedia.org/wiki/Galata_Rum_İlkokulu",
@@ -564,7 +566,7 @@ export default function VenueHirePage() {
                                         <td>250</td>
                                         <td>160</td>
                                         <td>120 / 60</td>
-                                        <td>6,26 m</td>
+                                        <td>{l === 'en' ? '6.26 m' : '6,26 m'}</td>
                                     </tr>
                                     <tr>
                                         <td><strong>{l === 'tr' ? 'Kat 2 — 3 Sergi ve Toplantı Salonu, Fuaye & Balkon' : l === 'el' ? '2ος Όροφος — 3 Αίθουσες, Φουαγιέ & Εξώστης' : 'Level 2 — 3 Exhibition & Seminar Halls & Balcony'}</strong></td>
@@ -573,7 +575,7 @@ export default function VenueHirePage() {
                                         <td>140</td>
                                         <td>90</td>
                                         <td>100 / 75</td>
-                                        <td>4,11 m</td>
+                                        <td>{l === 'en' ? '4.11 m' : '4,11 m'}</td>
                                     </tr>
                                     <tr>
                                         <td><strong>{l === 'tr' ? 'Kat 3 — 9 Sergi Salonu & Merkez Fuaye' : l === 'el' ? '3ος Όροφος — 9 Αίθουσες Εκθέσεων & Φουαγιέ' : 'Level 3 — 9 Exhibition Galleries & Central Foyer'}</strong></td>
@@ -582,16 +584,16 @@ export default function VenueHirePage() {
                                         <td>320</td>
                                         <td>220</td>
                                         <td>180 / 80</td>
-                                        <td>3,97 m</td>
+                                        <td>{l === 'en' ? '3.97 m' : '3,97 m'}</td>
                                     </tr>
                                     <tr className="venue-matrix__row--highlight">
                                         <td><strong>{l === 'tr' ? 'Tüm Etkinlik Katları (Kat 1 + 2 + 3)' : l === 'el' ? 'Όλοι οι Όροφοι Εκδηλώσεων (1 + 2 + 3)' : 'All Event Floors Combined (Levels 1 + 2 + 3)'}</strong></td>
-                                        <td><strong>1.060 m²</strong></td>
+                                        <td><strong>{l === 'en' ? '1,060 m²' : '1.060 m²'}</strong></td>
                                         <td><strong>850</strong></td>
                                         <td><strong>650</strong></td>
                                         <td><strong>450</strong></td>
                                         <td><strong>300 / 150</strong></td>
-                                        <td><strong>3,97 – 6,26 m</strong></td>
+                                        <td><strong>{l === 'en' ? '3.97 – 6.26 m' : '3,97 – 6,26 m'}</strong></td>
                                     </tr>
                                 </tbody>
                             </table>

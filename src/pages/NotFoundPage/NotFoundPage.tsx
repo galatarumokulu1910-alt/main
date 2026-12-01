@@ -9,7 +9,7 @@ const copy = {
     tr: {
         eyebrow: 'HATA 404 · SAYFA BULUNAMADI',
         title: 'Aradığınız Sayfa Bulunamadı',
-        desc: 'Ulaşmaya çalıştığınız bağlantı kaldırılmış, taşınmış veya geçersiz bir adrese işaret ediyor olabilir. Aşağıdaki bağlantıları kullanarak Galata Rum Okulu Vakfı - Kültür Merkezi arşiv ve mekan sayfalarına dönebilirsiniz.',
+        desc: 'Ulaşmaya çalıştığınız bağlantı kaldırılmış, taşınmış veya geçersiz bir adrese işaret ediyor olabilir. Aşağıdaki bağlantıları kullanarak Galata Rum Okulu Vakfı - Kültür Merkezi sayfalarına dönebilirsiniz.',
         homeBtn: 'Ana Sayfaya Dön',
         venueBtn: 'Mekan Kiralama',
         archiveLink: 'Dijital Arşiv →',

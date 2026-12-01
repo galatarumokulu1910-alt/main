@@ -31,7 +31,7 @@ const content = {
             el: 'Ίδρυμα Αθανασίου και Μαρίνας Μαρτίνου (AMMF)'
         },
         quote: {
-            tr: '"Entelektüel mirasın restorasyonu yoluyla neoklasik İstanbul\'un mirasını korumak."',
+            tr: '"Entelektüel mirasın ihyası yoluyla neoklasik İstanbul’un hafızasını yaşatmak."',
             en: '"Preserving the legacy of neoclassical Istanbul through the restoration of intellectual heritage."',
             el: '«Διαφυλάσσοντας την παρακαταθήκη της νεοκλασικής Κωνσταντινούπολης μέσα από την αναβίωση της πνευματικής της κληρονομιάς.»'
         },
@@ -41,12 +41,12 @@ const content = {
             el: 'Το Κοινωφελές Ίδρυμα Αθανασίου και Μαρίνας Μαρτίνου (AMMF)'
         },
         p1Rest: {
-            tr: ', bu neoklasik simge yapının kapsamlı restorasyonunda ve vizyoner dönüşümünde çok önemli bir rol oynamıştır. Onların bağlılığı, Galata Rum Okulu\'nun gelecek nesiller için canlı bir kültürel mekan olarak kalmasını sağlamaktadır.',
+            tr: ', bu neoklasik simge yapının kapsamlı restorasyonunda ve vizyoner dönüşümünde çok önemli bir rol oynamıştır. Vakfın bu vizyoner desteği, Galata Rum Okulu\'nun gelecek nesiller için canlı bir kültürel mekan olarak kalmasını sağlamaktadır.',
             en: ' has played a crucial role in the comprehensive restoration and visionary transformation of this neoclassical landmark. Their dedication ensures that the Galata Greek School remains a vibrant cultural venue for future generations.',
             el: ' συνέβαλε καθοριστικά στην πλήρη αποκατάσταση και τη σύγχρονη επαναλειτουργία αυτού του νεοκλασικού τοπόσημου. Χάρη στη γενναιόδωρη στήριξή του, η Αστική Σχολή Γαλατά αποτελεί στις μέρες μας έναν ζωντανό χώρο πολιτισμού για τις επόμενες γενιές.'
         },
         p2: {
-            tr: 'Titiz bir mimari koruma sayesinde vakıf, okulun 140 yıllık tarihini modern çağın talepleriyle birleştirerek şehrin kalbinde sanat, arşivler ve akademik diyalog için bir sığınak yarattı.',
+            tr: 'Titiz bir mimari koruma sayesinde vakıf, okulun 140 yıllık tarihini modern çağın talepleriyle birleştirerek şehrin kalbinde sanat, arşiv ve akademik diyalog için yaşayan bir buluşma alanı oluşturdu.',
             en: 'Through meticulous architectural preservation, the foundation has merged the school\'s 140-year history with the demands of the modern era, creating a sanctuary for art, archives, and academic dialogue in the heart of the city.',
             el: 'Μέσα από την υποδειγματική αρχιτεκτονική αποκατάσταση, η ιστορική διαδρομή 140 ετών της Σχολής συνδέθηκε αρμονικά με τις απαιτήσεις της σύγχρονης εποχής, δημιουργώντας έναν φιλόξενο χώρο τέχνης, αρχειακής έρευνας και επιστημονικού διαλόγου στην καρδιά της Πόλης.'
         },
@@ -83,9 +83,9 @@ const content = {
         ]
     },
     partnership: {
-        title: { tr: 'Kurumsal Ortaklık', en: 'Corporate Partnership', el: 'Θεσμική Σύμπραξη' },
+        title: { tr: 'Kurumsal Ortaklık', en: 'Institutional Partnership', el: 'Θεσμική Σύμπραξη' },
         desc: {
-            tr: 'Galata Rum Okulu ile AMMF arasındaki işbirliği, özel-kamu mirası yönetimi için bir model teşkil etmektedir. Hem somut (bina) hem de somut olmayan (eğitim geçmişi) unsurlara odaklanarak, okulun İstanbul\'un entelektüel dokusuna katkı sağlamaya devam etmesini sağlıyoruz.',
+            tr: 'Galata Rum Okulu ile AMMF arasındaki iş birliği, özel-kamu mirası yönetimi için bir model teşkil etmektedir. Hem somut (bina) hem de somut olmayan (eğitim geçmişi) unsurlara odaklanarak, okulun İstanbul\'un entelektüel dokusuna katkı sağlamaya devam etmesini sağlıyoruz.',
             en: 'The collaboration between the Galata Greek School and AMMF serves as a model for private-public heritage management. By focusing on both tangible (the building) and intangible (educational history) elements, we ensure that the school continues to contribute to Istanbul\'s intellectual fabric.',
             el: 'Η σύμπραξη μεταξύ της Αστικής Σχολής Γαλατά και του Ιδρύματος Αθανασίου και Μαρίνας Μαρτίνου (AMMF) αποτελεί πρότυπο διαφύλαξης της πολιτιστικής κληρονομιάς. Αναδεικνύοντας τόσο το υλικό μνημείο (το ιστορικό διδακτήριο) όσο και την άυλη παρακαταθήκη του (την εκπαιδευτική και κοινοτική μνήμη), η Σχολή συνεχίζει να εμπλουτίζει την πνευματική και πολιτιστική ζωή της Κωνσταντινούπολης.'
         },

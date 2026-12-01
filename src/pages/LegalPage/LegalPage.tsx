@@ -82,7 +82,7 @@ const LEGAL_CONTENT: Record<LegalDocType, LegalDocument> = {
                 },
                 bullets: {
                     tr: [
-                        'Mekan kiralama, sergi, konferans ve kültürel işbirliği taleplerinin değerlendirilmesi ve yanıtlanması,',
+                        'Mekan kiralama, sergi, konferans ve kültürel iş birliği taleplerinin değerlendirilmesi ve yanıtlanması,',
                         'Kültür-sanat etkinlikleri, sergiler ve sempozyumlar hakkında bilgilendirme yapılması,',
                         'Dijital arşiv ve akademik araştırma başvurularının yürütülmesi,',
                         'Vakıf faaliyetlerinin ilgili mevzuata ve yasal yükümlülüklere uygun olarak yerine getirilmesi.',

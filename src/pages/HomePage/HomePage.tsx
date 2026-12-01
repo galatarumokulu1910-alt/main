@@ -308,7 +308,7 @@ export default function HomePage() {
                             <p>
                                 {cms.get('history_p1', lang,
                                     lang === 'tr'
-                                        ? 'Galata Rum Okulu, Osmanlı İmparatorluğu\'nun modernleşme sürecinde Rum topluluğunun gerçekleştirdiği eğitim kurumları içindeki en önemli yerlerden biridir.'
+                                        ? 'Galata Rum Okulu, Osmanlı İmparatorluğu\'nun modernleşme sürecinde Rum topluluğunun kurduğu eğitim kurumları arasında en önemlilerinden biridir.'
                                         : lang === 'el'
                                             ? 'Η Αστική Σχολή Γαλατά συγκαταλέγεται στα σημαντικότερα εκπαιδευτικά καθιδρύματα που ίδρυσε η ομογένεια κατά την περίοδο του εκσυγχρονισμού της Οθωμανικής Αυτοκρατορίας.'
                                             : 'The Galata Greek School is one of the most important educational institutions established by the Greek community during the modernization process of the Ottoman Empire.'
@@ -331,12 +331,12 @@ export default function HomePage() {
                     </div>
                     <div className="hp-history__gallery">
                         <div className="hp-history__gallery-col hp-history__gallery-col--offset">
-                            <img src="/images/homepage/detail-1.webp" alt="Galata Greek School Historic Neoclassical Architectural Details" className="hp-history__photo hp-history__photo--sm" loading="lazy" width="400" height="300" />
-                            <img src="/images/homepage/detail-2.webp" alt="Galata Greek School Grand Historical Staircase Detail" className="hp-history__photo hp-history__photo--lg" loading="lazy" width="400" height="500" />
+                            <img src="/images/homepage/detail-1.webp" alt={lang === 'tr' ? 'Galata Rum Okulu tarihi neoklasik mimari detayları' : lang === 'el' ? 'Ιστορικές νεοκλασικές αρχιτεκτονικές λεπτομέρειες της Αστικής Σχολής Γαλατά' : 'Galata Greek School Historic Neoclassical Architectural Details'} className="hp-history__photo hp-history__photo--sm" loading="lazy" width="400" height="300" />
+                            <img src="/images/homepage/detail-2.webp" alt={lang === 'tr' ? 'Galata Rum Okulu tarihi ana merdiven detayı' : lang === 'el' ? 'Λεπτομέρεια από το ιστορικό κεντρικό κλιμακοστάσιο της Αστικής Σχολής Γαλατά' : 'Galata Greek School Grand Historical Staircase Detail'} className="hp-history__photo hp-history__photo--lg" loading="lazy" width="400" height="500" />
                         </div>
                         <div className="hp-history__gallery-col">
-                            <img src="/images/homepage/detail-3.webp" alt="Galata Greek School Heritage Event Space Interior" className="hp-history__photo hp-history__photo--lg" loading="lazy" width="400" height="500" />
-                            <img src="/images/homepage/detail-4.webp" alt="Galata Greek School Heritage Exhibition Venue Floor Detail" className="hp-history__photo hp-history__photo--sm" loading="lazy" width="400" height="300" />
+                            <img src="/images/homepage/detail-3.webp" alt={lang === 'tr' ? 'Galata Rum Okulu tarihi etkinlik ve sergi salonu iç mekânı' : lang === 'el' ? 'Εσωτερικός χώρος εκδηλώσεων και εκθέσεων της Αστικής Σχολής Γαλατά' : 'Galata Greek School Heritage Event Space Interior'} className="hp-history__photo hp-history__photo--lg" loading="lazy" width="400" height="500" />
+                            <img src="/images/homepage/detail-4.webp" alt={lang === 'tr' ? 'Galata Rum Okulu sergi salonu özgün zemin detayı' : lang === 'el' ? 'Αυθεντικές λεπτομέρειες δαπέδου των εκθεσιακών αιθουσών της Αστικής Σχολής Γαλατά' : 'Galata Greek School Heritage Exhibition Venue Floor Detail'} className="hp-history__photo hp-history__photo--sm" loading="lazy" width="400" height="300" />
                         </div>
                     </div>
                 </div>
@@ -345,7 +345,7 @@ export default function HomePage() {
             {/* ══════ SPLIT SECTION — Architecture Statement ══════ */}
             <section className="hp-split">
                 <div className="hp-split__image">
-                    <img src={tarihce3Img} alt="Galata Greek School Historic Exhibition Venue Interior Space" loading="lazy" width="800" height="600" />
+                    <img src={tarihce3Img} alt={lang === 'tr' ? 'Galata Rum Okulu tarihi sergi ve kültür merkezi iç mekânı' : lang === 'el' ? 'Ιστορικός εσωτερικός εκθεσιακός χώρος της Αστικής Σχολής Γαλατά' : 'Galata Greek School Historic Exhibition Venue Interior Space'} loading="lazy" width="800" height="600" />
                 </div>
                 <div className="hp-split__text">
                     <div className="hp-split__divider" />

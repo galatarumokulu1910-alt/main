@@ -225,7 +225,7 @@ export default function ConciergePage() {
             details: {
                 label: { tr: 'Proje Özeti & Ek Notlar', en: 'Project Summary & Additional Notes', el: 'Περίληψη Έργου & Πρόσθετες Σημειώσεις' },
                 placeholder: {
-                    tr: 'Etkinlik konseptiniz, kurulum gereksinimleriniz veya işbirliği öneriniz hakkında detayları paylaşabilirsiniz…',
+                    tr: 'Etkinlik konseptiniz, kurulum gereksinimleriniz veya iş birliği öneriniz hakkında detayları paylaşabilirsiniz…',
                     en: 'Share details about your event concept, setup requirements, or collaboration proposal…',
                     el: 'Μοιραστείτε λεπτομέρειες σχετικά με την ιδέα της εκδήλωσής σας, τις απαιτήσεις εγκατάστασης ή την πρόταση συνεργασίας σας…',
                 },
