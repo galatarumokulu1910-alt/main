@@ -898,8 +898,12 @@ function buildRouteHtml(templateHtml, meta) {
     const ogLocale = lang === 'tr' ? 'tr_TR' : lang === 'el' ? 'el_GR' : 'en_US';
     const robotsValue = noindex ? 'noindex, nofollow' : 'index, follow';
 
+    const isHomeRoute = canonicalPath === '/' || canonicalPath === '/en' || canonicalPath === '/el';
     const headInjection = [
         `<title>${escapeHtml(title)}</title>`,
+        isHomeRoute
+            ? `<link rel="preload" as="image" imagesrcset="/images/homepage/hero-facade-mobile.webp 840w, /images/homepage/hero-facade-desktop.webp 1600w" imagesizes="100vw" fetchpriority="high" />`
+            : '',
         `<meta name="description" content="${escapeHtml(description)}" />`,
         `<meta name="robots" content="${robotsValue}" />`,
         `<meta name="prerender-route" content="${escapeHtml(canonicalPath)}" />`,

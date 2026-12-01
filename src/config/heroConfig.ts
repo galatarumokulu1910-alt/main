@@ -1,4 +1,3 @@
-import heroFacadeImage from '../assets/hero-facade-wide.webp';
 import { normalizeLegacyMediaUrl } from './venueInfo';
 
 export type HeroPanVariant =
@@ -61,7 +60,23 @@ export const HERO_PAN_OPTIONS: { value: HeroPanVariant; label: string; desc: str
     },
 ];
 
-export const DEFAULT_FACADE_IMAGE = heroFacadeImage;
+export const DEFAULT_FACADE_IMAGE = '/images/homepage/hero-facade-desktop.webp';
+export const DEFAULT_FACADE_SRCSET = '/images/homepage/hero-facade-mobile.webp 840w, /images/homepage/hero-facade-desktop.webp 1600w';
+
+const HERO_MOBILE_VARIANT_MAP: Record<string, string> = {
+    '/images/architecture/mehmet-mutaf-01-buyuk-salon-tas-duvar.webp': '/images/architecture/mehmet-mutaf-01-buyuk-salon-tas-duvar-mobile.webp',
+    '/images/architecture/mehmet-mutaf-02-ust-balkon-buyuk-salon.webp': '/images/architecture/mehmet-mutaf-02-ust-balkon-buyuk-salon-mobile.webp',
+    '/images/architecture/mehmet-mutaf-03-birinci-kat-fuaye-giris.webp': '/images/architecture/mehmet-mutaf-03-birinci-kat-fuaye-giris-mobile.webp',
+    '/images/architecture/mehmet-mutaf-04-sergi-salonlari-enfilade.webp': '/images/architecture/mehmet-mutaf-04-sergi-salonlari-enfilade-mobile.webp',
+    '/images/architecture/mehmet-mutaf-06-tarihi-sinif-duvar-resmi.webp': '/images/architecture/mehmet-mutaf-06-tarihi-sinif-duvar-resmi-mobile.webp',
+    '/images/architecture/mehmet-mutaf-09-tonozlu-tarihi-tas-mekan.webp': '/images/architecture/mehmet-mutaf-09-tonozlu-tarihi-tas-mekan-mobile.webp',
+};
+
+export function getHeroSlideSrcSet(src: string): string | undefined {
+    const mobileSrc = HERO_MOBILE_VARIANT_MAP[src];
+    if (!mobileSrc) return undefined;
+    return `${mobileSrc} 800w, ${src} 1440w`;
+}
 
 const HERO_WEBP_UPGRADE_MAP: Record<string, string> = {
     '/images/architecture/mehmet-mutaf-01-buyuk-salon-tas-duvar.jpg': '/images/architecture/mehmet-mutaf-01-buyuk-salon-tas-duvar.webp',

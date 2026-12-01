@@ -1,4 +1,14 @@
 (function () {
+  var gf = document.getElementById('gfonts-css');
+  if (gf) {
+    if (gf.sheet) {
+      gf.media = 'all';
+    } else {
+      gf.addEventListener('load', function () {
+        gf.media = 'all';
+      }, { once: true });
+    }
+  }
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.getRegistrations().then(function (regs) {
       for (var i = 0; i < regs.length; i++) regs[i].unregister();

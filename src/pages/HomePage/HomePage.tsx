@@ -1,7 +1,6 @@
 import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { DoorOpen, DoorClosed } from 'lucide-react';
-import { motion, useReducedMotion } from 'motion/react';
 import { useI18n } from '../../i18n/I18nContext';
 import { useCmsContent } from '../../hooks/useCmsContent';
 import SEO from '../../components/SEO/SEO';
@@ -9,7 +8,7 @@ import { supabase } from '../../services/supabaseClient';
 import { resolveEventSlug } from '../../utils/eventSlug';
 import { buildInstitutionalJsonLd, VENUE_INFO, normalizeLegacyMediaUrl } from '../../config/venueInfo';
 import { decodeHtmlEntities } from '../../utils/decodeHtml';
-import { DEFAULT_FACADE_IMAGE, parseHeroConfig } from '../../config/heroConfig';
+import { DEFAULT_FACADE_IMAGE, DEFAULT_FACADE_SRCSET, getHeroSlideSrcSet, parseHeroConfig } from '../../config/heroConfig';
 import tarihce3Img from '../../assets/images/tarihce3.webp';
 import './HomePage.css';
 
@@ -29,6 +28,7 @@ export default function HomePage() {
     const rawHeroConfig = cms.get('hero_slides_config', lang, '');
     const heroConfig = useMemo(() => parseHeroConfig(rawHeroConfig), [rawHeroConfig]);
     const facadeImageSrc = heroConfig.facadeImageUrl || DEFAULT_FACADE_IMAGE;
+    const facadeImageSrcSet = heroConfig.facadeImageUrl ? undefined : DEFAULT_FACADE_SRCSET;
 
     const [latestEvents, setLatestEvents] = useState<any[]>([]);
     const [curatedTitleFn, setCuratedTitleFn] = useState<((slugOrId: string | null | undefined, lang: 'tr' | 'en' | 'el') => string) | null>(null);
@@ -38,7 +38,6 @@ export default function HomePage() {
     const [prevInteriorIndex, setPrevInteriorIndex] = useState<number | null>(null);
     const [manualReplayTick, setManualReplayTick] = useState(0);
     const doorTimers = useRef<number[]>([]);
-    const shouldReduceMotion = useReducedMotion();
 
     const clearDoorTimers = useCallback(() => {
         doorTimers.current.forEach((t) => window.clearTimeout(t));
@@ -176,11 +175,14 @@ export default function HomePage() {
                             const isLeaving = !isActive && prevInteriorIndex !== null && idx === (prevInteriorIndex % totalSlides);
                             const isNext = doorPhase === 'open' && idx === nextIndex;
                             if (!isActive && !isLeaving && !isNext) return null;
+                            const slideSrcSet = getHeroSlideSrcSet(slide.src);
                             return (
                                 <img
                                     key={`${slide.id || `${slide.src}-${idx}`}-${isActive ? manualReplayTick : 0}`}
                                     className={`hp-hero__hall hp-hero__hall--${slide.panVariant} ${isActive ? 'hp-hero__hall--active' : ''} ${isLeaving ? 'hp-hero__hall--leaving' : ''}`}
                                     src={slide.src}
+                                    srcSet={slideSrcSet}
+                                    sizes={slideSrcSet ? '100vw' : undefined}
                                     alt=""
                                     decoding="async"
                                     loading={isActive ? 'eager' : 'lazy'}
@@ -190,10 +192,24 @@ export default function HomePage() {
                         })}
                     </div>
                     <div className="hp-hero__door hp-hero__door--left">
-                        <img src={facadeImageSrc} alt="" fetchPriority="high" decoding="async" />
+                        <img
+                            src={facadeImageSrc}
+                            srcSet={facadeImageSrcSet}
+                            sizes={facadeImageSrcSet ? '100vw' : undefined}
+                            alt=""
+                            fetchPriority="high"
+                            decoding="async"
+                        />
                     </div>
                     <div className="hp-hero__door hp-hero__door--right">
-                        <img src={facadeImageSrc} alt="" decoding="async" />
+                        <img
+                            src={facadeImageSrc}
+                            srcSet={facadeImageSrcSet}
+                            sizes={facadeImageSrcSet ? '100vw' : undefined}
+                            alt=""
+                            fetchPriority="high"
+                            decoding="async"
+                        />
                     </div>
                     <span className="hp-hero__seam" />
                 </div>
@@ -244,12 +260,7 @@ export default function HomePage() {
                 </button>
 
                 {/* Content layer — z-index: 1 */}
-                <motion.div
-                    className="hp-hero__content"
-                    initial={shouldReduceMotion ? false : { opacity: 0, y: 28 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-                >
+                <div className="hp-hero__content">
                     <h1 className="hp-hero__headline">
                         The Modern Past
                         <span className="sr-only"> — {VENUE_INFO.institutionName[l as 'tr' | 'en' | 'el']}</span>
@@ -276,7 +287,7 @@ export default function HomePage() {
                             )}
                         </Link>
                     </div>
-                </motion.div>
+                </div>
 
                 {/* Scroll indicator — z-index: 1 */}
                 <div className="hp-hero__scroll" aria-hidden="true">
@@ -288,13 +299,7 @@ export default function HomePage() {
             {/* ══════ TARIHCE — History Section ══════ */}
             <section className="hp-history">
                 <div className="hp-history__inner">
-                    <motion.div
-                        className="hp-history__text"
-                        initial={shouldReduceMotion ? false : { opacity: 0, y: 24 }}
-                        whileInView={{ opacity: 1, y: 0 }}
-                        viewport={{ once: true, amount: 0.2 }}
-                        transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-                    >
+                    <div className="hp-history__text">
                         <div className="hp-history__watermark">1885</div>
                         <h2 className="hp-history__title">
                             {lang === 'tr' ? 'Tarihçe' : lang === 'el' ? 'Ιστορία' : 'History'}
@@ -323,14 +328,8 @@ export default function HomePage() {
                                 <span className="hp-history__link-arrow">&rarr;</span>
                             </Link>
                         </div>
-                    </motion.div>
-                    <motion.div
-                        className="hp-history__gallery"
-                        initial={shouldReduceMotion ? false : { opacity: 0, y: 28 }}
-                        whileInView={{ opacity: 1, y: 0 }}
-                        viewport={{ once: true, amount: 0.2 }}
-                        transition={{ duration: 0.8, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-                    >
+                    </div>
+                    <div className="hp-history__gallery">
                         <div className="hp-history__gallery-col hp-history__gallery-col--offset">
                             <img src="/images/homepage/detail-1.webp" alt="Galata Greek School Historic Neoclassical Architectural Details" className="hp-history__photo hp-history__photo--sm" loading="lazy" width="400" height="300" />
                             <img src="/images/homepage/detail-2.webp" alt="Galata Greek School Grand Historical Staircase Detail" className="hp-history__photo hp-history__photo--lg" loading="lazy" width="400" height="500" />
@@ -339,28 +338,16 @@ export default function HomePage() {
                             <img src="/images/homepage/detail-3.webp" alt="Galata Greek School Heritage Event Space Interior" className="hp-history__photo hp-history__photo--lg" loading="lazy" width="400" height="500" />
                             <img src="/images/homepage/detail-4.webp" alt="Galata Greek School Heritage Exhibition Venue Floor Detail" className="hp-history__photo hp-history__photo--sm" loading="lazy" width="400" height="300" />
                         </div>
-                    </motion.div>
+                    </div>
                 </div>
             </section>
 
             {/* ══════ SPLIT SECTION — Architecture Statement ══════ */}
             <section className="hp-split">
-                <motion.div
-                    className="hp-split__image"
-                    initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.98 }}
-                    whileInView={{ opacity: 1, scale: 1 }}
-                    viewport={{ once: true, amount: 0.2 }}
-                    transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-                >
+                <div className="hp-split__image">
                     <img src={tarihce3Img} alt="Galata Greek School Historic Exhibition Venue Interior Space" loading="lazy" width="800" height="600" />
-                </motion.div>
-                <motion.div
-                    className="hp-split__text"
-                    initial={shouldReduceMotion ? false : { opacity: 0, y: 24 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, amount: 0.2 }}
-                    transition={{ duration: 0.7, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-                >
+                </div>
+                <div className="hp-split__text">
                     <div className="hp-split__divider" />
                     <h2 className="hp-split__headline">
                         {lang === 'tr'
@@ -381,7 +368,7 @@ export default function HomePage() {
                         <span className="hp-history__link-arrow">&rarr;</span>
                     </Link>
                     <div className="hp-split__watermark">2026</div>
-                </motion.div>
+                </div>
             </section>
 
             {/* ══════ ETKINLIKLER — Events Section ══════ */}
@@ -413,13 +400,7 @@ export default function HomePage() {
                                     ''
                             );
                             return (
-                            <motion.div
-                                key={evt.id}
-                                initial={shouldReduceMotion ? false : { opacity: 0, y: 20 }}
-                                whileInView={{ opacity: 1, y: 0 }}
-                                viewport={{ once: true, amount: 0.2 }}
-                                transition={{ duration: 0.55, delay: shouldReduceMotion ? 0 : idx * 0.1, ease: [0.22, 1, 0.36, 1] }}
-                            >
+                            <div key={evt.id}>
                                 <Link to={localizePath(`/gecmis-etkinlikler/${evtSlug}`)} className="hp-event-card">
                                     <div className="hp-event-card__image-wrap">
                                         <img
@@ -447,7 +428,7 @@ export default function HomePage() {
                                             : ''}
                                     </p>
                                 </Link>
-                            </motion.div>
+                            </div>
                             );
                         })}
                     </div>
