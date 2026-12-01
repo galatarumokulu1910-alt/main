@@ -21,6 +21,9 @@ const STABILIZED_EVENT_SLUGS: Record<string, string> = {
     '33424163-c303-4d19-a866-75fbe6b13905': 'dusunce-bahcesi-melek-aksoy-sinan-logie',
     '7fc2757e-e8f3-48d9-b856-5f0076c792b9': 'en-basa-don-okumalari',
     '66f6f1d2-e769-478c-b10e-e407e23f74ff': 'stefanos-yerasimosun-izinde-istanbul-ve-osmanli-tarihi',
+    '3d4515ad-474c-45e6-a6fe-39661700191e': '20-istanbul-uluslararasi-mimarlik-ve-kent-filmleri-festivali',
+    '3f64b512-eb83-4615-b3cb-7f7e412ab263': 'martin-parr-short-and-sweet-sergisi-mavi-jeans',
+    'cce2fe9c-68c9-4159-9992-5a7d0c1c114e': '9-212-photography-istanbul-2026',
 };
 
 const SLUG_TO_EVENT_ID: Record<string, string> = Object.fromEntries(
