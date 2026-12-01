@@ -193,31 +193,46 @@
     border-color: rgba(184, 134, 11, 0.3);
 }
 
-/* ── IMAGE CONTAINER — Fixed aspect ratio ── */
+/* ── IMAGE CONTAINER — Uniform 4:3 frame with ambient fill & uncropped poster ── */
 .pe-card__image-wrap {
     position: relative;
     width: 100%;
     aspect-ratio: 4 / 3;
     overflow: hidden;
-    background: #1a1a2e;
+    background: #161412;
 }
 
-.pe-card__img {
+.pe-card__img-bg {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: center top;
-    transition: transform 0.7s ease;
+    filter: blur(18px) brightness(0.45) saturate(0.85);
+    transform: scale(1.18);
+    pointer-events: none;
+}
+
+.pe-card__img {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center;
+    filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.35));
+    transition: transform 0.6s ease;
 }
 
 .pe-card:hover .pe-card__img {
-    transform: scale(1.05);
+    transform: scale(1.03);
 }
 
 .pe-card__overlay {
     position: absolute;
     inset: 0;
-    background: linear-gradient(to bottom, transparent 50%, rgba(0, 0, 0, 0.15) 100%);
+    z-index: 2;
+    background: linear-gradient(to bottom, transparent 60%, rgba(0, 0, 0, 0.14) 100%);
     pointer-events: none;
     transition: opacity 0.3s ease;
 }

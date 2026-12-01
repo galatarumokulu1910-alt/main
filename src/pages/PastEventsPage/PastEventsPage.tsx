@@ -259,6 +259,13 @@ export default function PastEventsPage() {
                             <Link key={evt.id} to={localizePath(`/gecmis-etkinlikler/${evtSlug}`)} className="pe-card">
                                 <div className="pe-card__image-wrap">
                                     <img
+                                        alt=""
+                                        aria-hidden="true"
+                                        className="pe-card__img-bg"
+                                        src={normalizeLegacyMediaUrl(evt.cover_image_url) || '/placeholder.png'}
+                                        loading="lazy"
+                                    />
+                                    <img
                                         alt={evtTitle}
                                         className="pe-card__img"
                                         src={normalizeLegacyMediaUrl(evt.cover_image_url) || '/placeholder.png'}

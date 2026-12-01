@@ -405,6 +405,13 @@ export default function HomePage() {
                                     <div className="hp-event-card__image-wrap">
                                         <img
                                             src={normalizeLegacyMediaUrl(evt.cover_image_url) || '/placeholder.png'}
+                                            alt=""
+                                            aria-hidden="true"
+                                            className="hp-event-card__img-bg"
+                                            loading="lazy"
+                                        />
+                                        <img
+                                            src={normalizeLegacyMediaUrl(evt.cover_image_url) || '/placeholder.png'}
                                             alt={evtTitle}
                                             className="hp-event-card__img"
                                             loading="lazy"
