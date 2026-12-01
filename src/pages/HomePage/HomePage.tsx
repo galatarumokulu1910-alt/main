@@ -6,7 +6,6 @@ import { useI18n } from '../../i18n/I18nContext';
 import { useCmsContent } from '../../hooks/useCmsContent';
 import SEO from '../../components/SEO/SEO';
 import { supabase } from '../../services/supabaseClient';
-import { getCuratedEventTitle } from '../../services/dbSync';
 import { resolveEventSlug } from '../../utils/eventSlug';
 import { buildInstitutionalJsonLd, VENUE_INFO, normalizeLegacyMediaUrl } from '../../config/venueInfo';
 import { decodeHtmlEntities } from '../../utils/decodeHtml';
@@ -32,6 +31,7 @@ export default function HomePage() {
     const facadeImageSrc = heroConfig.facadeImageUrl || DEFAULT_FACADE_IMAGE;
 
     const [latestEvents, setLatestEvents] = useState<any[]>([]);
+    const [curatedTitleFn, setCuratedTitleFn] = useState<((slugOrId: string | null | undefined, lang: 'tr' | 'en' | 'el') => string) | null>(null);
     // Hero "door" sequence: facade (closed) → light through the seam (ajar) → interior tour (open)
     const [doorPhase, setDoorPhase] = useState<'closed' | 'ajar' | 'open'>('closed');
     const [interiorIndex, setInteriorIndex] = useState(0);
@@ -121,6 +121,7 @@ export default function HomePage() {
     };
 
     useEffect(() => {
+        let active = true;
         const fetchLatest = async () => {
             const { data } = await supabase
                 .from('past_events')
@@ -128,10 +129,28 @@ export default function HomePage() {
                 .eq('status', 'published')
                 .order('event_date', { ascending: false })
                 .limit(3);
+            if (!active) return;
             if (data) setLatestEvents(data);
         };
         fetchLatest();
+        return () => {
+            active = false;
+        };
     }, []);
+
+    // Lazy-load legacy curated titles only for non-Turkish locales so dbSync & legacy JSON stay out of the homepage entry bundle
+    useEffect(() => {
+        if (l === 'tr' || curatedTitleFn || latestEvents.length === 0) return;
+        let active = true;
+        import('../../services/dbSync').then((mod) => {
+            if (active && typeof mod.getCuratedEventTitle === 'function') {
+                setCuratedTitleFn(() => mod.getCuratedEventTitle);
+            }
+        }).catch(() => {});
+        return () => {
+            active = false;
+        };
+    }, [l, curatedTitleFn, latestEvents.length]);
 
     const badgeColors = ['--gold', '--clay', '--gold'];
 
@@ -150,10 +169,13 @@ export default function HomePage() {
                 <div className="hp-hero__stage" aria-hidden="true">
                     <div className="hp-hero__interiors">
                         {heroConfig.slides.map((slide, idx) => {
-                            const safeIndex = interiorIndex % heroConfig.slides.length;
+                            const totalSlides = heroConfig.slides.length;
+                            const safeIndex = interiorIndex % totalSlides;
+                            const nextIndex = totalSlides > 1 ? (safeIndex + 1) % totalSlides : -1;
                             const isActive = idx === safeIndex;
-                            const isLeaving = !isActive && prevInteriorIndex !== null && idx === (prevInteriorIndex % heroConfig.slides.length);
-                            if (idx > 0 && !isActive && !isLeaving && doorPhase === 'closed') return null;
+                            const isLeaving = !isActive && prevInteriorIndex !== null && idx === (prevInteriorIndex % totalSlides);
+                            const isNext = doorPhase === 'open' && idx === nextIndex;
+                            if (!isActive && !isLeaving && !isNext) return null;
                             return (
                                 <img
                                     key={`${slide.id || `${slide.src}-${idx}`}-${isActive ? manualReplayTick : 0}`}
@@ -161,8 +183,8 @@ export default function HomePage() {
                                     src={slide.src}
                                     alt=""
                                     decoding="async"
-                                    loading="lazy"
-                                    fetchPriority="low"
+                                    loading={isActive ? 'eager' : 'lazy'}
+                                    fetchPriority={isActive ? (doorPhase === 'closed' ? 'auto' : 'high') : 'low'}
                                 />
                             );
                         })}
@@ -382,7 +404,9 @@ export default function HomePage() {
                         {latestEvents.map((evt, idx) => {
                             const evtSlug = resolveEventSlug(evt);
                             const evtTitle = decodeHtmlEntities(
-                                (l !== 'tr' ? getCuratedEventTitle(evtSlug, l as 'tr' | 'en' | 'el') || getCuratedEventTitle(evt.id, l as 'tr' | 'en' | 'el') : '') ||
+                                (l !== 'tr' && curatedTitleFn
+                                    ? curatedTitleFn(evtSlug, l as 'tr' | 'en' | 'el') || curatedTitleFn(evt.id, l as 'tr' | 'en' | 'el')
+                                    : '') ||
                                     evt[`title_${l}`] ||
                                     evt.title_en ||
                                     evt.title_tr ||

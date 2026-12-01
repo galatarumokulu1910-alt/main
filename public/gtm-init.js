@@ -3,7 +3,6 @@
   if (/^\/((en|el)\/)?admin(\/|$)/.test(window.location.pathname)) return;
 
   var GA4_ID = 'G-6YP8XXW6ZC';
-  var GTM_ID = 'GTM-T35BVWKR';
 
   window.dataLayer = window.dataLayer || [];
   window.gtag = window.gtag || function () {
@@ -13,19 +12,26 @@
   window.gtag('js', new Date());
   window.gtag('config', GA4_ID);
 
-  // Load Google Analytics 4 (gtag.js)
-  var gaScript = document.createElement('script');
-  gaScript.async = true;
-  gaScript.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(GA4_ID);
-  document.head.appendChild(gaScript);
+  var loaded = false;
+  function loadGtag() {
+    if (loaded) return;
+    loaded = true;
+    var gaScript = document.createElement('script');
+    gaScript.async = true;
+    gaScript.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(GA4_ID);
+    document.head.appendChild(gaScript);
+  }
 
-  // Load Google Tag Manager container
-  window.dataLayer.push({
-    'gtm.start': new Date().getTime(),
-    event: 'gtm.js',
+  // Defer gtag.js download off the critical LCP/TBT path; flush immediately on first interaction or idle
+  ['pointerdown', 'keydown', 'scroll'].forEach(function (evt) {
+    window.addEventListener(evt, loadGtag, { once: true, passive: true });
   });
-  var gtmScript = document.createElement('script');
-  gtmScript.async = true;
-  gtmScript.src = 'https://www.googletagmanager.com/gtm.js?id=' + encodeURIComponent(GTM_ID);
-  document.head.appendChild(gtmScript);
+
+  if (typeof window.requestIdleCallback === 'function') {
+    window.requestIdleCallback(loadGtag, { timeout: 2000 });
+  } else {
+    window.addEventListener('load', function () {
+      window.setTimeout(loadGtag, 300);
+    }, { once: true });
+  }
 })();

@@ -63,41 +63,55 @@ export const HERO_PAN_OPTIONS: { value: HeroPanVariant; label: string; desc: str
 
 export const DEFAULT_FACADE_IMAGE = heroFacadeImage;
 
+const HERO_WEBP_UPGRADE_MAP: Record<string, string> = {
+    '/images/architecture/mehmet-mutaf-01-buyuk-salon-tas-duvar.jpg': '/images/architecture/mehmet-mutaf-01-buyuk-salon-tas-duvar.webp',
+    '/images/architecture/mehmet-mutaf-02-ust-balkon-buyuk-salon.jpg': '/images/architecture/mehmet-mutaf-02-ust-balkon-buyuk-salon.webp',
+    '/images/architecture/mehmet-mutaf-03-birinci-kat-fuaye-giris.jpg': '/images/architecture/mehmet-mutaf-03-birinci-kat-fuaye-giris.webp',
+    '/images/architecture/mehmet-mutaf-04-sergi-salonlari-enfilade.jpg': '/images/architecture/mehmet-mutaf-04-sergi-salonlari-enfilade.webp',
+    '/images/architecture/mehmet-mutaf-06-tarihi-sinif-duvar-resmi.jpg': '/images/architecture/mehmet-mutaf-06-tarihi-sinif-duvar-resmi.webp',
+    '/images/architecture/mehmet-mutaf-09-tonozlu-tarihi-tas-mekan.jpg': '/images/architecture/mehmet-mutaf-09-tonozlu-tarihi-tas-mekan.webp',
+};
+
+function optimizeHeroSlideUrl(rawUrl: string): string {
+    const normalized = normalizeLegacyMediaUrl(rawUrl);
+    return HERO_WEBP_UPGRADE_MAP[normalized] || normalized;
+}
+
 export const ADDITIONAL_ARCHITECTURAL_HERO_SLIDES: HeroInteriorSlide[] = [
     {
         id: 'hero-slide-6',
         label: '6. Büyük Salon — Sahne ve Tarihi Taş Duvar Perspektifi',
-        src: '/images/architecture/mehmet-mutaf-01-buyuk-salon-tas-duvar.jpg',
+        src: '/images/architecture/mehmet-mutaf-01-buyuk-salon-tas-duvar.webp',
         panVariant: 'enter-pan-right',
     },
     {
         id: 'hero-slide-7',
         label: '7. 2. Kat Üst Galeri Balkonundan Büyük Salon Perspektifi',
-        src: '/images/architecture/mehmet-mutaf-02-ust-balkon-buyuk-salon.jpg',
+        src: '/images/architecture/mehmet-mutaf-02-ust-balkon-buyuk-salon.webp',
         panVariant: 'pan-out-center',
     },
     {
         id: 'hero-slide-8',
         label: '8. 1. Kat Ana Fuaye & Merdiven Sahanlığından Büyük Salon Girişi',
-        src: '/images/architecture/mehmet-mutaf-03-birinci-kat-fuaye-giris.jpg',
+        src: '/images/architecture/mehmet-mutaf-03-birinci-kat-fuaye-giris.webp',
         panVariant: 'pan-left',
     },
     {
         id: 'hero-slide-9',
         label: '9. Sergi Salonları — Kapıdan Kapıya (Enfilade) Galeri Perspektifi',
-        src: '/images/architecture/mehmet-mutaf-04-sergi-salonlari-enfilade.jpg',
+        src: '/images/architecture/mehmet-mutaf-04-sergi-salonlari-enfilade.webp',
         panVariant: 'pan-right-zoom',
     },
     {
         id: 'hero-slide-10',
         label: '10. Tarihi Sınıf & Panoramik Duvar Resmi',
-        src: '/images/architecture/mehmet-mutaf-06-tarihi-sinif-duvar-resmi.jpg',
+        src: '/images/architecture/mehmet-mutaf-06-tarihi-sinif-duvar-resmi.webp',
         panVariant: 'pan-up-left',
     },
     {
         id: 'hero-slide-11',
         label: '11. Restorasyonda Açığa Çıkan Tarihi Tuğla Tonozlu Taş Mekân',
-        src: '/images/architecture/mehmet-mutaf-09-tonozlu-tarihi-tas-mekan.jpg',
+        src: '/images/architecture/mehmet-mutaf-09-tonozlu-tarihi-tas-mekan.webp',
         panVariant: 'pan-out-center',
     },
 ];
@@ -152,7 +166,7 @@ export function parseHeroConfig(rawJson?: string | null): HeroConfig {
             ? parsed.slides.filter((s: any) => s && typeof s.src === 'string' && s.src.trim().length > 0).map((s: any, idx: number) => ({
                 id: s.id || `hero-slide-${idx + 1}`,
                 label: s.label || `Sahne ${idx + 1}`,
-                src: normalizeLegacyMediaUrl(s.src),
+                src: optimizeHeroSlideUrl(s.src),
                 panVariant: HERO_PAN_OPTIONS.some((o) => o.value === s.panVariant) ? s.panVariant : 'pan-left',
             }))
             : DEFAULT_HERO_SLIDES;

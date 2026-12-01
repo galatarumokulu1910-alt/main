@@ -94,7 +94,7 @@
 }
 
 .footer__submit {
-    background: var(--color-brass-gold);
+    background: var(--color-brass-gold-text);
     color: white;
     border: none;
     padding: 16px 32px;
@@ -107,7 +107,7 @@
 }
 
 .footer__submit:hover {
-    background: var(--color-burnished-gold);
+    background: #6F5322;
 }
 
 /* Col 2, 3, 4 shared */
@@ -120,7 +120,7 @@
 }
 
 .footer__heading--primary {
-    color: var(--color-brass-gold);
+    color: var(--color-brass-gold-text);
     margin-bottom: 24px;
 }
 
@@ -215,7 +215,7 @@
     font-weight: 700;
     letter-spacing: 0.3em;
     text-transform: uppercase;
-    color: rgba(51, 51, 51, 0.4);
+    color: rgba(51, 51, 51, 0.72);
 }
 
 @media (min-width: 768px) {
