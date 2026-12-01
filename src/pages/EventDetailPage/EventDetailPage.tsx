@@ -470,23 +470,14 @@ export default function EventDetailPage() {
                                         to={localizePath(`/gecmis-etkinlikler/${relSlug}`)}
                                         style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', border: '1px solid rgba(28, 25, 23, 0.1)', borderRadius: 'var(--radius-md)', overflow: 'hidden', background: 'var(--color-white)' }}
                                     >
-                                        <div style={{ position: 'relative', width: '100%', aspectRatio: '4 / 3', overflow: 'hidden', background: '#161412' }}>
-                                            <img
-                                                src={relImg}
-                                                alt=""
-                                                aria-hidden="true"
-                                                loading="lazy"
-                                                style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', filter: 'blur(18px) brightness(0.45) saturate(0.85)', transform: 'scale(1.18)', pointerEvents: 'none' }}
-                                            />
-                                            <img
-                                                src={relImg}
-                                                alt={relTitle}
-                                                loading="lazy"
-                                                width="400"
-                                                height="300"
-                                                style={{ position: 'relative', zIndex: 1, width: '100%', height: '100%', objectFit: 'contain', objectPosition: 'center' }}
-                                            />
-                                        </div>
+                                        <img
+                                            src={relImg}
+                                            alt={relTitle}
+                                            loading="lazy"
+                                            width="400"
+                                            height="250"
+                                            style={{ width: '100%', aspectRatio: '16 / 10', objectFit: 'cover' }}
+                                        />
                                         <div style={{ padding: '0 1.15rem 1.25rem', display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
                                             {relBadge && (
                                                 <span style={{ fontSize: '0.72rem', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--color-brass-gold)' }}>
