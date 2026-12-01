@@ -12,7 +12,12 @@ export type VenueAnalyticsEvent =
     | 'venue_gallery_view'
     | 'venue_floorplan_view'
     | 'venue_contact_click'
-    | 'media_kit_download';
+    | 'media_kit_download'
+    | 'get_directions'
+    | 'language_switch'
+    | 'view_event'
+    | 'newsletter_subscribe'
+    | 'social_click';
 
 type EventParamValue = string | number | boolean | undefined;
 export type AnalyticsParams = Record<string, EventParamValue>;

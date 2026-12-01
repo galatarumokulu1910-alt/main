@@ -1,0 +1,251 @@
+{
+  "property": {
+    "accountId": "417940326",
+    "propertyId": "566542670",
+    "measurementId": "G-6YP8XXW6ZC",
+    "streamId": "16456378498",
+    "streamName": "galatarum",
+    "siteOrigin": "https://galatarumokulu.org"
+  },
+  "dateRanges": [
+    { "label": "last_7_days", "startDate": "7daysAgo", "endDate": "today" },
+    { "label": "last_28_days", "startDate": "28daysAgo", "endDate": "today" },
+    { "label": "last_90_days", "startDate": "90daysAgo", "endDate": "today" }
+  ],
+  "breakdowns": ["customEvent:page_lang", "deviceCategory", "sessionDefaultChannelGroup"],
+  "funnels": [
+    {
+      "id": "gro_venue_hire_lead",
+      "name": "GRO — MICE & Venue Hire Lead Funnel",
+      "active": true,
+      "openFunnel": false,
+      "steps": [
+        {
+          "name": "1. Venue Hire Page View",
+          "filterExpression": {
+            "andGroup": {
+              "expressions": [
+                { "funnelEventFilter": { "eventName": "page_view" } },
+                {
+                  "funnelFieldFilter": {
+                    "fieldName": "pagePath",
+                    "stringFilter": { "matchType": "CONTAINS", "value": "/mekan-kiralama" }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "2. Space Engagement or Quick Inquiry",
+          "filterExpression": {
+            "orGroup": {
+              "expressions": [
+                { "funnelEventFilter": { "eventName": "venue_floor_select" } },
+                { "funnelEventFilter": { "eventName": "venue_gallery_view" } },
+                { "funnelEventFilter": { "eventName": "venue_floorplan_view" } },
+                { "funnelEventFilter": { "eventName": "venue_quick_inquiry_start" } }
+              ]
+            }
+          }
+        },
+        {
+          "name": "3. Inquiry Page Reached",
+          "filterExpression": {
+            "andGroup": {
+              "expressions": [
+                { "funnelEventFilter": { "eventName": "page_view" } },
+                {
+                  "funnelFieldFilter": {
+                    "fieldName": "pagePath",
+                    "stringFilter": { "matchType": "CONTAINS", "value": "/bize-ulasin" }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "4. Inquiry Wizard Progression",
+          "filterExpression": {
+            "funnelEventFilter": { "eventName": "venue_inquiry_step" }
+          }
+        },
+        {
+          "name": "5. Confirmed Lead Submitted",
+          "filterExpression": {
+            "funnelEventFilter": { "eventName": "generate_lead" }
+          }
+        }
+      ]
+    },
+    {
+      "id": "gro_media_kit",
+      "name": "GRO — Press & Media Kit Funnel",
+      "active": true,
+      "openFunnel": false,
+      "steps": [
+        {
+          "name": "1. Venue Hire Page View",
+          "filterExpression": {
+            "andGroup": {
+              "expressions": [
+                { "funnelEventFilter": { "eventName": "page_view" } },
+                {
+                  "funnelFieldFilter": {
+                    "fieldName": "pagePath",
+                    "stringFilter": { "matchType": "CONTAINS", "value": "/mekan-kiralama" }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "2. Media Kit Downloaded",
+          "filterExpression": {
+            "funnelEventFilter": { "eventName": "media_kit_download" }
+          }
+        }
+      ]
+    },
+    {
+      "id": "gro_direct_contact_visit",
+      "name": "GRO — Direct Contact & Visit Intent",
+      "active": true,
+      "openFunnel": false,
+      "steps": [
+        {
+          "name": "1. Session Start",
+          "filterExpression": {
+            "funnelEventFilter": { "eventName": "session_start" }
+          }
+        },
+        {
+          "name": "2. Contact or Directions Click",
+          "filterExpression": {
+            "orGroup": {
+              "expressions": [
+                { "funnelEventFilter": { "eventName": "venue_contact_click" } },
+                { "funnelEventFilter": { "eventName": "get_directions" } }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "gro_heritage_events_journey",
+      "name": "GRO — Cultural Heritage & Past Events Journey",
+      "active": true,
+      "openFunnel": false,
+      "steps": [
+        {
+          "name": "1. History or Events Listing",
+          "filterExpression": {
+            "andGroup": {
+              "expressions": [
+                { "funnelEventFilter": { "eventName": "page_view" } },
+                {
+                  "orGroup": {
+                    "expressions": [
+                      {
+                        "funnelFieldFilter": {
+                          "fieldName": "pagePath",
+                          "stringFilter": { "matchType": "CONTAINS", "value": "/tarihce" }
+                        }
+                      },
+                      {
+                        "funnelFieldFilter": {
+                          "fieldName": "pagePath",
+                          "stringFilter": { "matchType": "CONTAINS", "value": "/gecmis-etkinlikler" }
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "2. Event Detail Viewed",
+          "filterExpression": {
+            "funnelEventFilter": { "eventName": "view_event" }
+          }
+        },
+        {
+          "name": "3. High-Intent Venue or Contact Page",
+          "filterExpression": {
+            "andGroup": {
+              "expressions": [
+                { "funnelEventFilter": { "eventName": "page_view" } },
+                {
+                  "orGroup": {
+                    "expressions": [
+                      {
+                        "funnelFieldFilter": {
+                          "fieldName": "pagePath",
+                          "stringFilter": { "matchType": "CONTAINS", "value": "/mekan-kiralama" }
+                        }
+                      },
+                      {
+                        "funnelFieldFilter": {
+                          "fieldName": "pagePath",
+                          "stringFilter": { "matchType": "CONTAINS", "value": "/bize-ulasin" }
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "gro_multilingual_engagement",
+      "name": "GRO — Multilingual Engagement (TR / EN / EL)",
+      "active": true,
+      "openFunnel": false,
+      "steps": [
+        {
+          "name": "1. Session Start",
+          "filterExpression": {
+            "funnelEventFilter": { "eventName": "session_start" }
+          }
+        },
+        {
+          "name": "2. Language Switch",
+          "filterExpression": {
+            "funnelEventFilter": { "eventName": "language_switch" }
+          }
+        },
+        {
+          "name": "3. Any Key Event",
+          "filterExpression": {
+            "orGroup": {
+              "expressions": [
+                { "funnelEventFilter": { "eventName": "generate_lead" } },
+                { "funnelEventFilter": { "eventName": "venue_quick_inquiry_start" } },
+                { "funnelEventFilter": { "eventName": "media_kit_download" } },
+                { "funnelEventFilter": { "eventName": "venue_contact_click" } },
+                { "funnelEventFilter": { "eventName": "get_directions" } },
+                { "funnelEventFilter": { "eventName": "newsletter_subscribe" } }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "conditionalTemplates": [
+    {
+      "id": "gro_digital_archive_engagement",
+      "name": "GRO — Digital Archive Engagement (Conditional)",
+      "active": false,
+      "note": "Disabled while ARCHIVE_PUBLIC_ENABLED is false (archive routes are admin-gated and return 404/noindex to public visitors)."
+    }
+  ]
+}

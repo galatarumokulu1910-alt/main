@@ -3,6 +3,7 @@ import { useI18n } from '../../i18n/I18nContext';
 import { useState, useEffect } from 'react';
 import { useTheme } from '../../contexts/ThemeContext';
 import { ARCHIVE_PUBLIC_ENABLED } from '../../config/venueInfo';
+import { trackEvent } from '../../utils/analytics';
 import galataLogo from '../../assets/galata-rum-okulu_logo.svg';
 import './Header.css';
 
@@ -127,7 +128,17 @@ export default function Header() {
                                         <Link
                                             to={getLocalizedPath(code)}
                                             className={`header__lang-btn ${lang === code ? 'active' : ''}`}
-                                            onClick={() => setLang(code)}
+                                            onClick={() => {
+                                                if (code !== lang) {
+                                                    trackEvent('language_switch', {
+                                                        from_lang: lang,
+                                                        to_lang: code,
+                                                        placement: 'header_desktop',
+                                                        page_lang: code,
+                                                    });
+                                                }
+                                                setLang(code);
+                                            }}
                                             aria-label={`Change language to ${langNames[code]}`}
                                             aria-current={lang === code ? 'true' : undefined}
                                         >
@@ -199,7 +210,17 @@ export default function Header() {
                                 key={code}
                                 to={getLocalizedPath(code)}
                                 className={`header__mobile-lang-btn ${lang === code ? 'active' : ''}`}
-                                onClick={() => setLang(code)}
+                                onClick={() => {
+                                    if (code !== lang) {
+                                        trackEvent('language_switch', {
+                                            from_lang: lang,
+                                            to_lang: code,
+                                            placement: 'header_mobile',
+                                            page_lang: code,
+                                        });
+                                    }
+                                    setLang(code);
+                                }}
                                 aria-label={`Change language to ${langNames[code]}`}
                                 aria-current={lang === code ? 'true' : undefined}
                             >

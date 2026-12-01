@@ -1,7 +1,8 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useI18n } from '../../i18n/I18nContext';
 import { supabase } from '../../services/supabaseClient';
+import { trackEvent } from '../../utils/analytics';
 import {
     getCuratedEventDescription,
     getCuratedEventTitle,
@@ -34,6 +35,20 @@ export default function EventDetailPage() {
     const [relatedEvents, setRelatedEvents] = useState<any[]>([]);
     const [loading, setLoading] = useState(!preservedInitial);
     const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+    const trackedViewKeyRef = useRef<string>('');
+
+    useEffect(() => {
+        if (!eventData) return;
+        const resolvedSlug = resolveEventSlug(eventData);
+        const viewKey = `${eventData.id || resolvedSlug}:${l}`;
+        if (trackedViewKeyRef.current === viewKey) return;
+        trackedViewKeyRef.current = viewKey;
+        trackEvent('view_event', {
+            event_slug: resolvedSlug,
+            event_category: eventData.type_tr || eventData.type_en || 'event',
+            page_lang: l,
+        });
+    }, [eventData, l]);
 
     useEffect(() => {
         const fetchEvent = async () => {

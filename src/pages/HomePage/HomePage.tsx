@@ -300,7 +300,7 @@ export default function HomePage() {
             <section className="hp-history">
                 <div className="hp-history__inner">
                     <div className="hp-history__text">
-                        <div className="hp-history__watermark">1885</div>
+                        <div className="hp-history__watermark" aria-hidden="true">1885</div>
                         <h2 className="hp-history__title">
                             {lang === 'tr' ? 'Tarihçe' : lang === 'el' ? 'Ιστορία' : 'History'}
                         </h2>
@@ -367,7 +367,7 @@ export default function HomePage() {
                         {lang === 'tr' ? 'SALONLARI VE MİMARİYİ KEŞFEDİN' : lang === 'el' ? 'ΕΞΕΡΕΥΝΗΣΤΕ ΤΟΥΣ ΧΩΡΟΥΣ & ΤΗΝ ΑΡΧΙΤΕΚΤΟΝΙΚΗ' : 'EXPLORE THE SPACES & ARCHITECTURE'}
                         <span className="hp-history__link-arrow">&rarr;</span>
                     </Link>
-                    <div className="hp-split__watermark">2026</div>
+                    <div className="hp-split__watermark" aria-hidden="true">2026</div>
                 </div>
             </section>
 

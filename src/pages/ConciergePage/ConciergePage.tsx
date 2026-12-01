@@ -423,6 +423,12 @@ export default function ConciergePage() {
                                                     target="_blank"
                                                     rel="noopener noreferrer"
                                                     className="cp-info-item__map-link"
+                                                    onClick={() =>
+                                                        trackEvent('get_directions', {
+                                                            placement: 'concierge_sidebar',
+                                                            page_lang: lang,
+                                                        })
+                                                    }
                                                 >
                                                     <span>{content.sidebar.mapBtn[lang]}</span>
                                                     <ArrowUpRight size={13} aria-hidden="true" />

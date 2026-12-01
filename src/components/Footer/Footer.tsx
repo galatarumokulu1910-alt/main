@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useI18n } from '../../i18n/I18nContext';
 import { VENUE_INFO } from '../../config/venueInfo';
 import { submitNewsletterSubscription } from '../../services/formSubmissionService';
+import { trackEvent } from '../../utils/analytics';
 import galataLogo from '../../assets/galata-rum-okulu_logo.svg';
 import './Footer.css';
 
@@ -87,8 +88,15 @@ export default function Footer() {
 
         setSubmitting(false);
         if (res.ok && res.persisted) {
-            setStatusCode(res.code === 'ALREADY_SUBSCRIBED' ? 'ALREADY_SUBSCRIBED' : 'PERSISTED');
+            const isAlready = res.code === 'ALREADY_SUBSCRIBED';
+            setStatusCode(isAlready ? 'ALREADY_SUBSCRIBED' : 'PERSISTED');
             setEmail('');
+            if (!isAlready) {
+                trackEvent('newsletter_subscribe', {
+                    placement: 'footer_newsletter',
+                    page_lang: lang,
+                });
+            }
         } else {
             setStatusCode('ERROR');
         }
@@ -221,6 +229,13 @@ export default function Footer() {
                                     rel="noopener noreferrer"
                                     className="footer__link"
                                     style={{ display: 'inline', textDecoration: 'underline' }}
+                                    onClick={() =>
+                                        trackEvent('venue_contact_click', {
+                                            contact_method: 'simone_catering',
+                                            placement: 'footer_hours',
+                                            page_lang: lang,
+                                        })
+                                    }
                                 >
                                     {VENUE_INFO.simoneRestaurant.name[lang]}
                                 </a>:
@@ -234,11 +249,33 @@ export default function Footer() {
                     <div className="footer__col">
                         <h2 className="footer__heading">{footerContent.contact.title[lang]}</h2>
                         <p className="footer__text footer__text--margin">
-                            <a href={VENUE_INFO.contact.mailtoHref} className="footer__link" translate="no">
+                            <a
+                                href={VENUE_INFO.contact.mailtoHref}
+                                className="footer__link"
+                                translate="no"
+                                onClick={() =>
+                                    trackEvent('venue_contact_click', {
+                                        contact_method: 'email',
+                                        placement: 'footer_contact',
+                                        page_lang: lang,
+                                    })
+                                }
+                            >
                                 {VENUE_INFO.contact.email}
                             </a>
                             <br />
-                            <a href={VENUE_INFO.contact.telHref} className="footer__link" translate="no">
+                            <a
+                                href={VENUE_INFO.contact.telHref}
+                                className="footer__link"
+                                translate="no"
+                                onClick={() =>
+                                    trackEvent('venue_contact_click', {
+                                        contact_method: 'phone',
+                                        placement: 'footer_contact',
+                                        page_lang: lang,
+                                    })
+                                }
+                            >
                                 {VENUE_INFO.contact.displayPhone}
                             </a>
                         </p>
@@ -250,6 +287,13 @@ export default function Footer() {
                                 rel="noopener noreferrer"
                                 className="footer__social-circle"
                                 aria-label="Facebook"
+                                onClick={() =>
+                                    trackEvent('social_click', {
+                                        social_network: 'facebook',
+                                        placement: 'footer_social',
+                                        page_lang: lang,
+                                    })
+                                }
                             >
                                 <svg width="10" height="18" viewBox="0 0 10 18" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
                                     <path d="M2.26125 18V9.73468H0V6.65756H2.26125V3.97495C2.26125 0.941913 3.90375 0 7.425 0V3.1205C5.83875 3.1205 5.56875 3.5262 5.56875 4.54214V6.65756H9.72L8.91 9.73468H5.56875V18H2.26125Z" />
@@ -262,6 +306,13 @@ export default function Footer() {
                                 rel="noopener noreferrer"
                                 className="footer__social-circle"
                                 aria-label="X (Twitter)"
+                                onClick={() =>
+                                    trackEvent('social_click', {
+                                        social_network: 'x',
+                                        placement: 'footer_social',
+                                        page_lang: lang,
+                                    })
+                                }
                             >
                                 <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
                                     <path d="M9.4754 6.84888L15.3905 0H13.9882L8.85194 5.94073L4.7454 0H0L6.19532 8.87895L0 15.9981H1.40237L6.83226 9.71536L11.1685 15.9981H15.9139L9.4754 6.84888ZM7.54519 8.88998L6.9142 8.00032L1.90809 0.940177H4.06202L8.11586 6.65651L8.74685 7.54617L14.0041 14.9602H11.8501L7.54519 8.88998Z" />
@@ -274,6 +325,13 @@ export default function Footer() {
                                 rel="noopener noreferrer"
                                 className="footer__social-circle"
                                 aria-label="Instagram"
+                                onClick={() =>
+                                    trackEvent('social_click', {
+                                        social_network: 'instagram',
+                                        placement: 'footer_social',
+                                        page_lang: lang,
+                                    })
+                                }
                             >
                                 <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
                                     <path
@@ -290,6 +348,13 @@ export default function Footer() {
                                 rel="noopener noreferrer"
                                 className="footer__social-circle"
                                 aria-label="YouTube"
+                                onClick={() =>
+                                    trackEvent('social_click', {
+                                        social_network: 'youtube',
+                                        placement: 'footer_social',
+                                        page_lang: lang,
+                                    })
+                                }
                             >
                                 <svg width="20" height="14" viewBox="0 0 20 14" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
                                     <path d="M19.582 2.186a2.506 2.506 0 0 0-1.768-1.768C16.254 0 10 0 10 0S3.746 0 2.186.418A2.506 2.506 0 0 0 .418 2.186C0 3.746 0 7 0 7s0 3.254.418 4.814a2.506 2.506 0 0 0 1.768 1.768C3.746 14 10 14 10 14s6.254 0 7.814-.418a2.506 2.506 0 0 0 1.768-1.768C20 10.254 20 7 20 7s0-3.254-.418-4.814ZM8 10V4l5.196 3L8 10Z" />
@@ -307,6 +372,12 @@ export default function Footer() {
                             target="_blank"
                             rel="noopener noreferrer"
                             className="footer__map-link"
+                            onClick={() =>
+                                trackEvent('get_directions', {
+                                    placement: 'footer_location',
+                                    page_lang: lang,
+                                })
+                            }
                         >
                             {footerContent.location.mapLink[lang]}
                         </a>
