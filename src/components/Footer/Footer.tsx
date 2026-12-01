@@ -381,6 +381,42 @@ export default function Footer() {
                         >
                             {footerContent.location.mapLink[lang]}
                         </a>
+                        <a
+                            href={VENUE_INFO.contact.mapsUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="footer__map-preview"
+                            aria-label={`${footerContent.location.mapLink[lang]} — ${VENUE_INFO.contact.displayAddress[lang]}`}
+                            onClick={() =>
+                                trackEvent('get_directions', {
+                                    placement: 'footer_map_preview',
+                                    page_lang: lang,
+                                })
+                            }
+                        >
+                            <img
+                                src="/images/homepage/galata-location-map.webp"
+                                alt={
+                                    lang === 'tr'
+                                        ? 'Galata Rum Okulu Kültür Merkezi Karaköy harita konumu'
+                                        : lang === 'el'
+                                          ? 'Χάρτης τοποθεσίας — Αστική Σχολή Γαλατά, Καράκιοϊ'
+                                          : 'Galata Greek School Cultural Center Karaköy map location'
+                                }
+                                width={520}
+                                height={310}
+                                loading="lazy"
+                                decoding="async"
+                                className="footer__map-img"
+                            />
+                            <span className="footer__map-pin" aria-hidden="true">
+                                <svg width="26" height="34" viewBox="0 0 26 34" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M13 0C5.82 0 0 5.82 0 13C0 22.75 13 34 13 34C13 34 26 22.75 26 13C26 5.82 20.18 0 13 0Z" fill="#84642B" />
+                                    <circle cx="13" cy="12.5" r="5" fill="#FDFCF8" />
+                                </svg>
+                            </span>
+                            <span className="footer__map-credit" aria-hidden="true">© OpenStreetMap</span>
+                        </a>
                     </div>
                 </div>
 
