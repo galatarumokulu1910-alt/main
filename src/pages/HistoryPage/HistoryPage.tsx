@@ -151,9 +151,9 @@ export default function HistoryPage() {
                 el: cms.get('tarihce_p1', 'el', 'Η Αστική Σχολή Γαλατά συγκαταλέγεται στα σημαντικότερα εκπαιδευτικά καθιδρύματα της ομογένειας.')
             },
             p2: {
-                tr: cms.get('tarihce_p2', 'tr', 'Okulun mimarları Patroklos Kambanakis ve Stavros Hristidis\'tir.'),
-                en: cms.get('tarihce_p2', 'en', 'The architects of the school are Patroklos Kambanakis and Stavros Hristidis.'),
-                el: cms.get('tarihce_p2', 'el', 'Αρχιτέκτονες της Σχολής υπήρξαν ο Πάτροκλος Καμπανάκης και ο Σταύρος Χρηστίδης.')
+                tr: cms.get('tarihce_p2', 'tr', 'Okulun mimarları Patroklos Kambanakis ve Stavros Hristidis, mimari danışmanı ise Perikli Fotiadis\'tir.'),
+                en: cms.get('tarihce_p2', 'en', 'The school was designed by architects Patroklos Kambanakis and Stavros Hristidis, with Periklis Fotiadis as architectural consultant.'),
+                el: cms.get('tarihce_p2', 'el', 'Αρχιτέκτονες της Σχολής υπήρξαν ο Πάτροκλος Καμπανάκης και ο Σταύρος Χρηστίδης, με αρχιτεκτονικό σύμβουλο τον Περικλή Φωτιάδη.')
             }
         },
         timelineTitle: { tr: 'Kronoloji', en: 'Timeline', el: 'Χρονολόγιο' },
@@ -220,6 +220,19 @@ export default function HistoryPage() {
                 tr: 'Sokak kotundaki giriş fuayesi, yenilenen taş cephe işçiliği ve mahya kotuna uyumlu çatı piyesi.',
                 en: 'Street-level entrance foyer, restored stonework, and the sloped roof structure aligned with the historic ridge line.',
                 el: 'Το φουαγιέ εισόδου στο επίπεδο του δρόμου, η αποκατεστημένη λιθοδομή και η στέγη στο ύψος του αρχικού κορφιά της στέγης.',
+            },
+        },
+        {
+            src: '/images/architecture/tabanlioglu-gece-cephe-aydinlatma.webp',
+            title: {
+                tr: 'Gece Cephe Aydınlatması (Tepta Aydınlatma & Tabanlıoğlu Mimarlık)',
+                en: 'Nighttime Neoclassical Facade Illumination (Tepta Lighting)',
+                el: 'Νυχτερινός Αρχιτεκτονικός Φωτισμός της Όψης (Tepta Aydınlatma)',
+            },
+            desc: {
+                tr: 'Restorasyon sonrası Kemeraltı Caddesi üzerindeki neoklasik taş cephenin, alınlığın ve sütunlu girişin gece mimari aydınlatması.',
+                en: 'Evening architectural illumination highlighting the restored stonework, pediment, and colonnaded entrance along Kemeraltı Avenue.',
+                el: 'Ο βραδινός αρχιτεκτονικός φωτισμός που αναδεικνύει τη νεοκλασική λιθοδομή, το αέτωμα και την κιονοστήρικτη είσοδο στην οδό Kemeraltı.',
             },
         },
         {
@@ -367,6 +380,83 @@ export default function HistoryPage() {
         },
     ];
 
+    const architecturalDrawings = [
+        {
+            src: '/images/architecture/tabanlioglu-on-gorunus-cizim.webp',
+            title: {
+                tr: 'Ön Görünüş Mimari Cephe Çizimi',
+                en: 'Front Facade Architectural Elevation Drawing',
+                el: 'Αρχιτεκτονική Όψη Πρόσοψης',
+            },
+            desc: {
+                tr: '1910 neoklasik ön cephe oranları, sütunlu giriş aksı ve mahya kotuna uyumlu %20 eğimli şeffaf çatı piyesi.',
+                en: 'Proportions of the 1910 neoclassical front elevation, colonnaded entry axis, and the 20%-sloped glass roof structure.',
+                el: 'Οι αναλογίες της νεοκλασικής όψης του 1910, ο κιονοστήρικτος άξονας εισόδου και η γυάλινη στέγη με κλίση 20%.',
+            },
+        },
+        {
+            src: '/images/architecture/tabanlioglu-kesit-perspektif.webp',
+            title: {
+                tr: '3B Mimari Kesit Perspektifi (Tüm Katlar)',
+                en: '3D Architectural Section Perspective (All Floors)',
+                el: 'Τρισδιάστατη Αρχιτεκτονική Τομή Προοπτικής (Όλοι οι Όροφοι)',
+            },
+            desc: {
+                tr: 'Giriş holü, çift kat yüksekliğindeki Çok Amaçlı Büyük Salon, üst kat sergi salonları, kütüphane, müze sınıf ve teras kurgusunun üç boyutlu kesiti.',
+                en: 'Three-dimensional cutaway illustrating the entrance hall, double-height Multipurpose Grand Hall, exhibition floors, library, museum classroom, and terrace.',
+                el: 'Τρισδιάστατη τομή που αποτυπώνει την είσοδο, τη διώροφου ύψους Μεγάλη Αίθουσα, τους εκθεσιακούς ορόφους, τη βιβλιοθήκη, τη μουσειακή αίθουσα και το δώμα.',
+            },
+        },
+        {
+            src: '/images/architecture/tabanlioglu-aa-kesit-cizim.webp',
+            title: {
+                tr: 'A–A Mimari Kesiti ve Kot Profili (±0,00 – +28,32 m)',
+                en: 'Section A–A Architectural Elevation Profile (±0.00 – +28.32 m)',
+                el: 'Αρχιτεκτονική Τομή Α–Α & Υψομετρική Διάταξη (±0,00 – +28,32 μ.)',
+            },
+            desc: {
+                tr: 'Zemin kattaki kemerli geçitler, tarihi ana merdiven kovası, sergi katları ve çatı katı kotlarını gösteren teknik kesit çizimi.',
+                en: 'Technical section drawing detailing the arched ground-floor passages, grand staircase core, exhibition levels, and roof elevations.',
+                el: 'Τεχνική τομή που απεικονίζει τις καμάρες του ισογείου, το κεντρικό κλιμακοστάσιο, τους εκθεσιακούς ορόφους και τα υψόμετρα της στέγης.',
+            },
+        },
+    ];
+
+    const restorationCredits = [
+        {
+            role: { tr: 'Mimari, İç Mekân & Kontrollük', en: 'Architecture, Interior & Supervision', el: 'Αρχιτεκτονική, Εσωτερικός Σχεδιασμός & Επίβλεψη' },
+            value: { tr: 'Tabanlıoğlu Mimarlık (Murat Tabanlıoğlu, Melkan Gürsel)', en: 'Tabanlıoğlu Architects (Murat Tabanlıoğlu, Melkan Gürsel)', el: 'Tabanlıoğlu Architects (Murat Tabanlıoğlu, Melkan Gürsel)' },
+        },
+        {
+            role: { tr: 'İşveren', en: 'Client', el: 'Κύριος του Έργου' },
+            value: { tr: 'Galata Rum İlkokulu Vakfı', en: 'Galata Greek Primary School Foundation', el: 'Ίδρυμα Αστικής Σχολής Γαλατά' },
+        },
+        {
+            role: { tr: 'Ana Yüklenici', en: 'Main Contractor', el: 'Κύριος Ανάδοχος' },
+            value: { tr: 'ARK İnşaat A.Ş.', en: 'ARK İnşaat A.Ş.', el: 'ARK İnşaat A.Ş.' },
+        },
+        {
+            role: { tr: 'Statik Projesi', en: 'Structural Engineering', el: 'Στατική Μελέτη' },
+            value: { tr: 'Ülker Mühendislik', en: 'Ülker Mühendislik', el: 'Ülker Mühendislik' },
+        },
+        {
+            role: { tr: 'Mekanik & Tesisat', en: 'Mechanical Engineering', el: 'Ηλεκτρομηχανολογική Μελέτη' },
+            value: { tr: 'Deniz Proje Mühendislik', en: 'Deniz Proje Mühendislik', el: 'Deniz Proje Mühendislik' },
+        },
+        {
+            role: { tr: 'Elektrik Projesi', en: 'Electrical Engineering', el: 'Ηλεκτρολογική Μελέτη' },
+            value: { tr: 'RT Proje', en: 'RT Proje', el: 'RT Proje' },
+        },
+        {
+            role: { tr: 'Aydınlatma Tasarımı', en: 'Lighting Design', el: 'Σχεδιασμός Φωτισμού' },
+            value: { tr: 'Tepta Aydınlatma', en: 'Tepta Aydınlatma', el: 'Tepta Aydınlatma' },
+        },
+        {
+            role: { tr: 'Yangın & Güvenlik Danışmanı', en: 'Fire & Life Safety Consultant', el: 'Σύμβουλος Πυρασφάλειας' },
+            value: { tr: 'Etik Mühendislik', en: 'Etik Mühendislik', el: 'Etik Mühendislik' },
+        },
+    ];
+
     const historyFaqItems = [
         {
             q: {
@@ -375,9 +465,9 @@ export default function HistoryPage() {
                 el: 'Πότε και από ποιους αρχιτέκτονες ανεγέρθηκε η Αστική Σχολή Γαλατά;',
             },
             a: {
-                tr: 'Galata Rum cemaatinin eğitim çalışmaları 19. yüzyıla uzanmakta olup vakıf 1885 yılında kurumsallaşmıştır. Kemeraltı Caddesi üzerindeki bugünkü anıtsal neoklasik okul binası, hayırsever Eleni Zarifi’nin bağışlarıyla mimarlar Patroklos Kambanakis ve Stavros Hristidis tarafından tasarlanarak 1909–1910 yıllarında inşa edilmiştir. Bina 2012 yılında vakfa iade edilmiş ve kapsamlı restorasyonun ardından kültür-sanat merkezi olarak yeniden açılmıştır.',
-                en: 'Rooted in 19th-century community education and institutionalized in 1885, the monumental neoclassical school building on Kemeraltı Caddesi was designed by architects Patroklos Kambanakis and Stavros Hristidis with the patronage of Eleni Zarifi and completed in 1909–1910. Following its restitution to the Foundation in 2012 and a comprehensive architectural restoration, it reopened as a cultural and exhibition center.',
-                el: 'Με ρίζες στην κοινοτική παιδεία του 19ου αιώνα και θεσμική ίδρυση το 1885, το μνημειακό νεοκλασικό διδακτήριο της Αστικής Σχολής Γαλατά στην οδό Kemeraltı ανεγέρθηκε την περίοδο 1909–1910 σε σχέδια των αρχιτεκτόνων Πατρόκλου Καμπανάκη και Σταύρου Χρηστίδη, με δωρεά της ευεργέτιδας Ελένης Ζαρίφη. Μετά την απόδοσή του στην Κοινότητα το 2012 και την πλήρη αποκατάστασή του, επαναλειτουργεί ως Πολιτιστικό Κέντρο.',
+                tr: 'Galata Rum cemaatinin eğitim çalışmaları 19. yüzyıla uzanmakta olup vakıf 1885 yılında kurumsallaşmıştır. Kemeraltı Caddesi üzerindeki bugünkü anıtsal neoklasik okul binası, hayırsever Eleni Zarifi’nin bağışlarıyla mimarlar Patroklos Kambanakis ve Stavros Hristidis tarafından, mimari danışman Perikli Fotiadis’in katkılarıyla tasarlanarak 1909–1910 yıllarında inşa edilmiştir. Bina 2012 yılında vakfa iade edilmiş ve Tabanlıoğlu Mimarlık tarafından yürütülen kapsamlı restorasyonun ardından kültür-sanat merkezi olarak yeniden açılmıştır.',
+                en: 'Rooted in 19th-century community education and institutionalized in 1885, the monumental neoclassical school building on Kemeraltı Caddesi was designed by architects Patroklos Kambanakis and Stavros Hristidis—with Periklis Fotiadis as architectural consultant—under the patronage of Eleni Zarifi and completed in 1909–1910. Following its restitution to the Foundation in 2012 and comprehensive architectural restoration by Tabanlıoğlu Architects (2019–2023), it reopened as a cultural and exhibition center.',
+                el: 'Με ρίζες στην κοινοτική παιδεία του 19ου αιώνα και θεσμική ίδρυση το 1885, το μνημειακό νεοκλασικό διδακτήριο της Αστικής Σχολής Γαλατά στην οδό Kemeraltı ανεγέρθηκε την περίοδο 1909–1910 σε σχέδια των αρχιτεκτόνων Πατρόκλου Καμπανάκη και Σταύρου Χρηστίδη, με αρχιτεκτονικό σύμβουλο τον Περικλή Φωτιάδη και δωρεά της ευεργέτιδας Ελένης Ζαρίφη. Μετά την απόδοσή του στην Κοινότητα το 2012 και την πλήρη αποκατάστασή του από την Tabanlıoğlu Architects (2019–2023), επαναλειτουργεί ως Πολιτιστικό Κέντρο.',
             },
         },
         {
@@ -423,6 +513,7 @@ export default function HistoryPage() {
                             "description": "The complete history of the Galata Greek School Foundation - Cultural Center, from its founding in 1885 to the present-day restoration efforts. A heritage exhibition venue preserving the Greek community archive in Istanbul.",
                             "url": pageUrl,
                             "datePublished": "1885-01-01",
+                            "citation": "https://www.arkitera.com/proje/galata-rum-okulu-kultur-merkezi-yenileme-projesi/",
                             "about": {
                                 "@type": "EducationalOrganization",
                                 "name": VENUE_INFO.institutionName[l],
@@ -763,6 +854,190 @@ export default function HistoryPage() {
                                 </figcaption>
                             </figure>
                         ))}
+                    </div>
+
+                    {/* ── ARCHITECTURAL DRAWINGS & SECTIONS (Tabanlıoğlu Mimarlık) ── */}
+                    <div style={{ marginTop: 'var(--space-14)', paddingTop: 'var(--space-12)', borderTop: '1px solid rgba(28, 25, 23, 0.1)' }}>
+                        <div style={{ textAlign: 'center', maxWidth: '780px', margin: '0 auto var(--space-8)' }}>
+                            <span
+                                style={{
+                                    display: 'inline-block',
+                                    fontSize: '0.75rem',
+                                    letterSpacing: '0.16em',
+                                    textTransform: 'uppercase',
+                                    color: 'var(--color-brass-gold-text, #84642B)',
+                                    fontWeight: 600,
+                                    marginBottom: '0.5rem',
+                                }}
+                            >
+                                {l === 'tr'
+                                    ? 'TEKNİK ÇİZİMLER & KESİTLER (TABANLIOĞLU MİMARLIK)'
+                                    : l === 'el'
+                                      ? 'ΑΡΧΙΤΕΚΤΟΝΙΚΑ ΣΧΕΔΙΑ & ΤΟΜΕΣ (TABANLIOĞLU ARCHITECTS)'
+                                      : 'ARCHITECTURAL DRAWINGS & SECTIONS (TABANLIOĞLU ARCHITECTS)'}
+                            </span>
+                            <h3
+                                style={{
+                                    fontFamily: 'var(--font-serif)',
+                                    fontSize: 'clamp(1.5rem, 2.8vw, 2rem)',
+                                    fontWeight: 400,
+                                    color: 'var(--color-ink)',
+                                    margin: 0,
+                                }}
+                            >
+                                {l === 'tr'
+                                    ? 'Cephe Görünüşü, 3B Kesit Perspektifi ve Kat Kotları'
+                                    : l === 'el'
+                                      ? 'Όψη Πρόσοψης, 3D Τομή Προοπτικής & Υψόμετρα Ορόφων'
+                                      : 'Facade Elevation, 3D Section Perspective & Floor Profiles'}
+                            </h3>
+                        </div>
+
+                        <div
+                            style={{
+                                display: 'grid',
+                                gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))',
+                                gap: '1.75rem',
+                            }}
+                        >
+                            {architecturalDrawings.map((drawing, idx) => (
+                                <figure
+                                    key={idx}
+                                    style={{
+                                        margin: 0,
+                                        border: '1px solid rgba(28, 25, 23, 0.12)',
+                                        borderRadius: 'var(--radius-md)',
+                                        overflow: 'hidden',
+                                        background: 'var(--color-white)',
+                                        display: 'flex',
+                                        flexDirection: 'column',
+                                    }}
+                                >
+                                    <a
+                                        href={drawing.src}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        aria-label={`${drawing.title[l]} (${l === 'tr' ? 'tam boyut aç' : l === 'el' ? 'προβολή σε πλήρες μέγεθος' : 'open full size'})`}
+                                        style={{
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            justifyContent: 'center',
+                                            aspectRatio: '4 / 3',
+                                            background: '#FFFFFF',
+                                            padding: '12px',
+                                            borderBottom: '1px solid rgba(28, 25, 23, 0.08)',
+                                        }}
+                                    >
+                                        <img
+                                            src={drawing.src}
+                                            alt={drawing.title[l]}
+                                            loading="lazy"
+                                            decoding="async"
+                                            style={{
+                                                width: '100%',
+                                                height: '100%',
+                                                objectFit: 'contain',
+                                                display: 'block',
+                                            }}
+                                        />
+                                    </a>
+                                    <figcaption style={{ padding: '1.25rem 1.35rem', flex: 1, display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
+                                        <h4
+                                            style={{
+                                                fontFamily: 'var(--font-serif)',
+                                                fontSize: '1.05rem',
+                                                fontWeight: 600,
+                                                color: 'var(--color-ink)',
+                                                margin: 0,
+                                                lineHeight: 1.35,
+                                            }}
+                                        >
+                                            {drawing.title[l]}
+                                        </h4>
+                                        <p style={{ fontSize: '0.875rem', lineHeight: 1.6, color: 'var(--color-inscription)', margin: 0 }}>
+                                            {drawing.desc[l]}
+                                        </p>
+                                    </figcaption>
+                                </figure>
+                            ))}
+                        </div>
+                    </div>
+
+                    {/* ── RESTORATION PROJECT CREDITS (2019–2023) ── */}
+                    <div
+                        style={{
+                            marginTop: 'var(--space-14)',
+                            padding: '2rem',
+                            borderRadius: 'var(--radius-md)',
+                            border: '1px solid rgba(197, 160, 89, 0.25)',
+                            background: 'var(--color-stone-gray, #F5F0E8)',
+                        }}
+                    >
+                        <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'baseline', gap: '0.75rem', marginBottom: '1.5rem', borderBottom: '1px solid rgba(28, 25, 23, 0.1)', paddingBottom: '1rem' }}>
+                            <h3
+                                style={{
+                                    fontFamily: 'var(--font-serif)',
+                                    fontSize: '1.45rem',
+                                    fontWeight: 400,
+                                    color: 'var(--color-ink)',
+                                    margin: 0,
+                                }}
+                            >
+                                {l === 'tr'
+                                    ? 'Mimari Restorasyon Proje Künyesi (2019–2023)'
+                                    : l === 'el'
+                                      ? 'Συντελεστές Έργου Αρχιτεκτονικής Αποκατάστασης (2019–2023)'
+                                      : 'Architectural Restoration Project Credits (2019–2023)'}
+                            </h3>
+                            <a
+                                href="https://www.arkitera.com/proje/galata-rum-okulu-kultur-merkezi-yenileme-projesi/"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                style={{
+                                    fontSize: '0.82rem',
+                                    fontWeight: 600,
+                                    letterSpacing: '0.06em',
+                                    textTransform: 'uppercase',
+                                    color: 'var(--color-brass-gold-text, #84642B)',
+                                    textDecoration: 'underline',
+                                    textUnderlineOffset: '3px',
+                                }}
+                            >
+                                {l === 'tr'
+                                    ? 'Arkitera Proje Kaynağı ↗'
+                                    : l === 'el'
+                                      ? 'Τεκμηρίωση Έργου (Arkitera) ↗'
+                                      : 'Arkitera Project Archive ↗'}
+                            </a>
+                        </div>
+
+                        <dl
+                            style={{
+                                display: 'grid',
+                                gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 240px), 1fr))',
+                                gap: '1.15rem 1.75rem',
+                                margin: 0,
+                            }}
+                        >
+                            {restorationCredits.map((credit, idx) => (
+                                <div key={idx} style={{ display: 'flex', flexDirection: 'column', gap: '0.2rem' }}>
+                                    <dt
+                                        style={{
+                                            fontSize: '0.72rem',
+                                            fontWeight: 700,
+                                            letterSpacing: '0.1em',
+                                            textTransform: 'uppercase',
+                                            color: 'var(--color-brass-gold-text, #84642B)',
+                                        }}
+                                    >
+                                        {credit.role[l]}
+                                    </dt>
+                                    <dd style={{ margin: 0, fontSize: '0.94rem', color: 'var(--color-ink)', lineHeight: 1.5 }}>
+                                        {credit.value[l]}
+                                    </dd>
+                                </div>
+                            ))}
+                        </dl>
                     </div>
                 </section>
 
