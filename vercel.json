@@ -1869,6 +1869,10 @@
             "destination": "/api/events-feed?format=ics"
         },
         {
+            "source": "/medya-kiti",
+            "destination": "/api/media-kit"
+        },
+        {
             "source": "/supabase-media/:path*",
             "destination": "https://tvloakrlqazcadokliaf.supabase.co/storage/v1/object/public/media/:path*"
         },

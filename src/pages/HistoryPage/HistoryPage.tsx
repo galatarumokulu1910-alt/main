@@ -223,7 +223,7 @@ export default function HistoryPage() {
             },
         },
         {
-            src: '/images/architecture/mehmet-mutaf-01-buyuk-salon-tas-duvar.jpg',
+            src: '/images/venue/kat1-03-buyuk-salon-tas-duvar.webp',
             title: {
                 tr: '1. Kat Çok Amaçlı Büyük Salon — Özgün Çini Zemin ve Taş Duvar',
                 en: '1st Floor Multipurpose Grand Hall — Original Tile Floor & Stone Wall',
@@ -236,7 +236,7 @@ export default function HistoryPage() {
             },
         },
         {
-            src: '/images/architecture/mehmet-mutaf-02-ust-balkon-buyuk-salon.jpg',
+            src: '/images/venue/kat2-01-ust-balkon-buyuk-salon-panorama.webp',
             title: {
                 tr: '2. Kat Üst Galeri Balkonundan Büyük Salon Perspektifi',
                 en: 'Grand Hall Perspective from the 2nd Floor Upper Gallery Balcony',
@@ -249,7 +249,7 @@ export default function HistoryPage() {
             },
         },
         {
-            src: '/images/architecture/mehmet-mutaf-03-birinci-kat-fuaye-giris.jpg',
+            src: '/images/venue/kat1-02-ana-fuaye-cini-zemin.webp',
             title: {
                 tr: '1. Kat Ana Fuaye ve Merdiven Sahanlığından Büyük Salon Girişi',
                 en: '1st Floor Main Foyer & Marble Staircase Landing',
@@ -262,7 +262,7 @@ export default function HistoryPage() {
             },
         },
         {
-            src: '/images/architecture/tepta-tarihi-ana-merdiven-kovasi.jpg',
+            src: '/images/venue/buyout-01-tarihi-ana-merdiven.webp',
             title: {
                 tr: 'Tarihi Ana Merdiven Kovası, Döküm Korkuluklar ve Ahşap Küpeşteler',
                 en: 'Historic Grand Staircase, Cast-Iron Balustrades & Timber Handrails',
@@ -275,7 +275,7 @@ export default function HistoryPage() {
             },
         },
         {
-            src: '/images/architecture/mehmet-mutaf-04-sergi-salonlari-enfilade.jpg',
+            src: '/images/venue/kat3-01-sergi-salonlari-enfilade.webp',
             title: {
                 tr: 'Üst Kat Sergi Salonları — Kapıdan Kapıya (Enfilade) Galeri Geçişi',
                 en: 'Upper-Floor Exhibition Halls — Enfilade Gallery Perspective',
@@ -288,11 +288,11 @@ export default function HistoryPage() {
             },
         },
         {
-            src: '/images/architecture/mehmet-mutaf-05-sergi-salonlari-vitrinler.jpg',
+            src: '/images/venue/kat3-02-genis-kose-galeri-salonu.webp',
             title: {
-                tr: 'Sergi Salonları ve Müzecilik Vitrinleri',
-                en: 'Exhibition Galleries & Museum Display Vitrines',
-                el: 'Εκθεσιακοί Χώροι & Μουσειακές Προθήκες',
+                tr: 'Üst Kat Sergi Salonları ve Doğal Işıklı Galeri Alanları',
+                en: 'Upper-Floor Exhibition Galleries & Sunlit Display Rooms',
+                el: 'Εκθεσιακοί Χώροι & Αίθουσες Φυσικού Φωτισμού',
             },
             desc: {
                 tr: '2. ve 3. katlardaki geniş merkez fuaye ve bağımsız sergi odalarının müze standartlarındaki sergileme düzeni.',
@@ -314,7 +314,7 @@ export default function HistoryPage() {
             },
         },
         {
-            src: '/images/architecture/mehmet-mutaf-07-arsiv-kutuphane-salonu.jpg',
+            src: '/images/venue/tarihce-kutuphane-arsiv-salonu.webp',
             title: {
                 tr: 'Arşiv, Kütüphane ve Tarihi Okul Koleksiyonu Salonu',
                 en: 'Archive, Library & Historical School Collection Hall',
@@ -327,7 +327,7 @@ export default function HistoryPage() {
             },
         },
         {
-            src: '/images/architecture/mehmet-mutaf-08-anaokulu-fresk-koridor.jpg',
+            src: '/images/venue/tarihce-anaokulu-fresk-koridor.webp',
             title: {
                 tr: 'Anaokulu (Νηπιαγωγείον Γαλατά) Kemerli Duvar Freski ve Sergi Koridoru',
                 en: 'Kindergarten (Νηπιαγωγείον Γαλατά) Archway Mural & Corridor',
@@ -340,7 +340,7 @@ export default function HistoryPage() {
             },
         },
         {
-            src: '/images/architecture/mehmet-mutaf-09-tonozlu-tarihi-tas-mekan.jpg',
+            src: '/images/venue/tarihce-tonozlu-tas-mekan.webp',
             title: {
                 tr: 'Restorasyonda Açığa Çıkan Tarihi Tuğla Tonozlu ve Kemerli Taş Mekân',
                 en: 'Historic Brick-Vaulted & Stone-Arched Chamber Uncovered in Restoration',

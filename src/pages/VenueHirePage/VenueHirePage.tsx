@@ -16,6 +16,7 @@ export default function VenueHirePage() {
     const [venues, setVenues] = useState<any[]>(() => enrichVenueEventsWithMiceSpecs(null));
     const [loading, setLoading] = useState(true);
     const [selectedFloorLevel, setSelectedFloorLevel] = useState<number>(1);
+    const [hasMediaKitLink, setHasMediaKitLink] = useState(true);
     const [quickInquiry, setQuickInquiry] = useState({
         type: 'conference',
         level: 'level4',
@@ -113,13 +114,29 @@ export default function VenueHirePage() {
 
     useEffect(() => {
         const fetchVenues = async () => {
-            const { data } = await supabase
-                .from('venue_events')
-                .select('*')
-                .eq('status', 'published')
-                .order('order_index', { ascending: true });
+            const [venueRes, mediaKitRes] = await Promise.all([
+                supabase
+                    .from('venue_events')
+                    .select('*')
+                    .eq('status', 'published')
+                    .order('order_index', { ascending: true }),
+                supabase
+                    .from('page_content')
+                    .select('content_tr, content_en, content_el')
+                    .eq('page_key', 'venue')
+                    .eq('section_key', 'media_kit_drive_url')
+                    .maybeSingle(),
+            ]);
 
-            setVenues(enrichVenueEventsWithMiceSpecs(data));
+            setVenues(enrichVenueEventsWithMiceSpecs(venueRes.data));
+            const rawDriveUrl = (
+                mediaKitRes.data?.content_tr ||
+                mediaKitRes.data?.content_en ||
+                mediaKitRes.data?.content_el ||
+                ''
+            ).trim();
+            // Hide button only if explicitly disabled with 'off' or 'none'; otherwise /medya-kiti uses CMS URL or default Drive folder
+            setHasMediaKitLink(rawDriveUrl.toLowerCase() !== 'off' && rawDriveUrl.toLowerCase() !== 'none');
             setLoading(false);
         };
         fetchVenues();
@@ -291,7 +308,7 @@ export default function VenueHirePage() {
                             ],
                             "description": "Monumental 1910 neoclassical heritage venue in Karaköy, Beyoğlu, Istanbul offering 1,060 m² of net event space across 3 floors (up to 850 guests) for MICE conferences, global brand launches, corporate gala dinners, fashion shows, and international art exhibitions.",
                             "url": pageUrl,
-                            "image": `${PRODUCTION_SITE_ORIGIN}/images/homepage/detail-3.webp`,
+                            "image": `${PRODUCTION_SITE_ORIGIN}/images/venue/kat1-01-buyuk-salon.webp`,
                             "maximumAttendeeCapacity": 850,
                             "openingHours": "Tu-Sa 10:00-18:00",
                             "hasMap": VENUE_INFO.contact.mapsUrl,
@@ -640,6 +657,53 @@ export default function VenueHirePage() {
                                 <p className="venue-galleries__card-desc">{venue[`description_${l}`] || venue.description_en}</p>
                             </button>
                         ))}
+                    </div>
+                )}
+
+                {hasMediaKitLink && (
+                    <div
+                        id="medya-kiti"
+                        style={{
+                            marginTop: 'var(--space-10)',
+                            padding: '1.5rem 1.75rem',
+                            borderRadius: 'var(--radius-md)',
+                            border: '1px solid rgba(197, 160, 89, 0.35)',
+                            background: 'linear-gradient(135deg, rgba(197, 160, 89, 0.08) 0%, rgba(197, 160, 89, 0.02) 100%)',
+                            display: 'flex',
+                            flexWrap: 'wrap',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                            gap: '1rem',
+                        }}
+                    >
+                        <div style={{ maxWidth: '62ch' }}>
+                            <strong style={{ display: 'block', fontFamily: 'var(--font-serif)', fontSize: '1.15rem', marginBottom: '0.3rem', color: 'var(--color-ink)' }}>
+                                {l === 'tr'
+                                    ? 'Yüksek Çözünürlüklü Mekân Fotoğraf Arşivi & Medya Kiti'
+                                    : l === 'el'
+                                      ? 'Αρχείο Φωτογραφιών Υψηλής Ανάλυσης & Press Kit'
+                                      : 'High-Resolution Venue Photo Archive & Media Kit'}
+                            </strong>
+                            <p style={{ margin: 0, fontSize: '0.92rem', lineHeight: 1.6, color: 'var(--color-inscription)' }}>
+                                {l === 'tr'
+                                    ? 'Etkinlik planlama, sunum ve basın kullanımı için tüm kiralanabilir katların profesyonel çekimlerine Google Drive üzerinden erişebilirsiniz.'
+                                    : l === 'el'
+                                      ? 'Αποκτήστε πρόσβαση σε όλες τις επαγγελματικές φωτογραφίες των διαθέσιμων χώρων μέσω Google Drive για παρουσιάσεις και Τύπο.'
+                                      : 'Access the full collection of professional architectural photographs of all rentable floors via Google Drive for event proposals and press.'}
+                            </p>
+                        </div>
+                        <a
+                            href={`/medya-kiti?lang=${l}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="venue-cta__btn"
+                        >
+                            {l === 'tr'
+                                ? 'Tüm Fotoğrafları İndir (Google Drive) ↗'
+                                : l === 'el'
+                                  ? 'Λήψη Φωτογραφιών (Google Drive) ↗'
+                                  : 'Download All Photos (Google Drive) ↗'}
+                        </a>
                     </div>
                 )}
             </div>

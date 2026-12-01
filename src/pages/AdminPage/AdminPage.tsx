@@ -5,7 +5,7 @@ import type { Session } from '@supabase/supabase-js';
 import {
     LayoutDashboard, Image as ImageIcon, Calendar, Building2, BookOpen,
     FileText, LogOut, ArrowRight, Plus, Package, Clock, FolderOpen, Users,
-    CheckSquare, Inbox
+    CheckSquare, Inbox, Download
 } from 'lucide-react';
 import SEO from '../../components/SEO/SEO';
 import './AdminPage.css';
@@ -32,6 +32,7 @@ interface Stats {
     categories: number;
     istanbulRum: number;
     testPlans: number;
+    mediaKitDownloads: number;
 }
 
 export default function AdminPage() {
@@ -41,12 +42,12 @@ export default function AdminPage() {
     const [password, setPassword] = useState('');
     const [activeTab, setActiveTab] = useState('dashboard');
     const [loginError, setLoginError] = useState('');
-    const [stats, setStats] = useState<Stats>({ inquiries: 0, artifacts: 0, events: 0, venues: 0, history: 0, content: 0, categories: 0, istanbulRum: 0, testPlans: 0 });
+    const [stats, setStats] = useState<Stats>({ inquiries: 0, artifacts: 0, events: 0, venues: 0, history: 0, content: 0, categories: 0, istanbulRum: 0, testPlans: 0, mediaKitDownloads: 0 });
     const syncedSessionIdRef = useRef<string | null>(null);
     const verifiedAdminUserIdRef = useRef<string | null>(null);
 
     const fetchStats = async () => {
-        const [vInq, aInq, arts, evts, vens, hist, cont, cats, irArts, plans] = await Promise.all([
+        const [vInq, aInq, arts, evts, vens, hist, cont, cats, irArts, plans, mkDl] = await Promise.all([
             supabase.from('venue_inquiries').select('id', { count: 'exact', head: true }),
             supabase.from('archive_inquiries').select('id', { count: 'exact', head: true }),
             supabase.from('artifacts').select('id', { count: 'exact', head: true }),
@@ -57,6 +58,7 @@ export default function AdminPage() {
             supabase.from('archive_categories').select('id', { count: 'exact', head: true }),
             supabase.from('artifacts').select('id', { count: 'exact', head: true }).eq('archive_type', 'istanbul_rum'),
             supabase.from('test_cases').select('id', { count: 'exact', head: true }).eq('is_plan', true),
+            supabase.from('media_kit_downloads').select('id', { count: 'exact', head: true }),
         ]);
         setStats({
             inquiries: (vInq.count ?? 0) + (aInq.count ?? 0),
@@ -68,6 +70,7 @@ export default function AdminPage() {
             categories: cats.count ?? 0,
             istanbulRum: irArts.count ?? 0,
             testPlans: plans.count ?? 0,
+            mediaKitDownloads: mkDl.error ? 0 : (mkDl.count ?? 0),
         });
     };
 
@@ -254,6 +257,7 @@ export default function AdminPage() {
 
     const statsCards = [
         { label: 'Gelen Başvuru', value: stats.inquiries, Icon: Inbox, color: 'gold', tab: 'inquiries' },
+        { label: 'Medya Kiti İndirme', value: stats.mediaKitDownloads, Icon: Download, color: 'teal', tab: 'content' },
         { label: 'Arşiv Eseri', value: stats.artifacts, Icon: Package, color: 'gold', tab: 'artifacts' },
         { label: 'Etkinlik', value: stats.events, Icon: Calendar, color: 'blue', tab: 'events' },
         { label: 'Mekan', value: stats.venues, Icon: Building2, color: 'green', tab: 'venue' },
