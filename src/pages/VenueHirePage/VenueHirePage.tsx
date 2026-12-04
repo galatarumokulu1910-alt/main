@@ -348,7 +348,7 @@ export default function VenueHirePage() {
                                 VENUE_INFO.institutionName.en,
                                 VENUE_INFO.institutionName.el
                             ],
-                            "description": "Monumental 1910 neoclassical heritage venue in Karaköy, Beyoğlu, Istanbul offering 1,060 m² of net event space across 3 floors (up to 850 guests) for MICE conferences, global brand launches, corporate gala dinners, fashion shows, and international art exhibitions.",
+                            "description": "Monumental 1910 neoclassical cultural heritage landmark in Karaköy, Beyoğlu, Istanbul offering 1,060 m² across 3 restored floors (up to 850 guests) for contemporary art exhibitions, conferences, academic symposia, and select cultural or institutional gatherings.",
                             "url": pageUrl,
                             "image": `${PRODUCTION_SITE_ORIGIN}/images/venue/kat1-01-buyuk-salon.webp`,
                             "photo": [
@@ -438,13 +438,12 @@ export default function VenueHirePage() {
                             ],
                             "hasOfferCatalog": {
                                 "@type": "OfferCatalog",
-                                "name": "MICE, Brand Launch & Cultural Venue Hire Formats",
+                                "name": "Heritage Cultural, Exhibition & Event Hosting Formats",
                                 "itemListElement": [
-                                    { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "MICE Conferences, Congresses & Corporate Summits" } },
-                                    { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Global Brand Launches, Press Previews & PR Showcases" } },
-                                    { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Corporate Gala Dinners, Award Ceremonies & Diplomatic Receptions" } },
-                                    { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Fashion Shows, Editorial Photo/Film Productions & Design Weeks" } },
-                                    { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "International Art Exhibitions, Biennials & Curatorial Programs" } }
+                                    { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "International Art Exhibitions, Biennials & Curatorial Programs" } },
+                                    { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Academic Conferences, Symposia & Institutional Summits" } },
+                                    { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Cultural Concerts, Diplomatic Receptions & Gala Dinners" } },
+                                    { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Select Institutional Showcases & Cultural Press Previews" } }
                                 ]
                             },
                             ...(ARCHIVE_PUBLIC_ENABLED ? {
@@ -792,10 +791,10 @@ export default function VenueHirePage() {
                             </h3>
                             <p style={{ margin: 0, fontSize: '0.92rem', lineHeight: 1.6, color: 'var(--color-inscription)' }}>
                                 {l === 'tr'
-                                    ? 'MICE etkinlik planlama, kurumsal sunumlar ve basın yayınları için tüm kiralanabilir katların profesyonel çekimlerine Google Drive medya kitimizden erişebilirsiniz.'
+                                    ? 'Sergi, konferans, seçkin etkinlik planlamaları ve basın yayınları için tüm etkinlik katlarımızın profesyonel mimari çekimlerine Google Drive medya kitimizden erişebilirsiniz.'
                                     : l === 'el'
-                                      ? 'Αποκτήστε πρόσβαση σε όλες τις επαγγελματικές φωτογραφίες των διαθέσιμων χώρων μέσω του Google Drive Press & Media Kit για παρουσιάσεις MICE και Τύπο.'
-                                      : 'Access the official high-resolution architectural photo archive of all rentable event floors via our Google Drive Press & Media Kit for MICE proposals and press.'}
+                                      ? 'Αποκτήστε πρόσβαση στο επίσημο αρχείο αρχιτεκτονικών φωτογραφιών των διαθέσιμων χώρων μέσω του Google Drive Press & Media Kit για εκθέσεις, συνέδρια και δημοσιεύσεις Τύπου.'
+                                      : 'Access the official high-resolution architectural photo archive of all restored event floors via our Google Drive Press & Media Kit for exhibitions, conferences, and press.'}
                             </p>
                         </div>
                         <a
@@ -829,10 +828,10 @@ export default function VenueHirePage() {
                     </h2>
                     <p className="venue-cta__text">
                         {lang === 'tr'
-                            ? '19. yüzyıldan günümüze uzanan anıtsal neoklasik mimarisi, yüksek tavanlı salonları ve zamansız atmosferiyle Galata Rum Okulu Kültür Merkezi; uluslararası bienallerden çağdaş sanat sergilerine, prestijli konferanslardan seçkin davet ve lansmanlara kadar unutulmaz buluşmalara ev sahipliği yapar.'
+                            ? '19. yüzyıldan günümüze uzanan anıtsal neoklasik mimarisi, yüksek tavanlı salonları ve zamansız atmosferiyle Galata Rum Okulu Vakfı - Kültür Merkezi; uluslararası bienallerden çağdaş sanat sergilerine, akademik konferanslardan seçkin davetlere kadar anlamlı buluşmalara ev sahipliği yapar.'
                             : lang === 'el'
-                                ? 'Με τη μνημειακή νεοκλασική αρχιτεκτονική του 19ου αιώνα, τις ψηλοτάβανες αίθουσες και τη διαχρονική της ατμόσφαιρα, η Αστική Σχολή Γαλατά – Πολιτιστικό Κέντρο αποτελεί στις μέρες μας έναν ξεχωριστό χώρο για διεθνείς μπιενάλε, εκθέσεις σύγχρονης τέχνης, συνέδρια υψηλού κύρους και εκλεκτές δεξιώσεις.'
-                                : 'With its monumental 19th-century neoclassical architecture, high-ceilinged halls, and timeless atmosphere, the Galata Greek School Cultural Center hosts unforgettable gatherings — from international biennials and contemporary art exhibitions to prestigious conferences and exclusive receptions.'}
+                                ? 'Με τη μνημειακή νεοκλασική αρχιτεκτονική του 19ου αιώνα, τις ψηλοτάβανες αίθουσες και τη διαχρονική της ατμόσφαιρα, η Αστική Σχολή Γαλατά – Πολιτιστικό Κέντρο φιλοξενεί διεθνείς μπιενάλε, εκθέσεις σύγχρονης τέχνης, επιστημονικά συνέδρια και εκλεκτές συναντήσεις.'
+                                : 'With its monumental 19th-century neoclassical architecture, high-ceilinged halls, and timeless atmosphere, the Galata Greek School Foundation - Cultural Center hosts meaningful gatherings — from international biennials and contemporary art exhibitions to academic conferences and select receptions.'}
                     </p>
                     <div className="venue-cta__actions">
                         <Link

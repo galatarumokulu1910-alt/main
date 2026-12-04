@@ -1,6 +1,6 @@
-# MICE, Marka Lansmanı & Tarihi Mekan Kiralama — Galata Rum Okulu Vakfı - Kültür Merkezi
+# Tarihi Kültür, Sergi ve Etkinlik Mekanı — Galata Rum Okulu Vakfı - Kültür Merkezi
 
-> İstanbul Karaköy’de 1910 tarihli neoklasik simge yapıda 3 etkinlik katında **1.060 m² net** (2.194 m² brüt) kiralanabilir alan ve **850 kişiye** varan ağırlama kapasitesi.
+> 1885’ten bugüne İstanbul Karaköy’de 1910 tarihli neoklasik simge yapıda 3 etkinlik katında **1.060 m² net** (2.194 m² brüt) alan ve **850 kişiye** varan ağırlama kapasitesi.
 
 ## Kat Bazlı Alan ve Kapasite Tablosu
 

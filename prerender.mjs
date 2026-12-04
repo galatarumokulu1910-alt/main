@@ -38,7 +38,7 @@ const STATIC_PAGES = [
         },
         description: {
             tr: 'İstanbul Galata’da 19. yüzyıldan kalma neoklasik simge yapı; çağdaş sanat sergileri, konferanslar, dijital arşiv ve seçkin kültürel etkinlikler merkezi.',
-            en: 'A 19th-century neoclassical landmark in Galata, Istanbul — now a center for contemporary art exhibitions, conferences, digital archives, and cultural events.',
+            en: 'Galata Greek School — 19th-century neoclassical landmark in Karaköy, Istanbul; cultural center for contemporary art exhibitions, conferences, and archives.',
             el: 'Ένα τοπόσημο του 19ου αιώνα στην καρδιά του Γαλατά, στις μέρες μας χώρος σύγχρονης τέχνης, συνεδρίων, ψηφιακού αρχείου και πολιτισμού στην Κωνσταντινούπολη.',
         },
     },
@@ -127,19 +127,19 @@ const STATIC_PAGES = [
         changefreq: 'weekly',
         priority: '0.9',
         title: {
-            tr: 'MICE, Lansman & Tarihi Mekan Kiralama | Galata Rum Okulu',
-            en: 'MICE, Brand Launch & Heritage Venue Hire | Galata Greek School',
-            el: 'Ενοικίαση Ιστορικού Χώρου, MICE & Εκδηλώσεις | Σχολή Γαλατά',
+            tr: 'Tarihi Kültür, Sergi ve Etkinlik Mekanı | Galata Rum Okulu',
+            en: 'Heritage Venue & Cultural Event Space | Galata Greek School',
+            el: 'Ιστορικός Χώρος Πολιτισμού & Εκδηλώσεων | Αστική Σχολή Γαλατά',
         },
         h1: {
-            tr: 'Asırlık Mimari, Zamansız Prestij',
-            en: 'Centuries of Architecture, Timeless Prestige',
-            el: 'Αρχιτεκτονική Ενός Αιώνα, Διαχρονικό Κύρος',
+            tr: 'Asırlık Mirasın Kalbinde Kültür ve Etkinlik Mekanı',
+            en: 'A Century-Old Heritage Space for Culture & Gatherings',
+            el: 'Ιστορικός Χώρος Πολιτισμού και Εκδηλώσεων στον Γαλατά',
         },
         description: {
-            tr: 'İstanbul Karaköy’de 1.060 m² tarihi mekan kiralama: MICE, marka lansmanı, gala, defile, konferans ve sergiler için 3 etkinlik katında 850 kişilik kapasite.',
-            en: '1,060 m² historic event venue hire in Karaköy, Istanbul: 3 neoclassical floors up to 850 guests for MICE conferences, brand launches, galas, and exhibitions.',
-            el: 'Ενοικίαση ιστορικού χώρου 1.060 m² στον Γαλατά: 3 νεοκλασικοί όροφοι έως 850 άτομα για συνέδρια MICE, εταιρικές παρουσιάσεις, δείπνα γκαλά και εκθέσεις.',
+            tr: '1885’ten bugüne Karaköy’ün neoklasik simge yapısı Galata Rum Okulu Vakfı; çağdaş sanat sergileri, konferanslar ve seçkin davetler için 1.060 m² tarihi mekan.',
+            en: 'A 19th-century neoclassical landmark in Karaköy, Istanbul. Three restored floors (1,060 m²) hosted by the Foundation for exhibitions, conferences, and select events.',
+            el: 'Νεοκλασικό τοπόσημο του 19ου αιώνα στον Γαλατά: 1.060 τ.μ. αποκατεστημένων χώρων του Ιδρύματος για εκθέσεις σύγχρονης τέχνης, συνέδρια και επιλεγμένες εκδηλώσεις.',
         },
     },
     {
@@ -177,9 +177,9 @@ const STATIC_PAGES = [
             el: 'Επικοινωνία',
         },
         description: {
-            tr: 'Galata Rum Okulu Vakfı - Kültür Merkezi iletişim ve MICE mekan kiralama talep formu. Ziyaret günleri: Salı–Cumartesi açık, Pazar ve Pazartesi kapalıdır.',
-            en: 'Contact and MICE venue hire inquiry form for the Galata Greek School Foundation - Cultural Center. Open Tuesday–Saturday; closed Sunday and Monday.',
-            el: 'Φόρμα επικοινωνίας και εκδήλωσης ενδιαφέροντος για την Αστική Σχολή Γαλατά – Πολιτιστικό Κέντρο. Ανοιχτή Τρίτη–Σάββατο, κλειστή Κυριακή & Δευτέρα.',
+            tr: 'Galata Rum Okulu Vakfı - Kültür Merkezi iletişim ve tarihi mekan kullanımı talep formu. Ziyaret günleri: Salı–Cumartesi açık, Pazar ve Pazartesi kapalıdır.',
+            en: 'Contact and heritage venue inquiry form for the Galata Greek School Foundation - Cultural Center. Open Tuesday–Saturday; closed Sunday and Monday.',
+            el: 'Φόρμα επικοινωνίας και αιτήματος φιλοξενίας εκδηλώσεων για την Αστική Σχολή Γαλατά – Πολιτιστικό Κέντρο. Ανοιχτά Τρίτη–Σάββατο, κλειστά Κυριακή & Δευτέρα.',
         },
     },
     {
