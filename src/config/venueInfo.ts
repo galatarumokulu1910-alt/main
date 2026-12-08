@@ -10,9 +10,9 @@
  *    - Clock times: UNVERIFIED (PENDING_OWNER) — publish NO numerical hours.
  *      Display only approved open days plus contact-for-hours copy.
  * 3. Simone Restaurant (Independent Rooftop Hospitality Operation):
- *    - OPEN: Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday (17:00–00:00)
- *    - CLOSED: Monday
- *    - Independent from school visitor access; Sunday restaurant opening
+ *    - OPEN: Monday, Tuesday, Wednesday, Thursday, Friday, Saturday (17:00–00:00)
+ *    - CLOSED: Sunday
+ *    - Independent from school visitor access; Monday restaurant opening
  *      never implies school exhibitions or archive are open.
  *    - Clock times: OWNER_CONFIRMED — 17:00 to 00:00 (17.00–00.00).
  * 4. Official School Street/Entrance Number & Telephone (OWNER_CONFIRMED):
@@ -199,38 +199,38 @@ export const VENUE_INFO: {
             en: 'Independent rooftop hospitality and dining venue',
             el: 'Ανεξάρτητος χώρος εστίασης και φιλοξενίας στην ταράτσα',
         },
-        openDays: ['Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
-        closedDays: ['Monday'],
+        openDays: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+        closedDays: ['Sunday'],
         weekdayPolicyStatus: 'OWNER_CONFIRMED',
         clockHours: {
             status: 'OWNER_CONFIRMED',
             opens: '17:00',
             closes: '00:00',
             fallbackNotice: {
-                tr: 'Simone Restaurant, okulun sergi ve arşiv ziyaret düzeninden bağımsız olarak Salı–Pazar 17.00–00.00 saatleri arasında hizmet vermektedir.',
-                en: 'Simone Restaurant operates independently of the school’s exhibition and archive visiting schedule, open Tuesday–Sunday from 17:00 to 00:00.',
-                el: 'Το Simone Restaurant λειτουργεί ανεξάρτητα από το πρόγραμμα επισκέψεων της Σχολής, Τρίτη–Κυριακή 17:00–00:00.',
+                tr: 'Simone Restaurant, okulun sergi ve arşiv ziyaret düzeninden bağımsız olarak Pazartesi–Cumartesi 17.00–00.00 saatleri arasında hizmet vermektedir.',
+                en: 'Simone Restaurant operates independently of the school’s exhibition and archive visiting schedule, open Monday–Saturday from 17:00 to 00:00.',
+                el: 'Το Simone Restaurant λειτουργεί ανεξάρτητα από το πρόγραμμα επισκέψεων της Σχολής, Δευτέρα–Σάββατο 17:00–00:00.',
             },
         },
         scheduleSummary: {
-            tr: 'Pazartesi hariç her gün (Salı–Pazar) 17.00–00.00 saatleri arasında açıktır; okulun sergi ve ziyaret saatlerinden bağımsızdır.',
-            en: 'Open Tuesday–Sunday from 17:00 to 00:00 (closed on Monday), independent of the school’s exhibition and visiting schedule.',
-            el: 'Λειτουργεί Τρίτη–Κυριακή 17:00–00:00 (Δευτέρα κλειστό), ανεξάρτητα από το πρόγραμμα εκθέσεων και επισκέψεων της Σχολής.',
+            tr: 'Pazar hariç her gün (Pazartesi–Cumartesi) 17.00–00.00 saatleri arasında açıktır; okulun sergi ve ziyaret saatlerinden bağımsızdır.',
+            en: 'Open Monday–Saturday from 17:00 to 00:00 (closed on Sunday), independent of the school’s exhibition and visiting schedule.',
+            el: 'Λειτουργεί Δευτέρα–Σάββατο 17:00–00:00 (Κυριακή κλειστό), ανεξάρτητα από το πρόγραμμα εκθέσεων και επισκέψεων της Σχολής.',
         },
         scheduleShort: {
-            tr: 'Simone Restaurant (Teras): Salı–Pazar 17.00–00.00 · Pazartesi kapalıdır',
-            en: 'Simone Restaurant (Rooftop): Tuesday–Sunday 17:00–00:00 · Closed Monday',
-            el: 'Simone Restaurant (Ταράτσα): Τρίτη–Κυριακή 17:00–00:00 · Δευτέρα κλειστό',
+            tr: 'Simone Restaurant (Teras): Pazartesi–Cumartesi 17.00–00.00 · Pazar kapalıdır',
+            en: 'Simone Restaurant (Rooftop): Monday–Saturday 17:00–00:00 · Closed Sunday',
+            el: 'Simone Restaurant (Ταράτσα): Δευτέρα–Σάββατο 17:00–00:00 · Κυριακή κλειστό',
         },
         closedDaysNotice: {
-            tr: 'Restoranın açık olduğu Pazar günleri (17.00–00.00) okulun sergi, arşiv ve kültür merkezi salonları genel ziyarete kapalıdır; Pazartesi günü ise hem kültür merkezi hem de restoran kapalıdır.',
-            en: 'On Sundays when the restaurant is open (17:00–00:00), the school’s exhibition halls, archive rooms, and cultural center remain closed to general visitors; on Mondays both the cultural center and the restaurant are closed.',
-            el: 'Τις Κυριακές, κατά τις οποίες το εστιατόριο λειτουργεί (17:00–00:00), οι εκθεσιακοί και πολιτιστικοί χώροι της Σχολής παραμένουν κλειστοί για το κοινό· τις Δευτέρες τόσο το Πολιτιστικό Κέντρο όσο και το εστιατόριο παραμένουν κλειστά.',
+            tr: 'Restoranın açık olduğu Pazartesi günleri (17.00–00.00) okulun sergi, arşiv ve kültür merkezi salonları genel ziyarete kapalıdır; Pazar günü ise hem kültür merkezi hem de restoran kapalıdır.',
+            en: 'On Mondays when the restaurant is open (17:00–00:00), the school’s exhibition halls, archive rooms, and cultural center remain closed to general visitors; on Sundays both the cultural center and the restaurant are closed.',
+            el: 'Τις Δευτέρες, κατά τις οποίες το εστιατόριο λειτουργεί (17:00–00:00), οι εκθεσιακοί και πολιτιστικοί χώροι της Σχολής παραμένουν κλειστοί για το κοινό· τις Κυριακές τόσο το Πολιτιστικό Κέντρο όσο και το εστιατόριο παραμένουν κλειστά.',
         },
         independenceNotice: {
-            tr: 'Restoranın açık olduğu Pazar günleri (17.00–00.00) okulun sergi, arşiv ve kültür merkezi salonları genel ziyarete kapalıdır; Pazartesi günü ise hem kültür merkezi hem de restoran kapalıdır.',
-            en: 'On Sundays when the restaurant is open (17:00–00:00), the school’s exhibition halls, archive rooms, and cultural center remain closed to general visitors; on Mondays both the cultural center and the restaurant are closed.',
-            el: 'Τις Κυριακές, κατά τις οποίες το εστιατόριο λειτουργεί (17:00–00:00), οι εκθεσιακοί και πολιτιστικοί χώροι της Σχολής παραμένουν κλειστοί για το κοινό· τις Δευτέρες τόσο το Πολιτιστικό Κέντρο όσο και το εστιατόριο παραμένουν κλειστά.',
+            tr: 'Restoranın açık olduğu Pazartesi günleri (17.00–00.00) okulun sergi, arşiv ve kültür merkezi salonları genel ziyarete kapalıdır; Pazar günü ise hem kültür merkezi hem de restoran kapalıdır.',
+            en: 'On Mondays when the restaurant is open (17:00–00:00), the school’s exhibition halls, archive rooms, and cultural center remain closed to general visitors; on Sundays both the cultural center and the restaurant are closed.',
+            el: 'Τις Δευτέρες, κατά τις οποίες το εστιατόριο λειτουργεί (17:00–00:00), οι εκθεσιακοί και πολιτιστικοί χώροι της Σχολής παραμένουν κλειστοί για το κοινό· τις Κυριακές τόσο το Πολιτιστικό Κέντρο όσο και το εστιατόριο παραμένουν κλειστά.',
         },
     },
 
@@ -339,15 +339,15 @@ export function getVenueDayStatus(day: DayOfWeek, lang: SupportedLocale = 'tr'):
 
     const simoneStatusText = simoneOpen
         ? lang === 'tr'
-            ? 'Simone Restaurant (Teras): Açık (Salı–Pazar 17.00–00.00)'
+            ? 'Simone Restaurant (Teras): Açık (Pazartesi–Cumartesi 17.00–00.00)'
             : lang === 'el'
-                ? 'Simone Restaurant (Ταράτσα): Ανοιχτό (Τρίτη–Κυριακή 17:00–00:00)'
-                : 'Simone Restaurant (Rooftop): Open (Tuesday–Sunday 17:00–00:00)'
+                ? 'Simone Restaurant (Ταράτσα): Ανοιχτό (Δευτέρα–Σάββατο 17:00–00:00)'
+                : 'Simone Restaurant (Rooftop): Open (Monday–Saturday 17:00–00:00)'
         : lang === 'tr'
-            ? 'Simone Restaurant (Teras): Kapalı (Pazartesi kapalıdır)'
+            ? 'Simone Restaurant (Teras): Kapalı (Pazar kapalıdır)'
             : lang === 'el'
-                ? 'Simone Restaurant (Ταράτσα): Κλειστό (Δευτέρα)'
-                : 'Simone Restaurant (Rooftop): Closed (Closed on Monday)';
+                ? 'Simone Restaurant (Ταράτσα): Κλειστό (Κυριακή)'
+                : 'Simone Restaurant (Rooftop): Closed (Closed on Sunday)';
 
     const combinedPolicyNote = !schoolOpen && simoneOpen
         ? VENUE_INFO.simoneRestaurant.closedDaysNotice[lang]
@@ -447,7 +447,7 @@ export function buildInstitutionalJsonLd(pagePath = '') {
         url: VENUE_INFO.simoneRestaurant.websiteUrl,
         sameAs: [VENUE_INFO.simoneRestaurant.websiteUrl],
         description:
-            'Independent rooftop restaurant located on the terrace level of the historic Galata building. Open Tuesday through Sunday from 17:00 to 00:00 (closed on Monday), operating independently of the school’s public exhibition and archive visiting schedule.',
+            'Independent rooftop restaurant located on the terrace level of the historic Galata building. Open Monday through Saturday from 17:00 to 00:00 (closed on Sunday), operating independently of the school’s public exhibition and archive visiting schedule.',
         openingHoursSpecification: [
             {
                 '@type': 'OpeningHoursSpecification',

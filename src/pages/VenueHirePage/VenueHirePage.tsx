@@ -232,9 +232,9 @@ export default function VenueHirePage() {
                 el: 'Πώς παρέχεται το catering για δείπνα και δεξιώσεις;',
             },
             a: {
-                tr: '1. katta servis mutfağı ve iki açık hava avlusu yer almaktadır. Ayrıca binanın teras katında Pazartesi hariç her gün (Salı–Pazar 17.00–00.00) hizmet veren Simone Restaurant’tan etkinlik ve davetler için doğrudan catering hizmeti alınabilmektedir.',
-                en: 'Level 1 includes a catering service kitchen and two open-air courtyards. Event organizers can also arrange catering directly from Simone Restaurant, which operates independently on the rooftop terrace Tuesday–Sunday from 17:00 to 00:00.',
-                el: 'Ο 1ος όροφος διαθέτει κουζίνα εξυπηρέτησης και δύο ανοιχτές αυλές. Επιπλέον, παρέχεται δυνατότητα catering από το ανεξάρτητο Simone Restaurant που λειτουργεί στην ταράτσα του κτιρίου Τρίτη–Κυριακή (17:00–00:00).',
+                tr: '1. katta servis mutfağı ve iki açık hava avlusu yer almaktadır. Ayrıca binanın teras katında Pazar hariç her gün (Pazartesi–Cumartesi 17.00–00.00) hizmet veren Simone Restaurant’tan etkinlik ve davetler için doğrudan catering hizmeti alınabilmektedir.',
+                en: 'Level 1 includes a catering service kitchen and two open-air courtyards. Event organizers can also arrange catering directly from Simone Restaurant, which operates independently on the rooftop terrace Monday–Saturday from 17:00 to 00:00 (closed on Sunday).',
+                el: 'Ο 1ος όροφος διαθέτει κουζίνα εξυπηρέτησης και δύο ανοιχτές αυλές. Επιπλέον, παρέχεται δυνατότητα catering από το ανεξάρτητο Simone Restaurant που λειτουργεί στην ταράτσα του κτιρίου Δευτέρα–Σάββατο (17:00–00:00, Κυριακή κλειστό).',
             },
         },
         {
