@@ -5,12 +5,15 @@ import type { Session } from '@supabase/supabase-js';
 import {
     LayoutDashboard, Image as ImageIcon, Calendar, Building2, BookOpen,
     FileText, LogOut, ArrowRight, Plus, Package, Clock, FolderOpen, Users,
-    CheckSquare, Inbox, Download
+    CheckSquare, Inbox, Download, ClipboardList, CalendarDays, SlidersHorizontal, Menu, X
 } from 'lucide-react';
+import { isLocalDevSandboxActive } from '../../services/venueManagement/repository';
+import type { VenueManagementScreen } from './components/VenueManagement/VenueManagementShell';
 import SEO from '../../components/SEO/SEO';
 import './AdminPage.css';
 import './components/AdminForms.css';
 
+const VenueManagementShell = lazy(() => import('./components/VenueManagement/VenueManagementShell'));
 const AdminHero = lazy(() => import('./components/AdminHero'));
 const AdminInquiries = lazy(() => import('./components/AdminInquiries'));
 const AdminArtifacts = lazy(() => import('./components/AdminArtifacts'));
@@ -40,7 +43,8 @@ export default function AdminPage() {
     const [loading, setLoading] = useState(true);
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
-    const [activeTab, setActiveTab] = useState('dashboard');
+    const [activeTab, setActiveTab] = useState(() => (import.meta.env.DEV && isLocalDevSandboxActive() ? 'vm_overview' : 'dashboard'));
+    const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const [loginError, setLoginError] = useState('');
     const [stats, setStats] = useState<Stats>({ inquiries: 0, artifacts: 0, events: 0, venues: 0, history: 0, content: 0, categories: 0, istanbulRum: 0, testPlans: 0, mediaKitDownloads: 0 });
     const syncedSessionIdRef = useRef<string | null>(null);
@@ -75,6 +79,15 @@ export default function AdminPage() {
     };
 
     useEffect(() => {
+        if (import.meta.env.DEV && isLocalDevSandboxActive()) {
+            // Isolated DEV+localhost sandbox session for QA & screenshots only (compiled out in production builds).
+            setSession({
+                user: { id: 'sandbox-admin', email: 'sandbox@localhost' },
+            } as unknown as Session);
+            setLoading(false);
+            return;
+        }
+
         const verifyAdminRole = async (currentSession: Session): Promise<boolean> => {
             if (!currentSession?.user?.id) {
                 return false;
@@ -161,11 +174,18 @@ export default function AdminPage() {
     };
 
     const handleLogout = async () => {
+        if (import.meta.env.DEV && isLocalDevSandboxActive()) {
+            window.location.href = '/admin';
+            return;
+        }
         await supabase.auth.signOut();
         setSession(null);
     };
 
-    const navigateTo = (tab: string) => setActiveTab(tab);
+    const navigateTo = (tab: string) => {
+        setActiveTab(tab);
+        setMobileMenuOpen(false);
+    };
 
     if (loading) {
         return (
@@ -227,13 +247,20 @@ export default function AdminPage() {
         );
     }
 
+    const venueManagementTabs = [
+        { id: 'vm_overview', label: 'Genel Bakış', Icon: LayoutDashboard },
+        { id: 'vm_requests', label: 'Kiralama Talepleri', Icon: ClipboardList },
+        { id: 'vm_calendar', label: 'Takvim', Icon: CalendarDays },
+        { id: 'vm_settings', label: 'Tanımlamalar', Icon: SlidersHorizontal },
+    ];
+
     const tabs = [
         { id: 'dashboard', label: 'Gösterge Paneli', Icon: LayoutDashboard },
         { id: 'inquiries', label: 'Gelen Başvurular', Icon: Inbox },
         { id: 'hero', label: 'Ana Sayfa Hero & Pan', Icon: ImageIcon },
         { id: 'artifacts', label: 'Arşiv Eserleri', Icon: Package },
         { id: 'events', label: 'Geçmiş Etkinlikler', Icon: Calendar },
-        { id: 'venue', label: 'Mekan Kiralama', Icon: Building2 },
+        { id: 'venue', label: 'Web Mekân İçerikleri', Icon: Building2 },
         { id: 'history', label: 'Tarihçe', Icon: BookOpen },
         { id: 'istanbul_rum', label: 'İstanbul Rumları', Icon: Users },
         { id: 'categories', label: 'Kategoriler', Icon: FolderOpen },
@@ -242,6 +269,10 @@ export default function AdminPage() {
     ];
 
     const pageTitles: Record<string, { title: string; sub: string }> = {
+        vm_overview: { title: 'Mekân Yönetimi — Genel Bakış', sub: 'Günlük kiralama operasyonları, bekleyen aksiyonlar ve yakındaki etkinlikler' },
+        vm_requests: { title: 'Mekân Yönetimi — Kiralama Talepleri', sub: 'Tek işlem dosyası, konsept değerlendirmesi, TR/EN/EL e-posta şablonları, EUR teklif ve TL tahsilat takibi' },
+        vm_calendar: { title: 'Mekân Yönetimi — Takvim', sub: 'Kurulum, etkinlik, söküm, vakıf etkinlikleri ve bakım blokları' },
+        vm_settings: { title: 'Mekân Yönetimi — Tanımlamalar', sub: 'Alan kapsamları, dinamik EUR tarifeler, ek hizmet grupları, e-posta şablonları ve ortak dokümanlar' },
         dashboard: { title: 'Gösterge Paneli', sub: 'Genel bakış ve hızlı erişim' },
         inquiries: { title: 'Gelen Başvurular & Aboneler', sub: 'Mekan kiralama talepleri, arşiv inceleme başvuruları ve e-bülten aboneleri' },
         hero: { title: 'Ana Sayfa Hero & Pan Yönetimi', sub: 'Açılan kapı görselini, iç mekân sahnelerini ve pan yönlerini yönetin' },
@@ -269,6 +300,9 @@ export default function AdminPage() {
     ];
 
     const quickActions = [
+        { label: 'Mekân Yönetimi — Genel Bakış', tab: 'vm_overview', Icon: ClipboardList },
+        { label: 'Kiralama Talepleri', tab: 'vm_requests', Icon: Inbox },
+        { label: 'Rezervasyon Takvimi', tab: 'vm_calendar', Icon: CalendarDays },
         { label: 'Gelen Başvuruları Görüntüle', tab: 'inquiries', Icon: Inbox },
         { label: 'Hero Görselleri & Pan Yönetimi', tab: 'hero', Icon: ImageIcon },
         { label: 'Yeni Eser Ekle', tab: 'artifacts', Icon: Package },
@@ -281,11 +315,16 @@ export default function AdminPage() {
     const userEmail = session.user?.email ?? '';
     const userInitial = userEmail.charAt(0).toUpperCase();
     const currentPage = pageTitles[activeTab] ?? pageTitles.dashboard;
+    const isVenueManagementTab =
+        activeTab === 'vm_overview' ||
+        activeTab === 'vm_requests' ||
+        activeTab === 'vm_calendar' ||
+        activeTab === 'vm_settings';
 
     return (
         <div className="admin-layout">
             {/* Sidebar */}
-            <aside className="admin-sidebar">
+            <aside className={`admin-sidebar ${mobileMenuOpen ? 'mobile-open' : ''}`}>
                 <div className="admin-sidebar-header">
                     <div className="admin-sidebar-logo">
                         <div className="admin-sidebar-logo-icon">G</div>
@@ -296,13 +335,27 @@ export default function AdminPage() {
                     </div>
                 </div>
 
-                <div className="admin-nav-section-label">Modüller</div>
+                <div className="admin-nav-section-label">Mekân Yönetimi (Ticari)</div>
+                <nav className="admin-nav" style={{ flex: '0 0 auto' }}>
+                    {venueManagementTabs.map(({ id, label, Icon }) => (
+                        <button
+                            key={id}
+                            className={`admin-nav-item ${activeTab === id ? 'active' : ''}`}
+                            onClick={() => navigateTo(id)}
+                        >
+                            <Icon size={17} />
+                            {label}
+                        </button>
+                    ))}
+                </nav>
+
+                <div className="admin-nav-section-label">Web Sitesi &amp; Arşiv CMS</div>
                 <nav className="admin-nav">
                     {tabs.map(({ id, label, Icon }) => (
                         <button
                             key={id}
                             className={`admin-nav-item ${activeTab === id ? 'active' : ''}`}
-                            onClick={() => setActiveTab(id)}
+                            onClick={() => navigateTo(id)}
                         >
                             <Icon size={17} />
                             {label}
@@ -321,9 +374,19 @@ export default function AdminPage() {
             <main className="admin-main">
                 {/* Top Bar */}
                 <header className="admin-topbar">
-                    <div className="admin-topbar-left">
-                        <h1>{currentPage.title}</h1>
-                        <p>{currentPage.sub}</p>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                        <button
+                            type="button"
+                            className="admin-mobile-menu-btn"
+                            onClick={() => setMobileMenuOpen((prev) => !prev)}
+                            aria-label="Menüyü Aç/Kapat"
+                        >
+                            {mobileMenuOpen ? <X size={16} /> : <Menu size={16} />} Menü
+                        </button>
+                        <div className="admin-topbar-left">
+                            <h1>{currentPage.title}</h1>
+                            <p>{currentPage.sub}</p>
+                        </div>
                     </div>
                     <div className="admin-topbar-right">
                         <div className="admin-user-badge">
@@ -394,6 +457,12 @@ export default function AdminPage() {
                         </div>
                     )}
                     <Suspense fallback={<div className="admin-loading">Modül yükleniyor…</div>}>
+                        {isVenueManagementTab && (
+                            <VenueManagementShell
+                                activeScreen={activeTab as VenueManagementScreen}
+                                onNavigateScreen={(screen) => navigateTo(screen)}
+                            />
+                        )}
                         {activeTab === 'inquiries' && <AdminInquiries />}
                         {activeTab === 'hero' && <AdminHero />}
                         {activeTab === 'artifacts' && <AdminArtifacts />}

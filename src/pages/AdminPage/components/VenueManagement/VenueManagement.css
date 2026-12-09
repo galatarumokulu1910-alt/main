@@ -1,0 +1,581 @@
+/* ============================================================
+   GALATA RUM OKULU — MEKÂN YÖNETİMİ MVP (TÜRKÇE ADMIN MODÜLÜ)
+   Mevcut AdminPage.css tasarım dilini yeniden kullanır.
+   ============================================================ */
+
+.vm-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.vm-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    line-height: 1.45;
+    flex-wrap: wrap;
+}
+
+.vm-banner--warn {
+    background: #fffbeb;
+    border: 1px solid #f59e0b;
+    color: #92400e;
+}
+
+.vm-banner--info {
+    background: #eff6ff;
+    border: 1px solid #93c5fd;
+    color: #1e40af;
+}
+
+.vm-banner--danger {
+    background: #fef2f2;
+    border: 1px solid #fca5a5;
+    color: #991b1b;
+}
+
+.vm-banner--success {
+    background: #ecfdf5;
+    border: 1px solid #6ee7b7;
+    color: #065f46;
+}
+
+.vm-card {
+    background: var(--admin-card-bg, #ffffff);
+    border: 1px solid var(--admin-border, #e5e7eb);
+    border-radius: var(--admin-radius, 12px);
+    padding: 20px;
+    box-shadow: var(--admin-shadow, 0 1px 3px rgba(0, 0, 0, 0.05));
+}
+
+.vm-card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+}
+
+.vm-card-head h3 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--admin-text-primary, #111827);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.vm-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+}
+
+@media (max-width: 1180px) {
+    .vm-kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.vm-kpi-card {
+    background: #fff;
+    border: 1px solid var(--admin-border, #e5e7eb);
+    border-radius: 10px;
+    padding: 14px 16px;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-family: inherit;
+}
+
+.vm-kpi-card:hover {
+    border-color: var(--admin-gold, #b89c67);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+}
+
+.vm-kpi-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--admin-text-secondary, #6b7280);
+}
+
+.vm-kpi-value {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--admin-text-primary, #111827);
+}
+
+.vm-kpi-card--alert .vm-kpi-value {
+    color: #b45309;
+}
+
+.vm-kpi-card--danger .vm-kpi-value {
+    color: #b91c1c;
+}
+
+.vm-kpi-card--ok .vm-kpi-value {
+    color: #047857;
+}
+
+.vm-two-col {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.vm-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.vm-list-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 11px 14px;
+    border: 1px solid var(--admin-border, #e5e7eb);
+    border-radius: 8px;
+    background: #fafafa;
+    flex-wrap: wrap;
+}
+
+.vm-list-item--overdue {
+    border-color: #fca5a5;
+    background: #fef2f2;
+}
+
+.vm-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.vm-badge--draft {
+    background: #fef3c7;
+    color: #92400e;
+    border: 1px solid #fcd34d;
+}
+
+.vm-badge--unverified {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.vm-badge--verified {
+    background: #d1fae5;
+    color: #065f46;
+}
+
+.vm-badge--muted {
+    background: #f3f4f6;
+    color: #4b5563;
+}
+
+.vm-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 13px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    border: 1px solid var(--admin-border, #d1d5db);
+    background: #fff;
+    color: #111827;
+    transition: all 0.15s;
+}
+
+.vm-btn:hover:not(:disabled) {
+    border-color: #9ca3af;
+    background: #f9fafb;
+}
+
+.vm-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.vm-btn--primary {
+    background: #111827;
+    border-color: #111827;
+    color: #fff;
+}
+
+.vm-btn--primary:hover:not(:disabled) {
+    background: #1f2937;
+}
+
+.vm-btn--gold {
+    background: var(--admin-gold, #b89c67);
+    border-color: var(--admin-gold, #b89c67);
+    color: #fff;
+}
+
+.vm-btn--gold:hover:not(:disabled) {
+    filter: brightness(0.95);
+}
+
+.vm-btn--danger {
+    color: #b91c1c;
+    border-color: #fecaca;
+    background: #fff;
+}
+
+.vm-btn--danger:hover:not(:disabled) {
+    background: #fef2f2;
+}
+
+.vm-btn--sm {
+    padding: 5px 10px;
+    font-size: 12px;
+}
+
+/* Sticky Case File Header (masked top edge + scroll-margin so content/fields never peek or hide underneath) */
+.vm-case-sticky {
+    position: sticky;
+    top: -12px;
+    z-index: 20;
+    background: #ffffff;
+    border: 1px solid var(--admin-gold-border, rgba(184, 156, 103, 0.45));
+    border-radius: 12px;
+    padding: 12px 16px;
+    box-shadow: 0 -24px 0 0 var(--admin-body-bg, #f0f2f5), 0 4px 14px rgba(0, 0, 0, 0.06);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.vm-card,
+.vm-field,
+.vm-card-head {
+    scroll-margin-top: 175px;
+}
+
+@media (max-height: 760px), (max-width: 960px) {
+    .vm-case-sticky {
+        position: relative;
+        top: 0;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    }
+}
+
+.vm-case-sticky-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.vm-next-action-bar {
+    display: grid;
+    grid-template-columns: minmax(220px, 1fr) auto auto;
+    gap: 10px;
+    align-items: center;
+    background: #fdfbf6;
+    border: 1px solid rgba(184, 156, 103, 0.35);
+    border-radius: 8px;
+    padding: 9px 12px;
+}
+
+.vm-tabs {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    border-bottom: 1px solid var(--admin-border, #e5e7eb);
+    padding-bottom: 10px;
+}
+
+.vm-tab {
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: #4b5563;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.vm-tab:hover {
+    background: #f3f4f6;
+    color: #111827;
+}
+
+.vm-tab.active {
+    background: #111827;
+    color: #fff;
+}
+
+.vm-form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px;
+}
+
+.vm-field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.vm-field label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #374151;
+}
+
+.vm-field input,
+.vm-field select,
+.vm-field textarea {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid #d1d5db;
+    border-radius: 7px;
+    font-size: 13px;
+    font-family: inherit;
+    color: #111827;
+    background: #fff;
+}
+
+.vm-field textarea {
+    resize: vertical;
+}
+
+.vm-chip-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.vm-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 11px;
+    border-radius: 8px;
+    border: 1px solid #d1d5db;
+    background: #fff;
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.vm-chip.selected {
+    background: #111827;
+    border-color: #111827;
+    color: #fff;
+}
+
+/* Calendar Grid */
+.vm-cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 6px;
+}
+
+.vm-cal-dow {
+    text-align: center;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #6b7280;
+    padding: 6px 0;
+}
+
+.vm-cal-cell {
+    min-height: 92px;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 6px;
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.vm-cal-cell--empty {
+    background: #f9fafb;
+    border-style: dashed;
+}
+
+.vm-cal-cell--today {
+    border-color: var(--admin-gold, #b89c67);
+    box-shadow: inset 0 0 0 1px var(--admin-gold, #b89c67);
+}
+
+.vm-cal-daynum {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #374151;
+}
+
+.vm-cal-pill {
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 2px 5px;
+    border-radius: 4px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+    border: none;
+    text-align: left;
+    font-family: inherit;
+}
+
+.vm-cal-pill--setup { background: #e0f2fe; color: #075985; }
+.vm-cal-pill--event { background: #d1fae5; color: #065f46; }
+.vm-cal-pill--teardown { background: #ede9fe; color: #5b21b6; }
+.vm-cal-pill--option { background: #fef3c7; color: #92400e; border: 1px dashed #d97706; }
+.vm-cal-pill--foundation_event { background: #fce7f3; color: #9d174d; }
+.vm-cal-pill--maintenance { background: #e5e7eb; color: #374151; }
+
+.vm-table-scroll {
+    overflow-x: auto;
+    width: 100%;
+}
+
+.vm-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.vm-table th {
+    text-align: left;
+    padding: 9px 10px;
+    background: #f9fafb;
+    border-bottom: 1px solid #e5e7eb;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #6b7280;
+    text-transform: uppercase;
+}
+
+.vm-table td {
+    padding: 10px;
+    border-bottom: 1px solid #f3f4f6;
+    vertical-align: middle;
+}
+
+/* Modal */
+.vm-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    z-index: 10500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+}
+
+.vm-modal {
+    background: #fff;
+    border-radius: 12px;
+    max-width: 640px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 22px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+}
+
+/* Mobile Responsive Support */
+.admin-mobile-menu-btn {
+    display: none;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 11px;
+    border: 1px solid var(--admin-border, #d1d5db);
+    border-radius: 8px;
+    background: #fff;
+    color: #111827;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+@media (max-width: 960px) {
+    .admin-mobile-menu-btn {
+        display: inline-flex;
+    }
+
+    .admin-sidebar {
+        position: fixed;
+        left: -280px;
+        top: 0;
+        bottom: 0;
+        z-index: 10200;
+        transition: left 0.2s ease;
+    }
+
+    .admin-sidebar.mobile-open {
+        left: 0;
+    }
+
+    .admin-topbar {
+        height: auto;
+        min-height: 58px;
+        padding: 10px 14px;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .admin-topbar-left h1 {
+        font-size: 15px;
+        line-height: 1.25;
+    }
+
+    .admin-topbar-left p {
+        display: none;
+    }
+
+    .admin-user-badge {
+        padding: 5px 10px 5px 6px;
+        font-size: 11.5px;
+    }
+
+    .admin-content-area {
+        padding: 16px 14px;
+    }
+
+    .vm-two-col {
+        grid-template-columns: 1fr;
+    }
+
+    .vm-next-action-bar {
+        grid-template-columns: 1fr;
+    }
+
+    .vm-cal-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .vm-cal-dow {
+        display: none;
+    }
+}

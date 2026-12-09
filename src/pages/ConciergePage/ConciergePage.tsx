@@ -15,14 +15,15 @@ import './ConciergePage.css';
 
 interface FloorOption {
     id: string;
+    canonicalKey: string;
     label: { tr: string; en: string; el: string };
 }
 
 const defaultFloorOptions: FloorOption[] = [
-    { id: 'level1', label: { tr: 'Kat 1 — Çok Amaçlı Büyük Salon & Fuaye (227 + 100 m²)', en: 'Level 1 — Multipurpose Grand Hall & Foyer (227 + 100 m²)', el: 'Όροφος 1 — Μεγάλη Αίθουσα & Φουαγιέ (227 + 100 m²)' } },
-    { id: 'level2', label: { tr: 'Kat 2 — 3 Sergi Salonu, Fuaye & Balkon (275 m²)', en: 'Level 2 — 3 Exhibition Halls, Foyer & Balcony (275 m²)', el: 'Όροφος 2 — 3 Αίθουσες Εκθέσεων, Φουαγιέ & Εξώστης (275 m²)' } },
-    { id: 'level3', label: { tr: 'Kat 3 — 9 Sergi Salonu & Fuaye (458 m²)', en: 'Level 3 — 9 Exhibition Galleries & Foyer (458 m²)', el: 'Όροφος 3 — 9 Αίθουσες Εκθέσεων & Φουαγιέ (458 m²)' } },
-    { id: 'level4', label: { tr: 'Tüm Etkinlik Katları (Kat 1, 2 ve 3 — 1.060 m²)', en: 'All Event Floors Buyout (Levels 1, 2 & 3 — 1,060 m²)', el: 'Όλοι οι Όροφοι Εκδηλώσεων (1ος, 2ος & 3ος — 1.060 m²)' } },
+    { id: 'level1', canonicalKey: 'level1', label: { tr: 'Kat 1 — Çok Amaçlı Büyük Salon & Fuaye (227 + 100 m²)', en: 'Level 1 — Multipurpose Grand Hall & Foyer (227 + 100 m²)', el: 'Όροφος 1 — Μεγάλη Αίθουσα & Φουαγιέ (227 + 100 m²)' } },
+    { id: 'level2', canonicalKey: 'level2', label: { tr: 'Kat 2 — 3 Sergi Salonu, Fuaye & Balkon (275 m²)', en: 'Level 2 — 3 Exhibition Halls, Foyer & Balcony (275 m²)', el: 'Όροφος 2 — 3 Αίθουσες Εκθέσεων, Φουαγιέ & Εξώστης (275 m²)' } },
+    { id: 'level3', canonicalKey: 'level3', label: { tr: 'Kat 3 — 9 Sergi Salonu & Fuaye (458 m²)', en: 'Level 3 — 9 Exhibition Galleries & Foyer (458 m²)', el: 'Όροφος 3 — 9 Αίθουσες Εκθέσεων & Φουαγιέ (458 m²)' } },
+    { id: 'level4', canonicalKey: 'level4', label: { tr: 'Tüm Etkinlik Katları (Kat 1, 2 ve 3 — 1.060 m²)', en: 'All Event Floors Buyout (Levels 1, 2 & 3 — 1,060 m²)', el: 'Όλοι οι Όροφοι Εκδηλώσεων (1ος, 2ος & 3ος — 1.060 m²)' } },
 ];
 
 const GUEST_COUNT_OPTIONS = {
@@ -78,6 +79,7 @@ export default function ConciergePage() {
                 const isBuyout = Number(v.level) === 4;
                 return {
                     id: v.id,
+                    canonicalKey: `level${Number(v.level)}`,
                     label: {
                         tr: isBuyout
                             ? `${v.title_tr}${v.area ? ` (${v.area})` : ''}`
@@ -298,8 +300,9 @@ export default function ConciergePage() {
             company: formData.company,
             eventType: formData.eventType,
             guestCount: formData.guestCount,
+            // OD-04: Persist canonical level keys (`level1`..`level4`) instead of localized display labels
             preferredLevels: formData.selectedLevels.map(id =>
-                floorOptions.find(o => o.id === id)?.label[lang] ?? id
+                floorOptions.find(o => o.id === id)?.canonicalKey ?? id
             ),
             proposedDate: formData.proposedDate,
             alternativeDates: formData.alternativeDates,

@@ -30,7 +30,8 @@ dist-ssr
 # SQL scripts (may contain sensitive data like passwords/credentials)
 supabase/*.sql
 !supabase/schema.sql
-supabase/migrations/
+supabase/migrations/*
+!supabase/migrations/20261209000000_venue_management_mvp.sql
 
 # OS files
 Thumbs.db
