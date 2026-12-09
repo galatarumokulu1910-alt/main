@@ -12,12 +12,54 @@ import type {
     VenueQuote,
     VenueQuoteItem,
     VenueRequest,
+    VenueRequestChannel,
     VenueRequestStatus,
     VenueSharedDocument,
     VenueSpace,
     VenueSpaceCode,
     VenueSpaceRate,
 } from './types';
+
+export const CHANNEL_LABELS_TR: Record<VenueRequestChannel, string> = {
+    web_form: 'Web Sitesi',
+    email: 'E-posta (Gmail)',
+    phone: 'Telefon',
+    in_person: 'Yüz Yüze',
+    historical_import: 'Geçmiş Kayıt',
+};
+
+export const DEFAULT_WEB_INQUIRY_NEXT_ACTION = 'Talebi incele ve ilk yanıtı hazırla.';
+
+/**
+ * Computes the next business day (Mon-Fri) in Europe/Istanbul timezone.
+ * Mon-Thu -> +1 day; Fri -> +3 days (Mon); Sat -> +2 days (Mon); Sun -> +1 day (Mon).
+ * Does not depend on any external holiday API or calendar service.
+ */
+export function computeNextIstanbulBusinessDay(dateOrIso?: Date | string | null): string {
+    const base = dateOrIso ? new Date(dateOrIso) : new Date();
+    const safeDate = Number.isNaN(base.getTime()) ? new Date() : base;
+    const parts = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Europe/Istanbul',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+    }).formatToParts(safeDate);
+
+    const year = Number(parts.find((p) => p.type === 'year')?.value);
+    const month = Number(parts.find((p) => p.type === 'month')?.value);
+    const day = Number(parts.find((p) => p.type === 'day')?.value);
+
+    // Construct UTC midnight for the Istanbul calendar date to perform safe calendar arithmetic
+    const utcMidnight = new Date(Date.UTC(year, month - 1, day));
+    const dow = utcMidnight.getUTCDay(); // 0=Sun, 1=Mon, ..., 5=Fri, 6=Sat
+    const addDays = dow === 5 ? 3 : dow === 6 ? 2 : 1;
+    utcMidnight.setUTCDate(utcMidnight.getUTCDate() + addDays);
+
+    const y = utcMidnight.getUTCFullYear();
+    const m = String(utcMidnight.getUTCMonth() + 1).padStart(2, '0');
+    const d = String(utcMidnight.getUTCDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+}
 
 export const STATUS_LABELS_TR: Record<VenueRequestStatus, { label: string; bg: string; color: string }> = {
     new: { label: 'Yeni Talep', bg: '#fef3c7', color: '#92400e' },
@@ -231,37 +273,103 @@ export async function validateAndHashBinaryPdf(
  * Maps both canonical keys (`level1`..`level4`, `L1`..`MEZZ`) and legacy localized
  * TR/EN/EL labels stored by older ConciergePage submissions into `VenueSpaceCode[]`.
  */
+function mapSinglePreferredLevel(raw: string): VenueSpaceCode | null {
+    const s = String(raw || '')
+        .trim()
+        .toLowerCase()
+        .replace(/i\u0307/g, 'i');
+    if (!s) return null;
+
+    if (
+        s === 'all' ||
+        s === 'level4' ||
+        s.includes('1+2+3') ||
+        s.includes('1, 2 ve 3') ||
+        s.includes('1, 2 & 3') ||
+        s.includes('tüm etkinlik') ||
+        s.includes('tum etkinlik') ||
+        s.includes('tüm bina') ||
+        s.includes('tum bina') ||
+        s.includes('all event') ||
+        s.includes('buyout') ||
+        s.includes('όλοι οι όροφοι') ||
+        s.includes('ολόκληρο') ||
+        s.includes('1.060') ||
+        s.includes('1,060')
+    ) {
+        return 'ALL';
+    }
+    if (s === 'mezz' || s.includes('asma kat') || s.includes('mezzanine') || s.includes('ημιώροφος')) {
+        return 'MEZZ';
+    }
+    if (
+        s === 'l1' ||
+        s === 'level1' ||
+        s.startsWith('kat 1') ||
+        s.startsWith('level 1') ||
+        s.startsWith('όροφος 1') ||
+        s.includes('1ος όροφος') ||
+        s.includes('büyük salon') ||
+        s.includes('buyuk salon') ||
+        s.includes('grand hall') ||
+        s.includes('grand multipurpose') ||
+        s.includes('μεγάλη αίθουσα') ||
+        s.includes('227')
+    ) {
+        return 'L1';
+    }
+    if (
+        s === 'l2' ||
+        s === 'level2' ||
+        s.startsWith('kat 2') ||
+        s.startsWith('level 2') ||
+        s.startsWith('όροφος 2') ||
+        s.includes('2ος όροφος') ||
+        s.includes('275')
+    ) {
+        return 'L2';
+    }
+    if (
+        s === 'l3' ||
+        s === 'level3' ||
+        s.startsWith('kat 3') ||
+        s.startsWith('level 3') ||
+        s.startsWith('όροφος 3') ||
+        s.includes('3ος όροφος') ||
+        s.includes('458')
+    ) {
+        return 'L3';
+    }
+    return null;
+}
+
 export function normalizePreferredLevelsToSpaceCodes(rawLevels: string[] | null | undefined): VenueSpaceCode[] {
     if (!Array.isArray(rawLevels) || rawLevels.length === 0) return [];
     const result = new Set<VenueSpaceCode>();
 
     for (const raw of rawLevels) {
-        const s = String(raw || '').trim().toLowerCase();
-        if (!s) continue;
-
-        if (s === 'all' || s === 'level4' || s.includes('1+2+3') || s.includes('1, 2 ve 3') || s.includes('1, 2 & 3') || s.includes('tüm etkinlik') || s.includes('tüm bina') || s.includes('all event') || s.includes('buyout') || s.includes('όλοι οι όροφοι') || s.includes('1.060') || s.includes('1,060')) {
-            result.add('ALL');
-            continue;
-        }
-        if (s === 'mezz' || s.includes('asma kat') || s.includes('mezzanine') || s.includes('ημιώροφος')) {
-            result.add('MEZZ');
-            continue;
-        }
-        if (s === 'l1' || s === 'level1' || s.startsWith('kat 1') || s.startsWith('level 1') || s.startsWith('όροφος 1') || s.includes('büyük salon') || s.includes('grand hall') || s.includes('grand multipurpose') || s.includes('227')) {
-            result.add('L1');
-            continue;
-        }
-        if (s === 'l2' || s === 'level2' || s.startsWith('kat 2') || s.startsWith('level 2') || s.startsWith('όροφος 2') || s.includes('275')) {
-            result.add('L2');
-            continue;
-        }
-        if (s === 'l3' || s === 'level3' || s.startsWith('kat 3') || s.startsWith('level 3') || s.startsWith('όροφος 3') || s.includes('458')) {
-            result.add('L3');
-            continue;
-        }
+        const mapped = mapSinglePreferredLevel(raw);
+        if (mapped) result.add(mapped);
     }
 
     return Array.from(result);
+}
+
+/**
+ * Returns any non-empty preferred_levels entries that could not be mapped to a canonical VenueSpaceCode
+ * so original applicant text is never silently dropped.
+ */
+export function extractUnmappedPreferredLevels(rawLevels: string[] | null | undefined): string[] {
+    if (!Array.isArray(rawLevels) || rawLevels.length === 0) return [];
+    const unmapped = new Set<string>();
+    for (const raw of rawLevels) {
+        const cleaned = String(raw || '').trim();
+        if (!cleaned) continue;
+        if (!mapSinglePreferredLevel(cleaned)) {
+            unmapped.add(cleaned);
+        }
+    }
+    return Array.from(unmapped);
 }
 
 /**

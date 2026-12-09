@@ -11,7 +11,7 @@ import {
     Plus,
     Send,
 } from 'lucide-react';
-import { computeOverviewSummary, formatDateTr, SPACE_CODE_SHORT_TR, STATUS_LABELS_TR } from '../../../../services/venueManagement/domain';
+import { CHANNEL_LABELS_TR, computeOverviewSummary, formatDateTr, SPACE_CODE_SHORT_TR, STATUS_LABELS_TR } from '../../../../services/venueManagement/domain';
 import type { VenueManagementBundle } from '../../../../services/venueManagement/repository';
 
 interface VenueOverviewProps {
@@ -59,7 +59,7 @@ export default function VenueOverview({
             {bundle.unimportedWebInquiries.length > 0 && (
                 <div className="vm-banner vm-banner--info">
                     <span>
-                        <strong>{bundle.unimportedWebInquiries.length} adet yeni web formu başvurusu</strong> henüz işlem dosyasına aktarılmadı.
+                        <strong>{bundle.unimportedWebInquiries.length} adet eski / aktarılmamış web formu başvurusu</strong> manuel inceleme bekliyor (yeni web başvuruları otomatik dosya açar).
                     </span>
                     <button type="button" className="vm-btn vm-btn--sm vm-btn--primary" onClick={onGoToRequests}>
                         Kiralama Taleplerine Git <ArrowRight size={13} />
@@ -132,6 +132,11 @@ export default function VenueOverview({
                                                 <strong>{req.reference_code}</strong>
                                                 <span>{req.customer_name}</span>
                                                 <span className="vm-badge" style={{ background: st.bg, color: st.color }}>{st.label}</span>
+                                                {req.channel === 'web_form' && (
+                                                    <span className="vm-badge" style={{ background: '#e0e7ff', color: '#3730a3' }}>
+                                                        {CHANNEL_LABELS_TR.web_form}
+                                                    </span>
+                                                )}
                                                 <span className="vm-badge vm-badge--muted">{req.locale.toUpperCase()}</span>
                                             </div>
                                             <div style={{ fontSize: 12, color: '#4b5563', marginTop: 3 }}>

@@ -9,6 +9,7 @@ import {
     Search,
 } from 'lucide-react';
 import {
+    CHANNEL_LABELS_TR,
     formatDateTr,
     SPACE_CODE_SHORT_TR,
     STATUS_LABELS_TR,
@@ -205,11 +206,11 @@ export default function VenueRequests({
                 <div className="vm-card" style={{ borderColor: '#f59e0b', background: '#fffbeb' }}>
                     <div className="vm-card-head">
                         <h3 style={{ color: '#92400e' }}>
-                            <DownloadCloud size={17} /> İşlem Dosyasına Aktarılmamış Web Talepleri (
+                            <DownloadCloud size={17} /> Eski / Henüz Aktarılmamış Web Talepleri (
                             {bundle.unimportedWebInquiries.length})
                         </h3>
                         <span style={{ fontSize: 12, color: '#92400e' }}>
-                            Her web başvurusu yalnızca bir kez işlem dosyasına dönüştürülür (mükerrer engel aktif).
+                            Yeni web başvuruları otomatik dosya açar. Bu bölüm yalnızca eski veya aktarılmamış kayıtların manuel kurtarılması içindir (mükerrer engel aktif).
                         </span>
                     </div>
                     <div className="vm-list">
@@ -376,8 +377,16 @@ export default function VenueRequests({
                                         >
                                             <td>
                                                 <strong>{r.reference_code}</strong>
-                                                <div style={{ marginTop: 3, display: 'flex', gap: 4 }}>
+                                                <div style={{ marginTop: 3, display: 'flex', gap: 4, flexWrap: 'wrap' }}>
                                                     <span className="vm-badge vm-badge--muted">{r.locale.toUpperCase()}</span>
+                                                    {r.channel === 'web_form' && (
+                                                        <span
+                                                            className="vm-badge"
+                                                            style={{ background: '#e0e7ff', color: '#3730a3' }}
+                                                        >
+                                                            {CHANNEL_LABELS_TR.web_form}
+                                                        </span>
+                                                    )}
                                                     {r.is_historical_record && (
                                                         <span className="vm-badge vm-badge--draft">Geçmiş</span>
                                                     )}

@@ -9,6 +9,9 @@ import {
 } from './defaults';
 import {
     calculateEurQuote,
+    computeNextIstanbulBusinessDay,
+    DEFAULT_WEB_INQUIRY_NEXT_ACTION,
+    extractUnmappedPreferredLevels,
     findCalendarHardConflicts,
     normalizePreferredLevelsToSpaceCodes,
     validateAndHashBinaryPdf,
@@ -276,7 +279,18 @@ export async function logVenueActivity(
 export async function importWebInquiryToCaseFile(inq: WebVenueInquiryRecord): Promise<VenueRequest> {
     const actor = await getCurrentActor();
     const spaceCodes = normalizePreferredLevelsToSpaceCodes(inq.preferred_levels);
+    const unmappedSpaces = extractUnmappedPreferredLevels(inq.preferred_levels);
     const locale: VenueLocale = inq.locale === 'en' || inq.locale === 'el' ? inq.locale : 'tr';
+
+    const trimmedMessage = inq.message?.trim() || null;
+    const rawTextParts = [trimmedMessage];
+    if (unmappedSpaces.length > 0) {
+        rawTextParts.push(`[Eşleştirilemeyen web formu alan tercihi: ${unmappedSpaces.join(', ')}]`);
+    }
+    const rawInquiryText = rawTextParts.filter(Boolean).join('\n\n').slice(0, 20000) || null;
+    const derivedTitle = inq.event_type?.trim()
+        ? `${inq.event_type.trim()} — ${inq.company?.trim() || inq.full_name.trim()}`.slice(0, 250)
+        : null;
 
     const newRow = {
         source_inquiry_id: inq.id,
@@ -284,21 +298,21 @@ export async function importWebInquiryToCaseFile(inq: WebVenueInquiryRecord): Pr
         channel: 'web_form' as const,
         locale,
         status: 'new' as const,
-        customer_name: inq.full_name,
-        company_name: inq.company,
-        customer_email: inq.email,
-        customer_phone: inq.phone,
-        raw_inquiry_text: inq.message,
-        next_action: 'E01 ile ilk yanıtı hazırla',
-        follow_up_date: new Date().toISOString().slice(0, 10),
-        event_title: inq.event_type ? `${inq.event_type} — ${inq.company || inq.full_name}` : null,
-        event_type: inq.event_type,
-        organizer_name: inq.company,
+        customer_name: inq.full_name.trim(),
+        company_name: inq.company?.trim() || null,
+        customer_email: inq.email.trim().toLowerCase(),
+        customer_phone: inq.phone.trim(),
+        raw_inquiry_text: rawInquiryText,
+        next_action: DEFAULT_WEB_INQUIRY_NEXT_ACTION,
+        follow_up_date: computeNextIstanbulBusinessDay(inq.created_at),
+        event_title: derivedTitle,
+        event_type: inq.event_type?.trim() || null,
+        organizer_name: inq.company?.trim() || null,
         end_client_name: null,
-        event_purpose: inq.message,
+        event_purpose: trimmedMessage ? trimmedMessage.slice(0, 4000) : null,
         participant_profile: null,
         estimated_guests: null,
-        guest_count_label: inq.guest_count,
+        guest_count_label: inq.guest_count ? inq.guest_count.trim().slice(0, 120) : null,
         selected_space_codes: spaceCodes,
         setup_start_date: null,
         setup_end_date: null,
@@ -306,8 +320,8 @@ export async function importWebInquiryToCaseFile(inq: WebVenueInquiryRecord): Pr
         event_end_date: inq.proposed_date || null,
         teardown_start_date: null,
         teardown_end_date: null,
-        alternative_dates_note: inq.alternative_dates,
-        technical_needs: (inq.tech_requirements || []).join(', ') || null,
+        alternative_dates_note: inq.alternative_dates ? inq.alternative_dates.trim().slice(0, 1000) : null,
+        technical_needs: (inq.tech_requirements || []).join(', ').slice(0, 4000) || null,
         catering_preference: null,
         concept_decision: 'pending' as const,
         concept_checklist: {},

@@ -1,5 +1,7 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '../../../services/supabaseClient';
+import { STATUS_LABELS_TR } from '../../../services/venueManagement/domain';
+import type { VenueRequestStatus } from '../../../services/venueManagement/types';
 import {
     Mail,
     Phone,
@@ -87,9 +89,15 @@ const LEVEL_NAMES: Record<string, string> = {
     level4: 'Tüm Etkinlik Katları (Kat 1, 2 ve 3 — 1.060 m²)',
 };
 
+interface LinkedVenueCaseInfo {
+    reference_code: string;
+    status: VenueRequestStatus;
+}
+
 export default function AdminInquiries() {
     const [activeSection, setActiveSection] = useState<InquiryTab>('venue');
     const [venueRows, setVenueRows] = useState<VenueInquiryRow[]>([]);
+    const [linkedCasesByInquiryId, setLinkedCasesByInquiryId] = useState<Record<string, LinkedVenueCaseInfo>>({});
     const [archiveRows, setArchiveRows] = useState<ArchiveInquiryRow[]>([]);
     const [newsletterRows, setNewsletterRows] = useState<NewsletterSubscriberRow[]>([]);
     const [loading, setLoading] = useState(true);
@@ -98,15 +106,35 @@ export default function AdminInquiries() {
 
     const fetchAll = async () => {
         setLoading(true);
-        const [vRes, aRes, nRes] = await Promise.all([
+        const [vRes, aRes, nRes, linkedRes] = await Promise.all([
             supabase.from('venue_inquiries').select('*').order('created_at', { ascending: false }),
             supabase.from('archive_inquiries').select('*').order('created_at', { ascending: false }),
             supabase.from('newsletter_subscribers').select('*').order('created_at', { ascending: false }),
+            supabase
+                .from('venue_requests')
+                .select('source_inquiry_id, reference_code, status')
+                .not('source_inquiry_id', 'is', null),
         ]);
 
         if (vRes.data) setVenueRows(vRes.data as VenueInquiryRow[]);
         if (aRes.data) setArchiveRows(aRes.data as ArchiveInquiryRow[]);
         if (nRes.data) setNewsletterRows(nRes.data as NewsletterSubscriberRow[]);
+        if (linkedRes.data && !linkedRes.error) {
+            const nextMap: Record<string, LinkedVenueCaseInfo> = {};
+            for (const row of linkedRes.data as Array<{
+                source_inquiry_id: string | null;
+                reference_code: string;
+                status: VenueRequestStatus;
+            }>) {
+                if (row.source_inquiry_id) {
+                    nextMap[row.source_inquiry_id] = {
+                        reference_code: row.reference_code,
+                        status: row.status,
+                    };
+                }
+            }
+            setLinkedCasesByInquiryId(nextMap);
+        }
         setLoading(false);
     };
 
@@ -534,6 +562,41 @@ export default function AdminInquiries() {
                                                     >
                                                         {item.locale.toUpperCase()}
                                                     </span>
+                                                    {linkedCasesByInquiryId[item.id] ? (
+                                                        <span
+                                                            style={{
+                                                                fontSize: '11.5px',
+                                                                fontWeight: 700,
+                                                                color: '#065f46',
+                                                                background: '#d1fae5',
+                                                                border: '1px solid #a7f3d0',
+                                                                padding: '2px 9px',
+                                                                borderRadius: '999px',
+                                                                display: 'inline-flex',
+                                                                alignItems: 'center',
+                                                                gap: '4px',
+                                                            }}
+                                                        >
+                                                            <CheckCircle2 size={12} />
+                                                            İşlem Dosyası Oluşturuldu: {linkedCasesByInquiryId[item.id].reference_code} (
+                                                            {STATUS_LABELS_TR[linkedCasesByInquiryId[item.id].status]?.label ||
+                                                                linkedCasesByInquiryId[item.id].status}
+                                                            )
+                                                        </span>
+                                                    ) : (
+                                                        <span
+                                                            style={{
+                                                                fontSize: '11px',
+                                                                fontWeight: 600,
+                                                                color: '#92400e',
+                                                                background: '#fef3c7',
+                                                                padding: '2px 8px',
+                                                                borderRadius: '999px',
+                                                            }}
+                                                        >
+                                                            Henüz İşlem Dosyasına Aktarılmadı
+                                                        </span>
+                                                    )}
                                                 </div>
                                                 <div
                                                     style={{

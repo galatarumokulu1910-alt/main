@@ -24,6 +24,7 @@ import {
 import {
     buildQuotePdfHtml,
     calculateEurQuote,
+    CHANNEL_LABELS_TR,
     doesTemplateRequireMarketingDeck,
     evaluateConfirmedReadiness,
     FILE_CATEGORY_LABELS_TR,
@@ -1109,7 +1110,11 @@ export default function VenueRequestDetail({
                             </div>
                             <div className="vm-field">
                                 <label>Talep Kanalı</label>
-                                <input value={form.channel} disabled style={{ background: '#f9fafb' }} />
+                                <input
+                                    value={CHANNEL_LABELS_TR[form.channel] || form.channel}
+                                    disabled
+                                    style={{ background: '#f9fafb' }}
+                                />
                             </div>
                         </div>
 

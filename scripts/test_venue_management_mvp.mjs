@@ -505,6 +505,133 @@ try {
         );
         assert.equal(legit.length, 0, `Legitimate brackets falsely flagged: ${legit.join(', ')}`);
     });
+
+    await test('T-17', 'GATE 7: Europe/Istanbul bir sonraki iş günü hesabı (Pzt-Paz + UTC gece yarısı geçişi)', () => {
+        // 2026-12-07 Monday 10:00 Istanbul -> Tuesday 2026-12-08
+        assert.equal(domain.computeNextIstanbulBusinessDay('2026-12-07T07:00:00Z'), '2026-12-08');
+        // 2026-12-10 Thursday 15:00 Istanbul -> Friday 2026-12-11
+        assert.equal(domain.computeNextIstanbulBusinessDay('2026-12-10T12:00:00Z'), '2026-12-11');
+        // 2026-12-10T21:30:00Z is 2026-12-11 00:30 (Friday) in Europe/Istanbul -> Monday 2026-12-14!
+        assert.equal(domain.computeNextIstanbulBusinessDay('2026-12-10T21:30:00Z'), '2026-12-14');
+        // 2026-12-11 Friday -> Monday 2026-12-14
+        assert.equal(domain.computeNextIstanbulBusinessDay('2026-12-11T10:00:00Z'), '2026-12-14');
+        // 2026-12-12 Saturday -> Monday 2026-12-14
+        assert.equal(domain.computeNextIstanbulBusinessDay('2026-12-12T10:00:00Z'), '2026-12-14');
+        // 2026-12-13 Sunday -> Monday 2026-12-14
+        assert.equal(domain.computeNextIstanbulBusinessDay('2026-12-13T10:00:00Z'), '2026-12-14');
+    });
+
+    await test('T-18', 'GATE 7: Kanal Türkçe etiketleri, Yunanca/Türkçe legacy alan eşleştirme ve eşleştirilemeyen alan korunumu', () => {
+        assert.equal(domain.CHANNEL_LABELS_TR.web_form, 'Web Sitesi');
+        assert.equal(domain.CHANNEL_LABELS_TR.email, 'E-posta (Gmail)');
+        assert.equal(domain.CHANNEL_LABELS_TR.phone, 'Telefon');
+        assert.equal(domain.DEFAULT_WEB_INQUIRY_NEXT_ACTION, 'Talebi incele ve ilk yanıtı hazırla.');
+
+        const mixed = [
+            'level1',
+            'Όροφος 2 — 2ος Όροφος — Αίθουσες Εκθέσεων, Φουαγιέ & Εξώστης (275 m²)',
+            'Özel Avlu / Teras Talebi',
+        ];
+        assert.deepEqual(domain.normalizePreferredLevelsToSpaceCodes(mixed), ['L1', 'L2']);
+        assert.deepEqual(domain.extractUnmappedPreferredLevels(mixed), ['Özel Avlu / Teras Talebi']);
+    });
+
+    await test('T-19', 'GATE 7: Web formu KVKK, spam/honeypot, hata atomikliği, FormSubmit sırası ve otomatik müşteri e-postası yasağı (AC-8, AC-10, AC-14, AC-15)', async () => {
+        const formSvc = fs.readFileSync(
+            path.join(projectRoot, 'src/services/formSubmissionService.ts'),
+            'utf8'
+        );
+        const fnStart = formSvc.indexOf('export async function submitVenueInquiry');
+        assert.ok(fnStart >= 0, 'submitVenueInquiry function must exist');
+        const submitBody = formSvc.slice(fnStart, formSvc.indexOf('export async function submitArchiveInquiry'));
+        const dbPos = submitBody.indexOf("insertRow('venue_inquiries'");
+        const notifyPos = submitBody.indexOf('invokeNotification');
+        assert.ok(dbPos > 0 && notifyPos > dbPos, 'venue_inquiries insertRow must precede notification dispatch');
+        assert.match(formSvc, /INFO_RECIPIENT_EMAIL = 'info@galatarumokulu\.org'/);
+        assert.doesNotMatch(formSvc, /service_role/i, 'service_role must NEVER appear in frontend service');
+        assert.doesNotMatch(formSvc, /insertRow\(['"]venue_requests['"]/, 'Public form service must NEVER write directly to private venue_requests');
+
+        // Runtime verification via customAdapter
+        const formMod = await vite.ssrLoadModule('/src/services/formSubmissionService.ts');
+        const calls = [];
+        const basePayload = {
+            fullName: 'Deniz Yılmaz',
+            email: 'deniz.unit@example.invalid',
+            phone: '+90 555 000 1212',
+            company: 'Örnek Ajans',
+            eventType: 'Sergi',
+            guestCount: '50 - 160',
+            preferredLevels: ['level1'],
+            proposedDate: '2027-05-01',
+            alternativeDates: '',
+            techRequirements: [],
+            message: 'Test mesajı',
+            locale: 'tr',
+            consentAccepted: true,
+            honeypot: '',
+        };
+
+        // 1. Honeypot blocked
+        const botRes = await formMod.submitVenueInquiry({ ...basePayload, honeypot: 'http://spam' }, {
+            insertRow: async () => { calls.push('db'); return { error: null }; },
+            invokeNotification: async () => { calls.push('notify'); return { error: null }; },
+        });
+        assert.equal(botRes.ok, false);
+        assert.equal(botRes.code, 'BOT_REJECTED');
+        assert.equal(calls.length, 0);
+
+        // 2. Missing KVKK consent blocked
+        const noConsent = await formMod.submitVenueInquiry({ ...basePayload, consentAccepted: false }, {
+            insertRow: async () => { calls.push('db'); return { error: null }; },
+            invokeNotification: async () => { calls.push('notify'); return { error: null }; },
+        });
+        assert.equal(noConsent.ok, false);
+        assert.equal(noConsent.code, 'CONSENT_REQUIRED');
+        assert.equal(calls.length, 0);
+
+        // 3. DB/Trigger failure returns ok=false, persisted=false and does NOT dispatch notification
+        const dbFail = await formMod.submitVenueInquiry(basePayload, {
+            insertRow: async () => { calls.push('db-fail'); return { error: { code: 'P0001', message: 'TRIGGER_ERROR' } }; },
+            invokeNotification: async () => { calls.push('notify-should-not-run'); return { error: null }; },
+        });
+        assert.equal(dbFail.ok, false);
+        assert.equal(dbFail.persisted, false);
+        assert.deepEqual(calls, ['db-fail']);
+
+        // 4. Successful insert dispatches notification exactly once AFTER DB insert
+        calls.length = 0;
+        const okRes = await formMod.submitVenueInquiry({ ...basePayload, email: 'deniz.ok@example.invalid' }, {
+            insertRow: async (tbl) => { calls.push(`db:${tbl}`); return { error: null }; },
+            invokeNotification: async () => { calls.push('notify'); return { error: null }; },
+        });
+        assert.equal(okRes.ok, true);
+        assert.equal(okRes.persisted, true);
+        assert.equal(okRes.notificationDispatched, true);
+        assert.deepEqual(calls, ['db:venue_inquiries', 'notify']);
+    });
+
+    await test('T-20', 'GATE 7: Migration & Rollback SQL güvenlik ve veri koruma denetimi', () => {
+        const migSql = fs.readFileSync(
+            path.join(projectRoot, 'supabase/migrations/20261209160000_auto_website_inquiry_to_venue_request.sql'),
+            'utf8'
+        );
+        const rbSql = fs.readFileSync(
+            path.join(projectRoot, 'supabase/rollbacks/20261209160000_auto_website_inquiry_to_venue_request_rollback.sql'),
+            'utf8'
+        );
+        assert.match(migSql, /SECURITY DEFINER/);
+        assert.match(migSql, /SET search_path = ''/);
+        assert.match(migSql, /REVOKE ALL ON FUNCTION public\.sync_venue_inquiry_to_request\(\) FROM PUBLIC, anon, authenticated;/);
+        assert.match(migSql, /ON CONFLICT \(source_inquiry_id\) DO NOTHING/);
+        assert.match(migSql, /Europe\/Istanbul/);
+        assert.match(migSql, /Talebi incele ve ilk yanıtı hazırla\./);
+        // Must NEVER grant anon privileges on venue_requests
+        assert.doesNotMatch(migSql, /GRANT\s+.*ON\s+public\.venue_requests\s+TO\s+anon/i);
+        // Rollback MUST be 100% non-destructive (no DROP TABLE, no DELETE FROM)
+        assert.doesNotMatch(rbSql, /DROP\s+TABLE/i);
+        assert.doesNotMatch(rbSql, /DELETE\s+FROM/i);
+        assert.match(rbSql, /DROP TRIGGER IF EXISTS trg_venue_inquiries_auto_create_request/i);
+    });
 } finally {
     await vite.close();
 }
