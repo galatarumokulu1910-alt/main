@@ -399,6 +399,112 @@ try {
         assert.equal(domain.formatDateTr('2026-12-09'), '09.12.2026');
         assert.equal(domain.formatDateTimeTr('2026-12-09T14:35:00Z'), '09.12.2026 14:35');
     });
+
+    await test('T-15', 'Çok dilli Marketing Deck (TR/EN/EL) kesin dil eşleşmesi ve eksik dilde sıfır fallback (GATE 4+5)', () => {
+        const docs = [
+            {
+                id: 'd-tr',
+                doc_key: 'corporate_marketing_deck_tr',
+                title_tr: 'TR',
+                description_tr: null,
+                file_name: 'GRO_Venue_Collection_TR.pdf',
+                storage_bucket: 'venue-documents',
+                storage_path: 'shared/corporate_marketing_deck_tr/v2.pdf',
+                external_url: null,
+                version_label: '2026-v2',
+                updated_by: null,
+                updated_at: '2026-12-09T00:00:00Z',
+            },
+            {
+                id: 'd-en',
+                doc_key: 'corporate_marketing_deck_en',
+                title_tr: 'EN',
+                description_tr: null,
+                file_name: 'GRO_Venue_Collection_EN.pdf',
+                storage_bucket: 'venue-documents',
+                storage_path: 'shared/corporate_marketing_deck_en/v2.pdf',
+                external_url: null,
+                version_label: '2026-v2',
+                updated_by: null,
+                updated_at: '2026-12-09T00:00:00Z',
+            },
+            // Legacy unlocalized key must NEVER be silently returned as fallback for missing EL
+            {
+                id: 'd-legacy',
+                doc_key: 'corporate_marketing_deck',
+                title_tr: 'Legacy',
+                description_tr: null,
+                file_name: 'Old_Deck.pdf',
+                storage_bucket: 'venue-documents',
+                storage_path: 'shared/corporate_marketing_deck/old.pdf',
+                external_url: null,
+                version_label: 'v0',
+                updated_by: null,
+                updated_at: '2026-12-01T00:00:00Z',
+            },
+        ];
+
+        assert.equal(domain.getMarketingDeckForLocale(docs, 'tr')?.file_name, 'GRO_Venue_Collection_TR.pdf');
+        assert.equal(domain.getMarketingDeckForLocale(docs, 'en')?.file_name, 'GRO_Venue_Collection_EN.pdf');
+        assert.equal(
+            domain.getMarketingDeckForLocale(docs, 'el'),
+            null,
+            'Missing EL deck must return null — NEVER fall back silently to TR/EN/legacy!'
+        );
+
+        // Uploaded row without storage_path or external_url must also return null
+        const emptyElDocs = [
+            ...docs,
+            {
+                id: 'd-el-empty',
+                doc_key: 'corporate_marketing_deck_el',
+                title_tr: 'EL',
+                description_tr: null,
+                file_name: null,
+                storage_bucket: 'venue-documents',
+                storage_path: null,
+                external_url: null,
+                version_label: 'Bekleniyor',
+                updated_by: null,
+                updated_at: '2026-12-09T00:00:00Z',
+            },
+        ];
+        assert.equal(domain.getMarketingDeckForLocale(emptyElDocs, 'el'), null);
+
+        // E01 & E02 require marketing deck; E03 does not
+        const e01 = defaults.DEFAULT_EMAIL_TEMPLATES.find((t) => t.code === 'E01');
+        const e02 = defaults.DEFAULT_EMAIL_TEMPLATES.find((t) => t.code === 'E02');
+        const e03 = defaults.DEFAULT_EMAIL_TEMPLATES.find((t) => t.code === 'E03');
+        assert.equal(domain.doesTemplateRequireMarketingDeck(e01), true);
+        assert.equal(domain.doesTemplateRequireMarketingDeck(e02), true);
+        assert.equal(domain.doesTemplateRequireMarketingDeck(e03), false);
+    });
+
+    await test('T-16', 'E03/E08 bilinen 6 TR/EN/EL manuel placeholder tespiti ve meşru köşeli parantez toleransı (GATE 4+5)', () => {
+        const known = [
+            '[EK BİLGİLERİ YAZIN]',
+            '[ADD REQUIRED DETAILS]',
+            '[ΠΡΟΣΘΕΣΤΕ ΤΑ ΑΠΑΡΑΙΤΗΤΑ ΣΤΟΙΧΕΙΑ]',
+            '[ALTERNATİF TARİH VE ALANLARI YAZIN]',
+            '[ADD ALTERNATIVE DATES AND SPACES]',
+            '[ΠΡΟΣΘΕΣΤΕ ΕΝΑΛΛΑΚΤΙΚΕΣ ΗΜΕΡΟΜΗΝΙΕΣ ΚΑΙ ΧΩΡΟΥΣ]',
+        ];
+        for (const ph of known) {
+            const found = domain.findUnresolvedVariables(`Merhaba,\n\n${ph}\n\nSaygılarımızla`);
+            assert.equal(found.length, 1, `Known manual placeholder MUST be detected: ${ph}`);
+            assert.equal(found[0], ph);
+        }
+
+        // Case/whitespace variations of known TR/EL placeholders are still caught
+        const lowerTr = domain.findUnresolvedVariables('Lütfen [ ek bilgileri yazın ] alanını doldurun.');
+        assert.equal(lowerTr.length, 1);
+
+        // Legitimate customer brackets MUST NOT be falsely blocked
+        const legit = domain.findUnresolvedVariables(
+            'Konu: [VIP] Galata [2026] — Ayşe Yılmaz [TEST] / [A.Ş.] / [TASLAK] / [DRAFT]'
+        );
+        assert.equal(legit.length, 0, `Legitimate brackets falsely flagged: ${legit.join(', ')}`);
+    });
 } finally {
     await vite.close();
 }

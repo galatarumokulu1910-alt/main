@@ -13,6 +13,7 @@ import type {
     VenueQuoteItem,
     VenueRequest,
     VenueRequestStatus,
+    VenueSharedDocument,
     VenueSpace,
     VenueSpaceCode,
     VenueSpaceRate,
@@ -67,12 +68,76 @@ export const QUOTE_STATUS_LABELS_TR: Record<VenueQuote['status'], { label: strin
 
 export const ATTACHMENT_LABELS_TR: Record<string, string> = {
     quote_pdf: 'Teklif PDF Belgesi (.pdf)',
-    marketing_deck: 'Kurumsal Tanıtım Dosyası (Marketing Deck)',
+    marketing_deck: 'Kurumsal Tanıtım Kataloğu (Marketing Deck PDF)',
+    corporate_marketing_deck: 'Kurumsal Tanıtım Kataloğu (Marketing Deck PDF)',
     floor_plans: 'Kat Planları',
     contract_draft: 'Sözleşme Taslağı',
     payment_instructions: 'Ödeme Bilgilendirmesi',
     event_checklist: 'Etkinlik Hazırlık Listesi',
 };
+
+export const MARKETING_DECK_KEYS_BY_LOCALE: Record<VenueLocale, string> = {
+    tr: 'corporate_marketing_deck_tr',
+    en: 'corporate_marketing_deck_en',
+    el: 'corporate_marketing_deck_el',
+};
+
+export const MARKETING_DECK_META_BY_LOCALE: Record<
+    VenueLocale,
+    {
+        doc_key: string;
+        languageLabel: string;
+        shortLabel: string;
+        defaultTitle: string;
+        defaultDescription: string;
+    }
+> = {
+    tr: {
+        doc_key: 'corporate_marketing_deck_tr',
+        languageLabel: 'Türkçe (TR)',
+        shortLabel: 'TR',
+        defaultTitle: 'Kurumsal Mekân Kataloğu — Türkçe (TR)',
+        defaultDescription: 'Türkçe (TR) E01 ve E02 yazışmalarında otomatik seçilen kurumsal katalog PDF dosyası.',
+    },
+    en: {
+        doc_key: 'corporate_marketing_deck_en',
+        languageLabel: 'İngilizce (EN)',
+        shortLabel: 'EN',
+        defaultTitle: 'Kurumsal Mekân Kataloğu — İngilizce (EN)',
+        defaultDescription: 'İngilizce (EN) E01 ve E02 yazışmalarında otomatik seçilen kurumsal katalog PDF dosyası.',
+    },
+    el: {
+        doc_key: 'corporate_marketing_deck_el',
+        languageLabel: 'Yunanca (EL)',
+        shortLabel: 'EL',
+        defaultTitle: 'Kurumsal Mekân Kataloğu — Yunanca (EL)',
+        defaultDescription: 'Yunanca (EL) E01 ve E02 yazışmalarında otomatik seçilen kurumsal katalog PDF dosyası.',
+    },
+};
+
+/**
+ * Resolves the Marketing Deck PDF strictly for the selected email language.
+ * NEVER falls back silently to another language or legacy unlocalized key.
+ * Returns null if the matching language PDF is not uploaded / linked yet.
+ */
+export function getMarketingDeckForLocale(
+    sharedDocuments: VenueSharedDocument[],
+    locale: VenueLocale
+): VenueSharedDocument | null {
+    const key = MARKETING_DECK_KEYS_BY_LOCALE[locale];
+    const match = sharedDocuments.find((d) => d.doc_key === key);
+    if (!match) return null;
+    if (!match.storage_path && !match.external_url) return null;
+    return match;
+}
+
+export function doesTemplateRequireMarketingDeck(template: VenueEmailTemplate | undefined): boolean {
+    if (!template) return false;
+    if (template.code === 'E01' || template.code === 'E02') return true;
+    return template.required_attachments.some(
+        (att) => att === 'marketing_deck' || att === 'corporate_marketing_deck'
+    );
+}
 
 export function formatAttachmentLabelTr(key: string): string {
     return ATTACHMENT_LABELS_TR[key] || key;
@@ -574,12 +639,77 @@ export function renderEmailTemplate(
 }
 
 /**
- * Finds any unresolved `{{variable}}` tokens so customer emails never go out with raw placeholders.
+ * Known manual operator placeholders across TR / EN / EL templates (E03 & E08).
+ * Matched explicitly with Unicode normalization so unfilled prompts are reliably blocked
+ * while legitimate customer square-bracket text (e.g. [VIP], [2026], [A.Ş.]) is NOT blocked.
+ */
+export const KNOWN_MANUAL_EMAIL_PLACEHOLDERS: readonly string[] = [
+    '[EK BİLGİLERİ YAZIN]',
+    '[ADD REQUIRED DETAILS]',
+    '[ΠΡΟΣΘΕΣΤΕ ΤΑ ΑΠΑΡΑΙΤΗΤΑ ΣΤΟΙΧΕΙΑ]',
+    '[ALTERNATİF TARİH VE ALANLARI YAZIN]',
+    '[ADD ALTERNATIVE DATES AND SPACES]',
+    '[ΠΡΟΣΘΕΣΤΕ ΕΝΑΛΛΑΚΤΙΚΕΣ ΗΜΕΡΟΜΗΝΙΕΣ ΚΑΙ ΧΩΡΟΥΣ]',
+];
+
+function normalizeManualPlaceholder(raw: string): string {
+    return raw
+        .normalize('NFC')
+        .replace(/^\[\s*/, '[')
+        .replace(/\s*\]$/, ']')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .toLocaleUpperCase('tr-TR');
+}
+
+const NORMALIZED_KNOWN_PLACEHOLDERS = new Set<string>(
+    KNOWN_MANUAL_EMAIL_PLACEHOLDERS.flatMap((p) => {
+        const base = p.normalize('NFC').replace(/\s+/g, ' ').trim();
+        return [
+            normalizeManualPlaceholder(base),
+            base.toLocaleUpperCase('en-US'),
+            base.toLocaleUpperCase('el-GR'),
+        ];
+    })
+);
+
+/**
+ * Finds any unresolved `{{variable}}` tokens OR known unfilled TR/EN/EL manual placeholders
+ * so customer emails never go out with raw template instructions.
+ * Does NOT falsely block legitimate customer square-bracket strings like `[TEST]`, `[VIP]`, `[2026]`.
  */
 export function findUnresolvedVariables(text: string): string[] {
     const found = new Set<string>();
-    const matches = text.matchAll(/\{\{[a-z0-9_]+\}\}/gi);
-    for (const m of matches) found.add(m[0]);
+    const varMatches = text.matchAll(/\{\{[a-z0-9_]+\}\}/gi);
+    for (const m of varMatches) found.add(m[0]);
+
+    const bracketMatches = text.matchAll(/\[[^[\]\r\n]{3,120}\]/gu);
+    for (const m of bracketMatches) {
+        const raw = m[0];
+        const normTr = normalizeManualPlaceholder(raw);
+        const normEn = raw
+            .normalize('NFC')
+            .replace(/^\[\s*/, '[')
+            .replace(/\s*\]$/, ']')
+            .replace(/\s+/g, ' ')
+            .trim()
+            .toLocaleUpperCase('en-US');
+        const normEl = raw
+            .normalize('NFC')
+            .replace(/^\[\s*/, '[')
+            .replace(/\s*\]$/, ']')
+            .replace(/\s+/g, ' ')
+            .trim()
+            .toLocaleUpperCase('el-GR');
+        if (
+            NORMALIZED_KNOWN_PLACEHOLDERS.has(normTr) ||
+            NORMALIZED_KNOWN_PLACEHOLDERS.has(normEn) ||
+            NORMALIZED_KNOWN_PLACEHOLDERS.has(normEl)
+        ) {
+            found.add(raw.trim());
+        }
+    }
+
     return Array.from(found);
 }
 

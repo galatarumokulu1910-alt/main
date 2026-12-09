@@ -131,7 +131,7 @@ export const DEFAULT_EMAIL_TEMPLATES: VenueEmailTemplate[] = [
         body_en: '[DRAFT CONTENT — REVIEW BEFORE SENDING]\n\nDear {{musteri_adi}},\n\nThank you for your venue inquiry to Galata Greek School Foundation - Cultural Center (Ref: {{talep_no}}).\n\nTo review your request, please share your event purpose, concept overview, organizer/client details, proposed setup-event-teardown dates, and technical requirements.\n\nKind regards,\nGalata Greek School Foundation - Cultural Center',
         subject_el: '[ΠΡΟΣΧΕΔΙΟ] Αστική Σχολή Γαλατά — Σχετικά με το Αίτημά σας ({{talep_no}})',
         body_el: '[ΠΡΟΣΧΕΔΙΟ — ΕΛΕΓΞΤΕ ΠΡΙΝ ΤΗΝ ΑΠΟΣΤΟΛΗ]\n\nΑξιότιμε/η {{musteri_adi}},\n\nΕυχαριστούμε για το αίτημά σας προς την Αστική Σχολή Γαλατά – Πολιτιστικό Κέντρο (Κωδ.: {{talep_no}}).\n\nΓια την αξιολόγηση του αιτήματός σας, παρακαλούμε μοιραστείτε τον σκοπό και το περιεχόμενο της εκδήλωσης, τον διοργανωτή, τις επιθυμητές ημερομηνίες και τις τεχνικές ανάγκες.\n\nΜε εκτίμηση,\nΑστική Σχολή Γαλατά – Πολιτιστικό Κέντρο',
-        required_attachments: [],
+        required_attachments: ['marketing_deck'],
         display_order: 1,
         updated_at: '2026-12-09T00:00:00Z',
     },
@@ -146,7 +146,7 @@ export const DEFAULT_EMAIL_TEMPLATES: VenueEmailTemplate[] = [
         body_en: '[DRAFT CONTENT]\n\nDear {{musteri_adi}},\n\nPlease find attached our venue presentation for the 1910 2nd-degree registered heritage building of Galata Greek School Cultural Center.\n\nPlease let us know if you have any questions regarding {{secilen_katlar}} or would like to arrange a site visit.\n\nKind regards,\nGalata Greek School Foundation - Cultural Center',
         subject_el: '[ΠΡΟΣΧΕΔΙΟ] Αστική Σχολή Γαλατά — Παρουσίαση Χώρων ({{talep_no}})',
         body_el: '[ΠΡΟΣΧΕΔΙΟ]\n\nΑξιότιμε/η {{musteri_adi}},\n\nΣας αποστέλλουμε συνημμένα την παρουσίαση των χώρων της Αστικής Σχολής Γαλατά – Πολιτιστικού Κέντρου ({{secilen_katlar}}).\n\nΜε εκτίμηση,\nΑστική Σχολή Γαλατά – Πολιτιστικό Κέντρο',
-        required_attachments: ['corporate_marketing_deck'],
+        required_attachments: ['marketing_deck'],
         display_order: 2,
         updated_at: '2026-12-09T00:00:00Z',
     },
@@ -274,15 +274,41 @@ export const DEFAULT_EMAIL_TEMPLATES: VenueEmailTemplate[] = [
 
 export const DEFAULT_SHARED_DOCUMENTS: VenueSharedDocument[] = [
     {
-        id: 'sh-deck',
-        doc_key: 'corporate_marketing_deck',
-        title_tr: 'Kurumsal Tanıtım Sunumu (Marketing Deck)',
-        description_tr: 'Müşterilere E02 Mekân Tanıtımı e-postasıyla birlikte iletilecek güncel kurumsal tanıtım sunumu (PDF).',
+        id: 'sh-deck-tr',
+        doc_key: 'corporate_marketing_deck_tr',
+        title_tr: 'Kurumsal Mekân Kataloğu — Türkçe (TR)',
+        description_tr: 'Türkçe (TR) E01 ve E02 yazışmalarında önerilen kurumsal tanıtım kataloğu (PDF).',
         file_name: null,
         storage_bucket: 'venue-documents',
         storage_path: null,
         external_url: null,
-        version_label: 'Taslak — Dosya Bekleniyor',
+        version_label: 'Bekleniyor',
+        updated_by: null,
+        updated_at: '2026-12-09T00:00:00Z',
+    },
+    {
+        id: 'sh-deck-en',
+        doc_key: 'corporate_marketing_deck_en',
+        title_tr: 'Kurumsal Mekân Kataloğu — İngilizce (EN)',
+        description_tr: 'İngilizce (EN) E01 ve E02 yazışmalarında önerilen kurumsal tanıtım kataloğu (PDF).',
+        file_name: null,
+        storage_bucket: 'venue-documents',
+        storage_path: null,
+        external_url: null,
+        version_label: 'Bekleniyor',
+        updated_by: null,
+        updated_at: '2026-12-09T00:00:00Z',
+    },
+    {
+        id: 'sh-deck-el',
+        doc_key: 'corporate_marketing_deck_el',
+        title_tr: 'Kurumsal Mekân Kataloğu — Yunanca (EL)',
+        description_tr: 'Yunanca (EL) E01 ve E02 yazışmalarında önerilen kurumsal tanıtım kataloğu (PDF).',
+        file_name: null,
+        storage_bucket: 'venue-documents',
+        storage_path: null,
+        external_url: null,
+        version_label: 'Bekleniyor',
         updated_by: null,
         updated_at: '2026-12-09T00:00:00Z',
     },
@@ -728,12 +754,30 @@ export function createDevSandboxSeed(): DevSandboxState {
         },
     ];
 
+    const sandboxSharedDocuments: VenueSharedDocument[] = DEFAULT_SHARED_DOCUMENTS.map((doc) => {
+        const suffix = doc.doc_key.endsWith('_tr')
+            ? 'TR'
+            : doc.doc_key.endsWith('_en')
+              ? 'EN'
+              : doc.doc_key.endsWith('_el')
+                ? 'EL'
+                : null;
+        if (!suffix) return structuredClone(doc);
+        return {
+            ...doc,
+            file_name: `GRO_Venue_Collection_${suffix}.pdf`,
+            storage_path: `shared/${doc.doc_key}/sandbox_GRO_Venue_Collection_${suffix}.pdf`,
+            version_label: '2026-v2 [SANDBOX]',
+            updated_at: `${today}T08:00:00Z`,
+        };
+    });
+
     return {
         spaces: structuredClone(DEFAULT_SPACES),
         rates: structuredClone(DEFAULT_RATES),
         services: [],
         templates: structuredClone(DEFAULT_EMAIL_TEMPLATES),
-        sharedDocuments: structuredClone(DEFAULT_SHARED_DOCUMENTS),
+        sharedDocuments: sandboxSharedDocuments,
         requests,
         correspondences,
         quotes,

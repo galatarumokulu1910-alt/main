@@ -1,15 +1,27 @@
 import { useState } from 'react';
-import { Building2, FileText, Mail, Plus, Save, Trash2, Upload, Wrench } from 'lucide-react';
-import { SERVICE_GROUP_LABELS_TR } from '../../../../services/venueManagement/domain';
+import { Building2, Download, FileText, Mail, Plus, Save, Trash2, Upload, Wrench } from 'lucide-react';
+import {
+    formatDateTimeTr,
+    MARKETING_DECK_META_BY_LOCALE,
+    SERVICE_GROUP_LABELS_TR,
+} from '../../../../services/venueManagement/domain';
 import {
     deleteServiceCatalogItem,
+    getPrivateDocumentSignedUrl,
     saveEmailTemplate,
     saveSharedDocument,
     saveSpaceSettings,
     upsertServiceCatalogItem,
     type VenueManagementBundle,
 } from '../../../../services/venueManagement/repository';
-import type { ServiceGroupKey, VenueEmailTemplate, VenueSpace, VenueSpaceRate } from '../../../../services/venueManagement/types';
+import type {
+    ServiceGroupKey,
+    VenueEmailTemplate,
+    VenueLocale,
+    VenueSharedDocument,
+    VenueSpace,
+    VenueSpaceRate,
+} from '../../../../services/venueManagement/types';
 
 interface VenueSettingsProps {
     bundle: VenueManagementBundle;
@@ -45,11 +57,38 @@ export default function VenueSettings({ bundle, onRefresh }: VenueSettingsProps)
     const [tplLang, setTplLang] = useState<'tr' | 'en' | 'el'>('tr');
     const [tplDraft, setTplDraft] = useState<VenueEmailTemplate>(() => ({ ...(bundle.templates[0]) }));
 
-    // Shared Marketing Deck state
-    const deck = bundle.sharedDocuments.find((d) => d.doc_key === 'corporate_marketing_deck') || bundle.sharedDocuments[0];
-    const [deckVersion, setDeckVersion] = useState(deck?.version_label || 'v1');
-    const [deckUrl, setDeckUrl] = useState(deck?.external_url || '');
-    const [deckFile, setDeckFile] = useState<File | null>(null);
+    // Multilingual Shared Marketing Deck state (TR / EN / EL)
+    const DECK_LOCALES: VenueLocale[] = ['tr', 'en', 'el'];
+    const resolveDeckDoc = (loc: VenueLocale): VenueSharedDocument => {
+        const meta = MARKETING_DECK_META_BY_LOCALE[loc];
+        const found = bundle.sharedDocuments.find((d) => d.doc_key === meta.doc_key);
+        if (found) return found;
+        return {
+            id: `sh-deck-${loc}`,
+            doc_key: meta.doc_key,
+            title_tr: meta.defaultTitle,
+            description_tr: meta.defaultDescription,
+            file_name: null,
+            storage_bucket: 'venue-documents',
+            storage_path: null,
+            external_url: null,
+            version_label: '2026-v2',
+            updated_by: null,
+            updated_at: '',
+        };
+    };
+
+    const [deckVersions, setDeckVersions] = useState<Record<VenueLocale, string>>(() => ({
+        tr: resolveDeckDoc('tr').version_label || '2026-v2',
+        en: resolveDeckDoc('en').version_label || '2026-v2',
+        el: resolveDeckDoc('el').version_label || '2026-v2',
+    }));
+    const [deckFiles, setDeckFiles] = useState<Record<VenueLocale, File | null>>({
+        tr: null,
+        en: null,
+        el: null,
+    });
+    const [uploadingDeckLoc, setUploadingDeckLoc] = useState<VenueLocale | null>(null);
 
     const flash = (msg: string) => {
         setErrorMsg(null);
@@ -110,19 +149,52 @@ export default function VenueSettings({ bundle, onRefresh }: VenueSettingsProps)
         }
     };
 
-    const handleSaveDeck = async (e: React.FormEvent) => {
+    const handleSaveLocalizedDeck = async (loc: VenueLocale, e: React.FormEvent) => {
         e.preventDefault();
-        if (!deck) return;
+        setErrorMsg(null);
+        const currentDoc = resolveDeckDoc(loc);
+        const file = deckFiles[loc];
+        const version = (deckVersions[loc] || '').trim() || '2026-v2';
+        if (!file && !currentDoc.storage_path) {
+            setErrorMsg(`${MARKETING_DECK_META_BY_LOCALE[loc].languageLabel} için lütfen bir .pdf dosyası seçin.`);
+            return;
+        }
+        setUploadingDeckLoc(loc);
         try {
             await saveSharedDocument(
-                { ...deck, version_label: deckVersion.trim() || 'v1', external_url: deckUrl.trim() || null },
-                deckFile
+                {
+                    ...currentDoc,
+                    version_label: version,
+                },
+                file
             );
-            setDeckFile(null);
+            setDeckFiles((prev) => ({ ...prev, [loc]: null }));
             await onRefresh();
-            flash('Kurumsal Marketing Deck ortak dokümanı güncellendi.');
+            flash(
+                `${MARKETING_DECK_META_BY_LOCALE[loc].languageLabel} Kurumsal Marketing Deck (${version}) güncellendi. Eski sürümler private depolamada korunur.`
+            );
         } catch (err) {
             setErrorMsg(err instanceof Error ? err.message : 'Doküman güncellenemedi.');
+        } finally {
+            setUploadingDeckLoc(null);
+        }
+    };
+
+    const handleDownloadDeck = async (doc: VenueSharedDocument) => {
+        setErrorMsg(null);
+        try {
+            if (doc.storage_path) {
+                const url = await getPrivateDocumentSignedUrl(doc.storage_path);
+                if (!url) {
+                    flash(`Sandbox modunda gerçek dosya indirimi kapalıdır (${doc.file_name || doc.doc_key}).`);
+                    return;
+                }
+                window.open(url, '_blank', 'noopener,noreferrer');
+            } else if (doc.external_url) {
+                window.open(doc.external_url, '_blank', 'noopener,noreferrer');
+            }
+        } catch (err) {
+            setErrorMsg(err instanceof Error ? err.message : 'PDF görüntüleme bağlantısı alınamadı.');
         }
     };
 
@@ -429,35 +501,134 @@ export default function VenueSettings({ bundle, onRefresh }: VenueSettingsProps)
                 </div>
             )}
 
-            {tab === 'shared_docs' && deck && (
-                <div className="vm-card">
-                    <div className="vm-card-head">
-                        <h3><FileText size={16} /> Kurumsal Marketing Deck (Ortak Doküman)</h3>
+            {tab === 'shared_docs' && (
+                <div className="vm-wrap">
+                    <div className="vm-banner vm-banner--info">
+                        <span>
+                            <strong>Çok Dilli Kurumsal Marketing Deck (TR / EN / EL):</strong> E01 (İlk Yanıt) ve E02
+                            (Mekân Tanıtımı) yazışmalarında seçili iletişim diline göre yalnızca eşleşen dildeki PDF
+                            otomatik önerilir. İlgili dilde PDF yüklü değilse başka bir dile otomatik geçiş yapılmaz.
+                            Yeni sürüm yüklendiğinde önceki PDF sürümleri private <code>venue-documents</code> alanında
+                            korunur.
+                        </span>
                     </div>
-                    <p style={{ marginTop: 0, fontSize: 13, color: '#4b5563' }}>
-                        E02 (Mekân Tanıtımı) e-postası hazırlanırken bu dosya "Gerekli E-posta Ekleri" listesinde indirilebilir olarak otomatik gösterilir.
-                        Private <code>venue-documents</code> alanında saklanır.
-                    </p>
-                    <form onSubmit={handleSaveDeck} style={{ display: 'flex', flexDirection: 'column', gap: 12, maxWidth: 560 }}>
-                        <div className="vm-field">
-                            <label>Sürüm Etiketi</label>
-                            <input type="text" value={deckVersion} onChange={(e) => setDeckVersion(e.target.value)} placeholder="Örn. 2026-v1" />
-                        </div>
-                        <div className="vm-field">
-                            <label>Güncel Dosya Yükle (PDF / PPTX — Private Storage)</label>
-                            <input type="file" accept=".pdf,.ppt,.pptx" onChange={(e) => setDeckFile(e.target.files?.[0] || null)} />
-                            {deck.file_name && <span style={{ fontSize: 12, color: '#047857' }}>Mevcut dosya: {deck.file_name}</span>}
-                        </div>
-                        <div className="vm-field">
-                            <label>Veya Harici Paylaşım Bağlantısı (Opsiyonel — ör. Google Drive PDF)</label>
-                            <input type="url" value={deckUrl} onChange={(e) => setDeckUrl(e.target.value)} placeholder="https://…" />
-                        </div>
-                        <div>
-                            <button type="submit" className="vm-btn vm-btn--primary">
-                                <Upload size={14} /> Marketing Deck Güncelle
-                            </button>
-                        </div>
-                    </form>
+
+                    <div
+                        style={{
+                            display: 'grid',
+                            gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))',
+                            gap: 16,
+                        }}
+                    >
+                        {DECK_LOCALES.map((loc) => {
+                            const meta = MARKETING_DECK_META_BY_LOCALE[loc];
+                            const doc = resolveDeckDoc(loc);
+                            const isUploaded = Boolean(doc.storage_path || doc.external_url);
+                            return (
+                                <div key={meta.doc_key} className="vm-card" data-testid={`vm-deck-card-${loc}`}>
+                                    <div className="vm-card-head">
+                                        <div>
+                                            <h3 style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                                                <FileText size={16} /> {meta.languageLabel}
+                                            </h3>
+                                            <span style={{ fontSize: 11, color: '#6b7280' }}>{meta.doc_key}</span>
+                                        </div>
+                                        <span className={`vm-badge ${isUploaded ? 'vm-badge--verified' : 'vm-badge--unverified'}`}>
+                                            {isUploaded ? 'Yüklü' : 'Eksik'}
+                                        </span>
+                                    </div>
+
+                                    <div
+                                        style={{
+                                            display: 'flex',
+                                            flexDirection: 'column',
+                                            gap: 6,
+                                            fontSize: 13,
+                                            background: '#f9fafb',
+                                            border: '1px solid #e5e7eb',
+                                            borderRadius: 8,
+                                            padding: '10px 12px',
+                                            marginBottom: 14,
+                                        }}
+                                    >
+                                        <div>
+                                            <strong>Dil:</strong> {meta.languageLabel}
+                                        </div>
+                                        <div style={{ wordBreak: 'break-word' }}>
+                                            <strong>Dosya Adı:</strong>{' '}
+                                            {doc.file_name ? (
+                                                <span style={{ color: '#065f46', fontWeight: 600 }}>{doc.file_name}</span>
+                                            ) : (
+                                                <span style={{ color: '#991b1b' }}>Henüz yüklenmedi</span>
+                                            )}
+                                        </div>
+                                        <div>
+                                            <strong>Versiyon:</strong> {doc.version_label || '—'}
+                                        </div>
+                                        <div>
+                                            <strong>Son Güncelleme:</strong>{' '}
+                                            {doc.updated_at ? formatDateTimeTr(doc.updated_at) : '—'}
+                                        </div>
+                                        {isUploaded && (
+                                            <div style={{ marginTop: 6 }}>
+                                                <button
+                                                    type="button"
+                                                    className="vm-btn vm-btn--sm"
+                                                    onClick={() => void handleDownloadDeck(doc)}
+                                                >
+                                                    <Download size={13} /> PDF Görüntüle / İndir
+                                                </button>
+                                            </div>
+                                        )}
+                                    </div>
+
+                                    <form
+                                        onSubmit={(e) => void handleSaveLocalizedDeck(loc, e)}
+                                        style={{ display: 'flex', flexDirection: 'column', gap: 10 }}
+                                    >
+                                        <div className="vm-field">
+                                            <label>Yeni Sürüm Etiketi</label>
+                                            <input
+                                                type="text"
+                                                value={deckVersions[loc]}
+                                                onChange={(e) =>
+                                                    setDeckVersions((prev) => ({ ...prev, [loc]: e.target.value }))
+                                                }
+                                                placeholder="Örn. 2026-v2"
+                                            />
+                                        </div>
+                                        <div className="vm-field">
+                                            <label>Yeni PDF Sürümü Yükle (.pdf — Private Storage)</label>
+                                            <input
+                                                type="file"
+                                                accept="application/pdf,.pdf"
+                                                onChange={(e) =>
+                                                    setDeckFiles((prev) => ({
+                                                        ...prev,
+                                                        [loc]: e.target.files?.[0] || null,
+                                                    }))
+                                                }
+                                            />
+                                        </div>
+                                        <div>
+                                            <button
+                                                type="submit"
+                                                className="vm-btn vm-btn--primary vm-btn--sm"
+                                                disabled={uploadingDeckLoc === loc}
+                                            >
+                                                <Upload size={13} />{' '}
+                                                {uploadingDeckLoc === loc
+                                                    ? 'Yükleniyor…'
+                                                    : isUploaded
+                                                      ? 'Yeni Sürüm Yükle'
+                                                      : 'PDF Yükle'}
+                                            </button>
+                                        </div>
+                                    </form>
+                                </div>
+                            );
+                        })}
+                    </div>
                 </div>
             )}
         </div>

@@ -1309,13 +1309,21 @@ export async function saveSharedDocument(
 
     if (file) {
         if (file.size > 25 * 1024 * 1024) throw new Error('Dosya boyutu en fazla 25 MB olabilir.');
+        const isDeckKey = doc.doc_key.startsWith('corporate_marketing_deck');
+        if (isDeckKey || file.name.toLowerCase().endsWith('.pdf')) {
+            const bytes = new Uint8Array(await file.arrayBuffer());
+            const pdfCheck = await validateAndHashBinaryPdf(bytes, file.type, file.name);
+            if (!pdfCheck.ok) {
+                throw new Error(pdfCheck.error || 'Yalnızca geçerli binary PDF (.pdf) dosyası yüklenebilir.');
+            }
+        }
         const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
         storagePath = `shared/${doc.doc_key}/${Date.now()}_${safeName}`;
         fileName = file.name;
         if (!import.meta.env.DEV || !isLocalDevSandboxActive()) {
             const { error: upErr } = await supabase.storage
                 .from('venue-documents')
-                .upload(storagePath, file, { upsert: true, contentType: file.type || 'application/pdf' });
+                .upload(storagePath, file, { upsert: false, contentType: 'application/pdf' });
             if (upErr) throw new Error(upErr.message);
         }
     }
@@ -1337,11 +1345,30 @@ export async function saveSharedDocument(
         return updated;
     }
 
-    const { error } = await supabase
+    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(updated.id || '');
+    const dbPayload: Record<string, unknown> = {
+        doc_key: updated.doc_key,
+        title_tr: updated.title_tr,
+        description_tr: updated.description_tr,
+        file_name: updated.file_name,
+        storage_bucket: updated.storage_bucket || 'venue-documents',
+        storage_path: updated.storage_path,
+        external_url: updated.external_url,
+        version_label: updated.version_label,
+        updated_by: updated.updated_by,
+        updated_at: updated.updated_at,
+    };
+    if (isUuid) {
+        dbPayload.id = updated.id;
+    }
+
+    const { data, error } = await supabase
         .from('venue_shared_documents')
-        .upsert([updated], { onConflict: 'doc_key' });
+        .upsert([dbPayload], { onConflict: 'doc_key' })
+        .select('*')
+        .single();
     if (error) throw new Error(error.message);
-    return updated;
+    return (data as VenueSharedDocument) || updated;
 }
 
 export async function upsertServiceCatalogItem(item: Omit<VenueServiceItem, 'id'> & { id?: string }): Promise<void> {

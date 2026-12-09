@@ -24,6 +24,7 @@ import {
 import {
     buildQuotePdfHtml,
     calculateEurQuote,
+    doesTemplateRequireMarketingDeck,
     evaluateConfirmedReadiness,
     FILE_CATEGORY_LABELS_TR,
     findAcousticBalconyWarnings,
@@ -31,7 +32,9 @@ import {
     formatAttachmentLabelTr,
     formatDateTimeTr,
     formatDateTr,
+    getMarketingDeckForLocale,
     inclusiveDaysBetween,
+    MARKETING_DECK_META_BY_LOCALE,
     QUOTE_STATUS_LABELS_TR,
     renderEmailTemplate,
     SERVICE_GROUP_LABELS_TR,
@@ -338,7 +341,12 @@ export default function VenueRequestDetail({
         });
     }, [qSpaces, qEventDays, qSetupDays, qTeardownDays, bundle.rates, qCustomRates, qCustomReason, qServices]);
 
-    const marketingDeck = bundle.sharedDocuments.find((d) => d.doc_key === 'corporate_marketing_deck');
+    const activeLocaleDeck = useMemo(
+        () => getMarketingDeckForLocale(bundle.sharedDocuments, emailLocale),
+        [bundle.sharedDocuments, emailLocale]
+    );
+    const requiresMarketingDeck = doesTemplateRequireMarketingDeck(activeTemplate);
+    const missingRequiredDeck = requiresMarketingDeck && !activeLocaleDeck;
 
     const clearAlerts = () => {
         setFeedback(null);
@@ -506,6 +514,12 @@ export default function VenueRequestDetail({
     };
 
     const handleCopyText = async (which: 'subject' | 'body') => {
+        if (unresolvedEmailVars.length > 0) {
+            setErrorMsg(
+                `Kopyalama engellendi — metinde doldurulmamış alanlar var: ${unresolvedEmailVars.join(', ')}. Önce bu alanları tamamlayın.`
+            );
+            return;
+        }
         const text = which === 'subject' ? emailSubject : emailBody;
         try {
             if (navigator.clipboard?.writeText) {
@@ -537,7 +551,13 @@ export default function VenueRequestDetail({
         }
         if (unresolvedEmailVars.length > 0) {
             setErrorMsg(
-                `Gönderim engellendi — metinde doldurulmamış şablon değişkenleri var: ${unresolvedEmailVars.join(', ')}. Lütfen önce bu alanları düzenleyin.`
+                `Gönderim engellendi — metinde doldurulmamış alanlar var: ${unresolvedEmailVars.join(', ')}. Lütfen önce bu alanları tamamlayın.`
+            );
+            return;
+        }
+        if (missingRequiredDeck) {
+            setErrorMsg(
+                `Gönderim engellendi — ${MARKETING_DECK_META_BY_LOCALE[emailLocale].languageLabel} Kurumsal Marketing Deck PDF henüz yüklenmemiş. Farklı dildeki katalog otomatik seçilmez; önce Tanımlamalar → Ortak Dokümanlar ekranından ilgili dildeki PDF dosyasını yükleyin.`
             );
             return;
         }
@@ -572,7 +592,7 @@ export default function VenueRequestDetail({
         }
         setSaving(true);
         try {
-            const attachedPdfName =
+            const attachedFileName =
                 tplCode === 'E05' && selectedE05Quote
                     ? selectedE05Quote.pdf_file_name ||
                       buildQuotePdfFileName(
@@ -581,7 +601,9 @@ export default function VenueRequestDetail({
                           selectedE05Quote.version_no,
                           selectedE05Quote.pdf_locale || emailLocale
                       )
-                    : null;
+                    : requiresMarketingDeck && activeLocaleDeck
+                      ? activeLocaleDeck.file_name || `${activeLocaleDeck.doc_key}.pdf`
+                      : null;
 
             await recordCorrespondence({
                 request_id: request.id,
@@ -594,12 +616,12 @@ export default function VenueRequestDetail({
                 attachments_note: activeTemplate?.required_attachments.map(formatAttachmentLabelTr).join(', ') || null,
                 quote_id: tplCode === 'E05' && selectedE05Quote ? selectedE05Quote.id : null,
                 attachment_file_id: tplCode === 'E05' && selectedE05Quote ? selectedE05Quote.pdf_file_id || null : null,
-                attachment_file_name: attachedPdfName,
+                attachment_file_name: attachedFileName,
                 attachment_sha256: tplCode === 'E05' && selectedE05Quote ? selectedE05Quote.pdf_sha256 || null : null,
             });
             await onRefresh();
             setFeedback(
-                `Gmail üzerinden manuel gönderim talep geçmişine kaydedildi (${tplCode} · ${emailLocale.toUpperCase()}${attachedPdfName ? ` · Ek: ${attachedPdfName}` : ''}).`
+                `Gmail üzerinden manuel gönderim talep geçmişine kaydedildi (${tplCode} · ${emailLocale.toUpperCase()}${attachedFileName ? ` · Ek: ${attachedFileName}` : ''}).`
             );
         } catch (err) {
             setErrorMsg(err instanceof Error ? err.message : 'Gönderim kaydedilemedi.');
@@ -1498,12 +1520,23 @@ export default function VenueRequestDetail({
                             </div>
                         )}
 
-                        {unresolvedEmailVars.length > 0 && (
-                            <div className="vm-banner vm-banner--danger" style={{ marginBottom: 12 }}>
+                        {(tplCode === 'E01' || tplCode === 'E03') && (
+                            <div className="vm-banner vm-banner--warn" style={{ marginBottom: 12 }} data-testid="vm-repeat-info-reminder">
                                 <span>
-                                    <strong>Eksik Değişken Uyarısı:</strong> Müşteriye gönderilecek metinde doldurulmamış yer
-                                    tutucu var: <code>{unresolvedEmailVars.join(', ')}</code>. Gönderildi işaretlemeden önce
-                                    bu alanları elle tamamlayın veya talep bilgilerini doldurun.
+                                    <strong>Operatör Hatırlatması ({tplCode}):</strong> Müşterinin daha önce ilettiği bilgileri
+                                    (tarih, kurum, etkinlik türü veya konsept detayı) tekrar istemeyin; yalnızca gerçekten eksik
+                                    kalan maddeleri metinde bırakın.
+                                </span>
+                            </div>
+                        )}
+
+                        {unresolvedEmailVars.length > 0 && (
+                            <div className="vm-banner vm-banner--danger" style={{ marginBottom: 12 }} data-testid="vm-unresolved-vars-banner">
+                                <span>
+                                    <strong>Eksik Değişken / Manuel Alan Engeli:</strong> Metinde tamamlanması gereken alan(lar)
+                                    var: <code>{unresolvedEmailVars.join(', ')}</code>. Bu alanlar düzenlenene kadar{' '}
+                                    <strong>Konuyu Kopyala</strong>, <strong>Metni Kopyala</strong> ve{' '}
+                                    <strong>Gönderildi Olarak İşaretle</strong> aksiyonları devre dışıdır.
                                 </span>
                             </div>
                         )}
@@ -1519,6 +1552,8 @@ export default function VenueRequestDetail({
                                     type="button"
                                     className="vm-btn"
                                     onClick={() => handleCopyText('subject')}
+                                    disabled={unresolvedEmailVars.length > 0}
+                                    data-testid="vm-copy-subject-btn"
                                     style={{ whiteSpace: 'nowrap' }}
                                 >
                                     {copiedField === 'subject' ? <Check size={14} /> : <Copy size={14} />} Konuyu Kopyala
@@ -1536,47 +1571,60 @@ export default function VenueRequestDetail({
                         </div>
 
                         {/* Required Attachments Checklist */}
-                        {activeTemplate && activeTemplate.required_attachments.length > 0 && (
+                        {activeTemplate && (activeTemplate.required_attachments.length > 0 || requiresMarketingDeck) && (
                             <div
                                 style={{
-                                    background: '#f9fafb',
-                                    border: '1px solid #e5e7eb',
+                                    background: missingRequiredDeck ? '#fef2f2' : '#f9fafb',
+                                    border: `1px solid ${missingRequiredDeck ? '#fecaca' : '#e5e7eb'}`,
                                     borderRadius: 8,
                                     padding: '10px 14px',
                                     marginBottom: 14,
                                 }}
+                                data-testid="vm-required-attachments-box"
                             >
-                                <div style={{ fontSize: 12, fontWeight: 700, color: '#374151', marginBottom: 6 }}>
+                                <div style={{ fontSize: 12, fontWeight: 700, color: missingRequiredDeck ? '#991b1b' : '#374151', marginBottom: 6 }}>
                                     Gerekli E-posta Ekleri (Gmail’de Manuel Ekleyin):
                                 </div>
+                                {missingRequiredDeck && (
+                                    <div
+                                        style={{ fontSize: 12, color: '#991b1b', marginBottom: 8, lineHeight: 1.5 }}
+                                        data-testid="vm-missing-deck-warning"
+                                    >
+                                        <strong>Eksik Zorunlu Ek ({emailLocale.toUpperCase()}):</strong>{' '}
+                                        {MARKETING_DECK_META_BY_LOCALE[emailLocale].languageLabel} Kurumsal Marketing Deck PDF
+                                        henüz yüklenmemiş. Farklı dildeki katalog otomatik seçilmez; lütfen{' '}
+                                        <strong>Tanımlamalar → Ortak Dokümanlar</strong> ekranından ilgili dildeki PDF
+                                        dosyasını yükleyin.
+                                    </div>
+                                )}
                                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
                                     {activeTemplate.required_attachments.map((att) => (
                                         <span key={att} className="vm-badge vm-badge--muted">
                                             <Paperclip size={11} /> {formatAttachmentLabelTr(att)}
                                         </span>
                                     ))}
-                                    {marketingDeck && (
+                                    {requiresMarketingDeck && activeLocaleDeck && (
                                         <button
                                             type="button"
                                             className="vm-btn vm-btn--sm"
+                                            data-testid="vm-download-locale-deck-btn"
                                             onClick={() => {
-                                                if (marketingDeck.storage_path) {
+                                                if (activeLocaleDeck.storage_path) {
                                                     void handleDownloadPrivateFile(
-                                                        marketingDeck.storage_path,
-                                                        marketingDeck.file_name || 'Marketing_Deck.pdf'
+                                                        activeLocaleDeck.storage_path,
+                                                        activeLocaleDeck.file_name || `GRO_Venue_Collection_${emailLocale.toUpperCase()}.pdf`
                                                     );
-                                                } else if (marketingDeck.external_url) {
-                                                    window.open(marketingDeck.external_url, '_blank', 'noopener,noreferrer');
-                                                } else {
-                                                    setFeedback('Marketing Deck dosyası henüz Tanımlamalar → Ortak Dokümanlar ekranından yüklenmedi.');
+                                                } else if (activeLocaleDeck.external_url) {
+                                                    window.open(activeLocaleDeck.external_url, '_blank', 'noopener,noreferrer');
                                                 }
                                             }}
                                         >
-                                            <Download size={12} /> Kurumsal Marketing Deck
+                                            <Download size={12} /> İndir ({emailLocale.toUpperCase()}):{' '}
+                                            {activeLocaleDeck.file_name || `GRO_Venue_Collection_${emailLocale.toUpperCase()}.pdf`}
                                         </button>
                                     )}
-                                    {(tplCode === 'E05' ? selectedE05Quote : latestQuote) && (() => {
-                                        const q = (tplCode === 'E05' ? selectedE05Quote : latestQuote)!;
+                                    {(tplCode === 'E05' ? selectedE05Quote : latestQuote) && tplCode === 'E05' && (() => {
+                                        const q = selectedE05Quote!;
                                         const stdName = getStandardQuoteFileName(q, emailLocale);
                                         return q.pdf_storage_path && q.pdf_sha256 ? (
                                             <button
@@ -1605,6 +1653,8 @@ export default function VenueRequestDetail({
                                 type="button"
                                 className="vm-btn"
                                 onClick={() => handleCopyText('body')}
+                                disabled={unresolvedEmailVars.length > 0}
+                                data-testid="vm-copy-body-btn"
                             >
                                 {copiedField === 'body' ? <Check size={14} /> : <Copy size={14} />} Metni Kopyala
                             </button>
@@ -1612,7 +1662,8 @@ export default function VenueRequestDetail({
                                 type="button"
                                 className="vm-btn vm-btn--primary"
                                 onClick={handleMarkEmailSent}
-                                disabled={saving || !bundle.schemaReady || unresolvedEmailVars.length > 0}
+                                disabled={saving || !bundle.schemaReady || unresolvedEmailVars.length > 0 || missingRequiredDeck}
+                                data-testid="vm-mark-sent-btn"
                             >
                                 <Send size={14} /> Gmail’den Gönderdim — Gönderildi Olarak İşaretle
                             </button>
@@ -2308,38 +2359,48 @@ export default function VenueRequestDetail({
                         )}
                     </div>
 
-                    {/* Shared Corporate Marketing Deck */}
-                    {marketingDeck && (
-                        <div className="vm-card">
-                            <div className="vm-card-head">
-                                <h3>
-                                    <FileText size={16} /> Ortak Doküman: {marketingDeck.title_tr}
-                                </h3>
-                                <span className="vm-badge vm-badge--muted">Sürüm: {marketingDeck.version_label}</span>
-                            </div>
-                            <p style={{ margin: '0 0 10px', fontSize: 13, color: '#4b5563' }}>
-                                {marketingDeck.description_tr}
-                            </p>
-                            <button
-                                type="button"
-                                className="vm-btn vm-btn--sm"
-                                onClick={() => {
-                                    if (marketingDeck.storage_path) {
-                                        void handleDownloadPrivateFile(
-                                            marketingDeck.storage_path,
-                                            marketingDeck.file_name || 'Marketing_Deck.pdf'
-                                        );
-                                    } else if (marketingDeck.external_url) {
-                                        window.open(marketingDeck.external_url, '_blank', 'noopener,noreferrer');
-                                    } else {
-                                        setFeedback('Marketing Deck dosyası Tanımlamalar → Ortak Dokümanlar sekmesinden yüklenebilir.');
-                                    }
-                                }}
-                            >
-                                <Download size={13} /> Kurumsal Marketing Deck İndir / Aç
-                            </button>
+                    {/* Shared Corporate Marketing Decks (TR / EN / EL) */}
+                    <div className="vm-card">
+                        <div className="vm-card-head">
+                            <h3>
+                                <FileText size={16} /> Ortak Dokümanlar — Kurumsal Mekân Katalogları (TR / EN / EL)
+                            </h3>
                         </div>
-                    )}
+                        <p style={{ margin: '0 0 10px', fontSize: 13, color: '#4b5563' }}>
+                            E01 ve E02 e-postalarında seçili dile göre yalnızca eşleşen dildeki katalog önerilir. Güncelleme
+                            işlemi Tanımlamalar → Ortak Dokümanlar sekmesinden yapılır.
+                        </p>
+                        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                            {(['tr', 'en', 'el'] as VenueLocale[]).map((loc) => {
+                                const doc = getMarketingDeckForLocale(bundle.sharedDocuments, loc);
+                                const meta = MARKETING_DECK_META_BY_LOCALE[loc];
+                                return doc ? (
+                                    <button
+                                        key={loc}
+                                        type="button"
+                                        className="vm-btn vm-btn--sm"
+                                        onClick={() => {
+                                            if (doc.storage_path) {
+                                                void handleDownloadPrivateFile(
+                                                    doc.storage_path,
+                                                    doc.file_name || `GRO_Venue_Collection_${loc.toUpperCase()}.pdf`
+                                                );
+                                            } else if (doc.external_url) {
+                                                window.open(doc.external_url, '_blank', 'noopener,noreferrer');
+                                            }
+                                        }}
+                                    >
+                                        <Download size={13} /> {meta.shortLabel}: {doc.file_name || meta.languageLabel} (
+                                        {doc.version_label})
+                                    </button>
+                                ) : (
+                                    <span key={loc} className="vm-badge vm-badge--unverified">
+                                        {meta.shortLabel} Katalog Eksik
+                                    </span>
+                                );
+                            })}
+                        </div>
+                    </div>
                 </div>
             )}
 
