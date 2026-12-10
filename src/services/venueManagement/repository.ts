@@ -198,7 +198,9 @@ export async function fetchVenueManagementBundle(): Promise<VenueManagementBundl
             calendarBlocks: [],
             files: [],
             activityLogs: [],
-            unimportedWebInquiries: (webInqRes.data || []) as WebVenueInquiryRecord[],
+            unimportedWebInquiries: ((webInqRes.data || []) as WebVenueInquiryRecord[]).filter(
+                (inq) => inq.status !== 'archived'
+            ),
         };
     }
 
@@ -217,7 +219,7 @@ export async function fetchVenueManagementBundle(): Promise<VenueManagementBundl
     const requests = (requestsRes.data || []) as VenueRequest[];
     const importedIds = new Set(requests.map((r) => r.source_inquiry_id).filter(Boolean));
     const unimportedWebInquiries = ((webInqRes.data || []) as WebVenueInquiryRecord[]).filter(
-        (inq) => !importedIds.has(inq.id)
+        (inq) => !importedIds.has(inq.id) && inq.status !== 'archived'
     );
 
     return {
@@ -271,6 +273,23 @@ export async function logVenueActivity(
             actor_email: actor.email,
         },
     ]);
+}
+
+/**
+ * Marks an unimported web `venue_inquiries` row as `archived` (e.g. test or verified duplicate)
+ * so it leaves the active import banner without deleting any original inquiry data.
+ */
+export async function archiveWebInquiry(inquiryId: string): Promise<void> {
+    if (import.meta.env.DEV && isLocalDevSandboxActive()) {
+        return;
+    }
+    const { error } = await supabase
+        .from('venue_inquiries')
+        .update({ status: 'archived' })
+        .eq('id', inquiryId);
+    if (error) {
+        throw new Error(`Web başvurusu arşivlenemedi: ${error.message}`);
+    }
 }
 
 /**

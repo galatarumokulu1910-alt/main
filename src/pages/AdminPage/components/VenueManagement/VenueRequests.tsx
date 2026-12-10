@@ -7,14 +7,17 @@ import {
     History,
     Plus,
     Search,
+    X,
 } from 'lucide-react';
 import {
     CHANNEL_LABELS_TR,
+    computeOverviewSummary,
     formatDateTr,
     SPACE_CODE_SHORT_TR,
     STATUS_LABELS_TR,
 } from '../../../../services/venueManagement/domain';
 import {
+    archiveWebInquiry,
     createManualVenueRequest,
     importWebInquiryToCaseFile,
     type VenueManagementBundle,
@@ -26,6 +29,7 @@ import type {
     VenueSpaceCode,
     WebVenueInquiryRecord,
 } from '../../../../services/venueManagement/types';
+import type { VenueRequestsQuickFilter } from './VenueManagementShell';
 import VenueRequestDetail from './VenueRequestDetail';
 
 interface VenueRequestsProps {
@@ -35,9 +39,27 @@ interface VenueRequestsProps {
     onRefresh: () => Promise<void>;
     autoOpenCreateModal?: boolean;
     onConsumedAutoCreate?: () => void;
+    quickFilter?: VenueRequestsQuickFilter;
+    onClearQuickFilter?: () => void;
 }
 
 const ALL_SPACES: VenueSpaceCode[] = ['L1', 'L2', 'L3', 'ALL', 'MEZZ'];
+
+const QUICK_FILTER_LABELS: Record<Exclude<VenueRequestsQuickFilter, 'all'>, string> = {
+    unanswered: 'Cevaplanmamış Talepler',
+    waiting_info: 'Bilgi Beklenen Talepler',
+    follow_up_due: 'Takip Günü Gelen / Gecikenler',
+    quotes_to_prepare: 'Hazırlanacak Teklifler',
+    quotes_awaiting: 'Karar Beklenen Teklifler',
+    pending_payments: 'Bekleyen Ödemeler',
+};
+
+const CONCEPT_SHORT_TR: Record<string, { label: string; cls: string }> = {
+    pending: { label: 'Konsept: Bekliyor', cls: 'vm-badge--draft' },
+    needs_info: { label: 'Konsept: Ek Bilgi', cls: 'vm-badge--draft' },
+    approved: { label: 'Konsept: Uygun', cls: 'vm-badge--verified' },
+    rejected: { label: 'Konsept: Uygun Değil', cls: 'vm-badge--unverified' },
+};
 
 export default function VenueRequests({
     bundle,
@@ -46,12 +68,14 @@ export default function VenueRequests({
     onRefresh,
     autoOpenCreateModal,
     onConsumedAutoCreate,
+    quickFilter = 'all',
+    onClearQuickFilter,
 }: VenueRequestsProps) {
     const [search, setSearch] = useState('');
     const [statusFilter, setStatusFilter] = useState<'all' | VenueRequestStatus>('all');
     const [localeFilter, setLocaleFilter] = useState<'all' | VenueLocale>('all');
     const [spaceFilter, setSpaceFilter] = useState<'all' | VenueSpaceCode>('all');
-    const [showHistorical, setShowHistorical] = useState(true);
+    const [showHistorical, setShowHistorical] = useState(false);
 
     const [showCreateModal, setShowCreateModal] = useState(Boolean(autoOpenCreateModal));
     const [busy, setBusy] = useState(false);
@@ -86,30 +110,67 @@ export default function VenueRequests({
         [bundle.requests, selectedRequestId]
     );
 
+    const todayIso = new Date().toISOString().slice(0, 10);
+
+    const historicalCount = useMemo(
+        () => bundle.requests.filter((r) => r.is_historical_record).length,
+        [bundle.requests]
+    );
+
+    const quickFilterIds = useMemo<Set<string> | null>(() => {
+        if (quickFilter === 'all') return null;
+        const summary = computeOverviewSummary(bundle.requests, bundle.quotes, bundle.payments, todayIso);
+        switch (quickFilter) {
+            case 'unanswered':
+                return new Set(summary.unanswered.map((r) => r.id));
+            case 'waiting_info':
+                return new Set(summary.waitingInfo.map((r) => r.id));
+            case 'follow_up_due':
+                return new Set(summary.followUpDue.map((r) => r.id));
+            case 'quotes_to_prepare':
+                return new Set(summary.quotesToPrepare.map((r) => r.id));
+            case 'quotes_awaiting':
+                return new Set(summary.quotesAwaitingDecision.map((r) => r.id));
+            case 'pending_payments':
+                return new Set(summary.pendingPayments.map((p) => p.request.id));
+            default:
+                return null;
+        }
+    }, [quickFilter, bundle.requests, bundle.quotes, bundle.payments, todayIso]);
+
     const filteredRequests = useMemo(() => {
         const q = search.trim().toLowerCase();
-        return bundle.requests.filter((r) => {
-            if (!showHistorical && r.is_historical_record) return false;
-            if (statusFilter !== 'all' && r.status !== statusFilter) return false;
-            if (localeFilter !== 'all' && r.locale !== localeFilter) return false;
-            if (spaceFilter !== 'all' && !r.selected_space_codes.includes(spaceFilter)) return false;
-            if (q) {
-                const hay = [
-                    r.reference_code,
-                    r.customer_name,
-                    r.company_name,
-                    r.customer_email,
-                    r.event_title,
-                    r.next_action,
-                ]
-                    .filter(Boolean)
-                    .join(' ')
-                    .toLowerCase();
-                if (!hay.includes(q)) return false;
-            }
-            return true;
-        });
-    }, [bundle.requests, search, statusFilter, localeFilter, spaceFilter, showHistorical]);
+        return bundle.requests
+            .filter((r) => {
+                if (!showHistorical && r.is_historical_record) return false;
+                if (quickFilterIds && !quickFilterIds.has(r.id)) return false;
+                if (statusFilter !== 'all' && r.status !== statusFilter) return false;
+                if (localeFilter !== 'all' && r.locale !== localeFilter) return false;
+                if (spaceFilter !== 'all' && !r.selected_space_codes.includes(spaceFilter)) return false;
+                if (q) {
+                    const hay = [
+                        r.reference_code,
+                        r.customer_name,
+                        r.company_name,
+                        r.customer_email,
+                        r.event_title,
+                        r.next_action,
+                    ]
+                        .filter(Boolean)
+                        .join(' ')
+                        .toLowerCase();
+                    if (!hay.includes(q)) return false;
+                }
+                return true;
+            })
+            .sort((a, b) => {
+                // Keep active operational requests always above historical/archive rows
+                if (a.is_historical_record !== b.is_historical_record) {
+                    return a.is_historical_record ? 1 : -1;
+                }
+                return b.created_at.localeCompare(a.created_at);
+            });
+    }, [bundle.requests, search, statusFilter, localeFilter, spaceFilter, showHistorical, quickFilterIds]);
 
     if (selectedRequest) {
         return (
@@ -134,6 +195,25 @@ export default function VenueRequests({
             onSelectRequest(created.id);
         } catch (err) {
             setErrorMsg(err instanceof Error ? err.message : 'Aktarım başarısız oldu.');
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    const handleArchiveWebInquiry = async (inq: WebVenueInquiryRecord) => {
+        const confirmed = window.confirm(
+            `"${inq.full_name}" web başvurusunu (ör. test veya mükerrer kayıt) arşivleyip bu listeden gizlemek istiyor musunuz?\n\nOrijinal kayıt silinmez; "Ham Web Formları & Aboneler" bölümünde saklanmaya devam eder.`
+        );
+        if (!confirmed) return;
+        setFeedback(null);
+        setErrorMsg(null);
+        setBusy(true);
+        try {
+            await archiveWebInquiry(inq.id);
+            await onRefresh();
+            setFeedback(`"${inq.full_name}" başvurusu arşivlendi ve aktarım listesinden kaldırıldı.`);
+        } catch (err) {
+            setErrorMsg(err instanceof Error ? err.message : 'Arşivleme başarısız oldu.');
         } finally {
             setBusy(false);
         }
@@ -194,23 +274,21 @@ export default function VenueRequests({
         }));
     };
 
-    const todayIso = new Date().toISOString().slice(0, 10);
-
     return (
         <div className="vm-wrap">
-            {feedback && <div className="vm-banner vm-banner--success">{feedback}</div>}
-            {errorMsg && <div className="vm-banner vm-banner--danger">{errorMsg}</div>}
+            {feedback && <div className="vm-banner vm-banner--success" role="status" aria-live="polite">{feedback}</div>}
+            {errorMsg && <div className="vm-banner vm-banner--danger" role="alert" aria-live="polite">{errorMsg}</div>}
 
             {/* Unimported Web Inquiries Banner (Prevents duplicates via source_inquiry_id) */}
             {bundle.unimportedWebInquiries.length > 0 && (
                 <div className="vm-card" style={{ borderColor: '#f59e0b', background: '#fffbeb' }}>
                     <div className="vm-card-head">
                         <h3 style={{ color: '#92400e' }}>
-                            <DownloadCloud size={17} /> Eski / Henüz Aktarılmamış Web Talepleri (
+                            <DownloadCloud size={17} aria-hidden="true" /> Eski / Henüz Aktarılmamış Web Talepleri (
                             {bundle.unimportedWebInquiries.length})
                         </h3>
                         <span style={{ fontSize: 12, color: '#92400e' }}>
-                            Yeni web başvuruları otomatik dosya açar. Bu bölüm yalnızca eski veya aktarılmamış kayıtların manuel kurtarılması içindir (mükerrer engel aktif).
+                            Yeni web başvuruları otomatik dosya açar. Test veya mükerrer kayıtları “Yoksay / Arşivle” ile silmeden bu kutudan kaldırabilirsiniz.
                         </span>
                     </div>
                     <div className="vm-list">
@@ -220,18 +298,32 @@ export default function VenueRequests({
                                     <strong>{inq.full_name}</strong>
                                     {inq.company ? ` — ${inq.company}` : ''}{' '}
                                     <span className="vm-badge vm-badge--muted">{(inq.locale || 'tr').toUpperCase()}</span>
-                                    <div style={{ fontSize: 12, color: '#6b7280', marginTop: 2 }}>
+                                    <div className="vm-meta-dates" style={{ fontSize: 12, color: '#6b7280', marginTop: 3 }}>
                                         {inq.email} · {inq.event_type || 'Etkinlik türü belirtilmemiş'} ·{' '}
-                                        {inq.proposed_date ? formatDateTr(inq.proposed_date) : 'Tarih esnek'}
+                                        <strong>Etkinlik:</strong>{' '}
+                                        {inq.proposed_date ? formatDateTr(inq.proposed_date) : 'Tarih esnek'} ·{' '}
+                                        <strong>Talep:</strong> {formatDateTr(inq.created_at)}
                                     </div>
                                 </div>
-                                <button
-                                    className="vm-btn vm-btn--gold vm-btn--sm"
-                                    onClick={() => handleImportWebInquiry(inq)}
-                                    disabled={busy || !bundle.schemaReady}
-                                >
-                                    İşlem Dosyasına Aktar <ArrowRight size={13} />
-                                </button>
+                                <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                                    <button
+                                        type="button"
+                                        className="vm-btn vm-btn--sm"
+                                        onClick={() => handleArchiveWebInquiry(inq)}
+                                        disabled={busy || !bundle.schemaReady}
+                                        title="Test veya mükerrer kaydı silmeden bu listeden gizle"
+                                    >
+                                        <Archive size={13} aria-hidden="true" /> Yoksay / Arşivle
+                                    </button>
+                                    <button
+                                        type="button"
+                                        className="vm-btn vm-btn--gold vm-btn--sm"
+                                        onClick={() => handleImportWebInquiry(inq)}
+                                        disabled={busy || !bundle.schemaReady}
+                                    >
+                                        İşlem Dosyasına Aktar <ArrowRight size={13} aria-hidden="true" />
+                                    </button>
+                                </div>
                             </div>
                         ))}
                     </div>
@@ -241,9 +333,35 @@ export default function VenueRequests({
             {/* Filter & Action Toolbar */}
             <div className="vm-card">
                 <div className="vm-card-head">
-                    <h3>Kiralama Talepleri ({filteredRequests.length})</h3>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                        <h3>Kiralama Talepleri ({filteredRequests.length})</h3>
+                        {quickFilter !== 'all' && (
+                            <span className="vm-badge" style={{ background: '#fef3c7', color: '#92400e', border: '1px solid #fcd34d' }}>
+                                Hızlı Filtre: {QUICK_FILTER_LABELS[quickFilter]}
+                                {onClearQuickFilter && (
+                                    <button
+                                        type="button"
+                                        onClick={onClearQuickFilter}
+                                        aria-label="Hızlı filtreyi kaldır"
+                                        style={{
+                                            background: 'transparent',
+                                            border: 'none',
+                                            padding: 0,
+                                            marginLeft: 4,
+                                            cursor: 'pointer',
+                                            display: 'inline-flex',
+                                            color: '#92400e',
+                                        }}
+                                    >
+                                        <X size={12} aria-hidden="true" />
+                                    </button>
+                                )}
+                            </span>
+                        )}
+                    </div>
                     <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                         <button
+                            type="button"
                             className="vm-btn"
                             onClick={() => {
                                 setNewReq((prev) => ({ ...prev, is_historical_record: true }));
@@ -251,9 +369,10 @@ export default function VenueRequests({
                             }}
                             disabled={!bundle.schemaReady}
                         >
-                            <History size={14} /> Geçmiş Kiralama Kaydı Ekle
+                            <History size={14} aria-hidden="true" /> Geçmiş Kiralama Kaydı Ekle
                         </button>
                         <button
+                            type="button"
                             className="vm-btn vm-btn--primary"
                             onClick={() => {
                                 setNewReq((prev) => ({ ...prev, is_historical_record: false }));
@@ -261,25 +380,29 @@ export default function VenueRequests({
                             }}
                             disabled={!bundle.schemaReady}
                         >
-                            <Plus size={15} /> Yeni Talep Ekle
+                            <Plus size={15} aria-hidden="true" /> Yeni Talep Ekle
                         </button>
                     </div>
                 </div>
 
                 <div className="vm-form-grid" style={{ marginBottom: 14 }}>
                     <div className="vm-field">
-                        <label>
-                            <Search size={12} style={{ verticalAlign: 'middle' }} /> Ara (Ref No, Müşteri, Kurum, Etkinlik)
+                        <label htmlFor="vm-req-search">
+                            <Search size={12} style={{ verticalAlign: 'middle' }} aria-hidden="true" /> Ara (Ref No, Müşteri, Kurum, Etkinlik)
                         </label>
                         <input
+                            id="vm-req-search"
+                            name="requestSearch"
+                            autoComplete="off"
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
-                            placeholder="Ör. GRO-2026 veya kurum adı..."
+                            placeholder="Ör. GRO-2026 veya kurum adı…"
                         />
                     </div>
                     <div className="vm-field">
-                        <label>Durum</label>
+                        <label htmlFor="vm-req-status">Durum</label>
                         <select
+                            id="vm-req-status"
                             value={statusFilter}
                             onChange={(e) => setStatusFilter(e.target.value as 'all' | VenueRequestStatus)}
                         >
@@ -292,8 +415,9 @@ export default function VenueRequests({
                         </select>
                     </div>
                     <div className="vm-field">
-                        <label>İletişim Dili</label>
+                        <label htmlFor="vm-req-locale">İletişim Dili</label>
                         <select
+                            id="vm-req-locale"
                             value={localeFilter}
                             onChange={(e) => setLocaleFilter(e.target.value as 'all' | VenueLocale)}
                         >
@@ -304,8 +428,9 @@ export default function VenueRequests({
                         </select>
                     </div>
                     <div className="vm-field">
-                        <label>Alan</label>
+                        <label htmlFor="vm-req-space">Alan</label>
                         <select
+                            id="vm-req-space"
                             value={spaceFilter}
                             onChange={(e) => setSpaceFilter(e.target.value as 'all' | VenueSpaceCode)}
                         >
@@ -335,8 +460,8 @@ export default function VenueRequests({
                         checked={showHistorical}
                         onChange={(e) => setShowHistorical(e.target.checked)}
                     />
-                    <Archive size={13} /> Geçmiş Kiralama / Teklif Kayıtlarını Listede Göster (Aktif pipeline
-                    istatistiklerini etkilemez)
+                    <Archive size={13} aria-hidden="true" /> Geçmiş / Arşiv Kayıtlarını Listede Göster
+                    {historicalCount > 0 ? ` (${historicalCount} kayıt${showHistorical ? ' görünür' : ' gizli'})` : ''}
                 </label>
 
                 <div className="vm-table-scroll">
@@ -344,24 +469,24 @@ export default function VenueRequests({
                         <thead>
                             <tr>
                                 <th>Ref No</th>
-                                <th>Müşteri / Kurum</th>
-                                <th>Etkinlik &amp; Alan</th>
-                                <th>Tarih</th>
-                                <th>Durum</th>
-                                <th>Sonraki İş &amp; Takip</th>
+                                <th>Müşteri &amp; Gelen Talep</th>
+                                <th>Etkinlik / Talep Tarihi</th>
+                                <th>Süreç Aşaması</th>
+                                <th>Benim Sıradaki Adımım</th>
                                 <th></th>
                             </tr>
                         </thead>
                         <tbody>
                             {filteredRequests.length === 0 ? (
                                 <tr>
-                                    <td colSpan={7} style={{ textAlign: 'center', padding: 24, color: '#6b7280' }}>
-                                        Filtrelere uygun talep kaydı bulunamadı.
+                                    <td colSpan={6} style={{ textAlign: 'center', padding: 24, color: '#6b7280' }}>
+                                        Filtrelere uygun aktif talep kaydı bulunamadı.
                                     </td>
                                 </tr>
                             ) : (
                                 filteredRequests.map((r) => {
                                     const st = STATUS_LABELS_TR[r.status] || STATUS_LABELS_TR.new;
+                                    const conceptBadge = CONCEPT_SHORT_TR[r.concept_decision] || CONCEPT_SHORT_TR.pending;
                                     const overdue =
                                         !r.is_historical_record &&
                                         r.follow_up_date &&
@@ -372,12 +497,13 @@ export default function VenueRequests({
                                     return (
                                         <tr
                                             key={r.id}
+                                            className={r.is_historical_record ? 'vm-row-historical' : undefined}
                                             style={{ cursor: 'pointer' }}
                                             onClick={() => onSelectRequest(r.id)}
                                         >
                                             <td>
-                                                <strong>{r.reference_code}</strong>
-                                                <div style={{ marginTop: 3, display: 'flex', gap: 4, flexWrap: 'wrap' }}>
+                                                <strong className="vm-tabular" translate="no">{r.reference_code}</strong>
+                                                <div style={{ marginTop: 4, display: 'flex', gap: 4, flexWrap: 'wrap' }}>
                                                     <span className="vm-badge vm-badge--muted">{r.locale.toUpperCase()}</span>
                                                     {r.channel === 'web_form' && (
                                                         <span
@@ -388,63 +514,83 @@ export default function VenueRequests({
                                                         </span>
                                                     )}
                                                     {r.is_historical_record && (
-                                                        <span className="vm-badge vm-badge--draft">Geçmiş</span>
+                                                        <span className="vm-badge vm-badge--draft">Geçmiş / Arşiv</span>
                                                     )}
                                                 </div>
                                             </td>
                                             <td>
-                                                <div style={{ fontWeight: 600 }}>{r.customer_name}</div>
-                                                <div style={{ fontSize: 12, color: '#6b7280' }}>
+                                                <div style={{ fontWeight: 700, color: '#111827' }}>{r.customer_name}</div>
+                                                <div style={{ fontSize: 12, color: '#4b5563', marginTop: 1 }}>
                                                     {r.company_name || r.customer_email || '—'}
                                                 </div>
-                                            </td>
-                                            <td>
-                                                <div>{r.event_title || r.event_type || 'Etkinlik detayı bekleniyor'}</div>
-                                                <div style={{ fontSize: 12, color: '#6b7280' }}>
-                                                    {r.selected_space_codes.length
-                                                        ? r.selected_space_codes.join(' + ')
-                                                        : 'Alan belirlenmedi'}
+                                                <div style={{ fontSize: 12, color: '#374151', marginTop: 4 }}>
+                                                    {r.event_title || r.event_type || 'Etkinlik detayı bekleniyor'}
+                                                    <span style={{ color: '#6b7280' }}>
+                                                        {' · '}
+                                                        {r.selected_space_codes.length
+                                                            ? r.selected_space_codes.join(' + ')
+                                                            : 'Alan belirlenmedi'}
+                                                    </span>
                                                 </div>
                                             </td>
-                                            <td style={{ whiteSpace: 'nowrap', fontSize: 12.5 }}>
-                                                {r.event_start_date ? formatDateTr(r.event_start_date) : 'Belirsiz'}
-                                            </td>
-                                            <td>
-                                                <span className="vm-badge" style={{ background: st.bg, color: st.color }}>
-                                                    {st.label}
-                                                </span>
-                                            </td>
-                                            <td>
-                                                <div style={{ fontSize: 12.5, maxWidth: 220 }}>
-                                                    {r.next_action || (r.is_historical_record ? 'Arşiv kaydı' : '—')}
+                                            <td className="vm-tabular" style={{ whiteSpace: 'nowrap', fontSize: 12.5 }}>
+                                                <div style={{ fontWeight: 700, color: '#111827' }}>
+                                                    Etkinlik: {r.event_start_date ? formatDateTr(r.event_start_date) : 'Belirsiz'}
                                                 </div>
-                                                {r.follow_up_date && !r.is_historical_record && (
-                                                    <div
-                                                        style={{
-                                                            fontSize: 11.5,
-                                                            color: overdue ? '#b91c1c' : '#6b7280',
-                                                            fontWeight: overdue ? 700 : 400,
-                                                            marginTop: 2,
-                                                            display: 'flex',
-                                                            alignItems: 'center',
-                                                            gap: 4,
-                                                        }}
-                                                    >
-                                                        <Clock size={11} /> {formatDateTr(r.follow_up_date)}
-                                                        {overdue ? ' (Gecikti/Bugün)' : ''}
+                                                <div style={{ fontSize: 11.5, color: '#6b7280', marginTop: 3 }}>
+                                                    Talep: {formatDateTr(r.created_at)}
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <div style={{ display: 'flex', flexDirection: 'column', gap: 4, alignItems: 'flex-start' }}>
+                                                    <span className="vm-badge" style={{ background: st.bg, color: st.color }}>
+                                                        {st.label}
+                                                    </span>
+                                                    {!r.is_historical_record && (
+                                                        <span className={`vm-badge ${conceptBadge.cls}`} style={{ fontSize: 11 }}>
+                                                            {conceptBadge.label}
+                                                        </span>
+                                                    )}
+                                                </div>
+                                            </td>
+                                            <td>
+                                                {r.is_historical_record ? (
+                                                    <span style={{ fontSize: 12, color: '#6b7280' }}>Arşiv kaydı</span>
+                                                ) : (
+                                                    <div className={`vm-step-cell ${overdue ? 'vm-step-cell--due' : ''}`}>
+                                                        <div style={{ fontSize: 12.5, lineHeight: 1.4, color: '#111827' }}>
+                                                            {r.next_action || 'İlk inceleme ve yanıt planla'}
+                                                        </div>
+                                                        {r.follow_up_date && (
+                                                            <div
+                                                                className="vm-tabular"
+                                                                style={{
+                                                                    fontSize: 11.5,
+                                                                    color: overdue ? '#b91c1c' : '#6b7280',
+                                                                    fontWeight: overdue ? 700 : 500,
+                                                                    marginTop: 4,
+                                                                    display: 'flex',
+                                                                    alignItems: 'center',
+                                                                    gap: 4,
+                                                                }}
+                                                            >
+                                                                <Clock size={11} aria-hidden="true" /> Takip: {formatDateTr(r.follow_up_date)}
+                                                                {overdue ? ' (Bugün / Gecikti)' : ''}
+                                                            </div>
+                                                        )}
                                                     </div>
                                                 )}
                                             </td>
                                             <td>
                                                 <button
                                                     type="button"
-                                                    className="vm-btn vm-btn--sm"
+                                                    className="vm-btn vm-btn--sm vm-btn--primary"
                                                     onClick={(e) => {
                                                         e.stopPropagation();
                                                         onSelectRequest(r.id);
                                                     }}
                                                 >
-                                                    Dosyayı Aç
+                                                    Dosyayı Aç <ArrowRight size={12} aria-hidden="true" />
                                                 </button>
                                             </td>
                                         </tr>

@@ -13,12 +13,13 @@ import {
 } from 'lucide-react';
 import { CHANNEL_LABELS_TR, computeOverviewSummary, formatDateTr, SPACE_CODE_SHORT_TR, STATUS_LABELS_TR } from '../../../../services/venueManagement/domain';
 import type { VenueManagementBundle } from '../../../../services/venueManagement/repository';
+import type { VenueRequestsQuickFilter } from './VenueManagementShell';
 
 interface VenueOverviewProps {
     bundle: VenueManagementBundle;
     onOpenRequest: (requestId: string) => void;
     onCreateManualClick: () => void;
-    onGoToRequests: () => void;
+    onGoToRequests: (preset?: VenueRequestsQuickFilter) => void;
     onGoToCalendar: () => void;
 }
 
@@ -61,8 +62,8 @@ export default function VenueOverview({
                     <span>
                         <strong>{bundle.unimportedWebInquiries.length} adet eski / aktarılmamış web formu başvurusu</strong> manuel inceleme bekliyor (yeni web başvuruları otomatik dosya açar).
                     </span>
-                    <button type="button" className="vm-btn vm-btn--sm vm-btn--primary" onClick={onGoToRequests}>
-                        Kiralama Taleplerine Git <ArrowRight size={13} />
+                    <button type="button" className="vm-btn vm-btn--sm vm-btn--primary" onClick={() => onGoToRequests('all')}>
+                        Kiralama Taleplerine Git <ArrowRight size={13} aria-hidden="true" />
                     </button>
                 </div>
             )}
@@ -72,41 +73,41 @@ export default function VenueOverview({
                 <button
                     type="button"
                     className={`vm-kpi-card ${summary.unanswered.length > 0 ? 'vm-kpi-card--alert' : ''}`}
-                    onClick={onGoToRequests}
+                    onClick={() => onGoToRequests('unanswered')}
                 >
-                    <span className="vm-kpi-label"><Inbox size={13} /> Cevaplanmamış Talepler</span>
+                    <span className="vm-kpi-label"><Inbox size={13} aria-hidden="true" /> Cevaplanmamış Talepler</span>
                     <span className="vm-kpi-value">{summary.unanswered.length}</span>
                 </button>
-                <button type="button" className="vm-kpi-card" onClick={onGoToRequests}>
-                    <span className="vm-kpi-label"><Clock size={13} /> Bilgi Beklenen Talepler</span>
+                <button type="button" className="vm-kpi-card" onClick={() => onGoToRequests('waiting_info')}>
+                    <span className="vm-kpi-label"><Clock size={13} aria-hidden="true" /> Bilgi Beklenen Talepler</span>
                     <span className="vm-kpi-value">{summary.waitingInfo.length}</span>
                 </button>
                 <button
                     type="button"
                     className={`vm-kpi-card ${summary.followUpDue.length > 0 ? 'vm-kpi-card--danger' : ''}`}
-                    onClick={onGoToRequests}
+                    onClick={() => onGoToRequests('follow_up_due')}
                 >
-                    <span className="vm-kpi-label"><AlertCircle size={13} /> Takip Günü Gelen / Geciken</span>
+                    <span className="vm-kpi-label"><AlertCircle size={13} aria-hidden="true" /> Takip Günü Gelen / Geciken</span>
                     <span className="vm-kpi-value">{summary.followUpDue.length}</span>
                 </button>
-                <button type="button" className="vm-kpi-card" onClick={onGoToRequests}>
-                    <span className="vm-kpi-label"><FileText size={13} /> Hazırlanacak Teklifler</span>
+                <button type="button" className="vm-kpi-card" onClick={() => onGoToRequests('quotes_to_prepare')}>
+                    <span className="vm-kpi-label"><FileText size={13} aria-hidden="true" /> Hazırlanacak Teklifler</span>
                     <span className="vm-kpi-value">{summary.quotesToPrepare.length}</span>
                 </button>
-                <button type="button" className="vm-kpi-card" onClick={onGoToRequests}>
-                    <span className="vm-kpi-label"><Send size={13} /> Karar Beklenen Teklifler</span>
+                <button type="button" className="vm-kpi-card" onClick={() => onGoToRequests('quotes_awaiting')}>
+                    <span className="vm-kpi-label"><Send size={13} aria-hidden="true" /> Karar Beklenen Teklifler</span>
                     <span className="vm-kpi-value">{summary.quotesAwaitingDecision.length}</span>
                 </button>
                 <button
                     type="button"
                     className={`vm-kpi-card ${summary.pendingPayments.length > 0 ? 'vm-kpi-card--alert' : ''}`}
-                    onClick={onGoToRequests}
+                    onClick={() => onGoToRequests('pending_payments')}
                 >
-                    <span className="vm-kpi-label"><CreditCard size={13} /> Bekleyen Ödemeler</span>
+                    <span className="vm-kpi-label"><CreditCard size={13} aria-hidden="true" /> Bekleyen Ödemeler</span>
                     <span className="vm-kpi-value">{summary.pendingPayments.length}</span>
                 </button>
                 <button type="button" className="vm-kpi-card vm-kpi-card--ok" onClick={onGoToCalendar}>
-                    <span className="vm-kpi-label"><Calendar size={13} /> Yaklaşan Etkinlikler (30g)</span>
+                    <span className="vm-kpi-label"><Calendar size={13} aria-hidden="true" /> Yaklaşan Etkinlikler (30g)</span>
                     <span className="vm-kpi-value">{summary.upcomingEvents.length}</span>
                 </button>
             </div>
@@ -139,8 +140,13 @@ export default function VenueOverview({
                                                 )}
                                                 <span className="vm-badge vm-badge--muted">{req.locale.toUpperCase()}</span>
                                             </div>
-                                            <div style={{ fontSize: 12, color: '#4b5563', marginTop: 3 }}>
+                                            <div style={{ fontSize: 12, color: '#4b5563', marginTop: 4 }}>
+                                                <strong style={{ color: '#92400e' }}>Benim Adımım:</strong>{' '}
                                                 {req.next_action || 'Sonraki iş belirtilmedi'}
+                                            </div>
+                                            <div className="vm-meta-dates" style={{ fontSize: 11.5, color: '#6b7280', marginTop: 3 }}>
+                                                Etkinlik: <strong>{req.event_start_date ? formatDateTr(req.event_start_date) : 'Belirsiz'}</strong>
+                                                {' · '}Talep: {formatDateTr(req.created_at)}
                                                 {req.follow_up_date ? ` · Takip: ${formatDateTr(req.follow_up_date)}${isOverdue ? ' (GECİKMİŞ)' : ''}` : ''}
                                             </div>
                                         </div>
@@ -173,9 +179,10 @@ export default function VenueOverview({
                                                 <span>{req.company_name || req.customer_name}</span>
                                                 <span className="vm-badge" style={{ background: st.bg, color: st.color }}>{st.label}</span>
                                             </div>
-                                            <div style={{ fontSize: 12, color: '#4b5563', marginTop: 3 }}>
+                                            <div className="vm-meta-dates" style={{ fontSize: 12, color: '#4b5563', marginTop: 3 }}>
                                                 {req.selected_space_codes.map((c) => SPACE_CODE_SHORT_TR[c]).join(', ') || 'Alan henüz seçilmedi'}
-                                                {req.event_start_date ? ` · ${formatDateTr(req.event_start_date)}` : ''}
+                                                {req.event_start_date ? ` · Etkinlik: ${formatDateTr(req.event_start_date)}` : ''}
+                                                {` · Talep: ${formatDateTr(req.created_at)}`}
                                             </div>
                                         </div>
                                         <button type="button" className="vm-btn vm-btn--sm" onClick={() => onOpenRequest(req.id)}>

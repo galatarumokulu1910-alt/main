@@ -46,6 +46,7 @@ export default function AdminPage() {
     const [activeTab, setActiveTab] = useState(() => (import.meta.env.DEV && isLocalDevSandboxActive() ? 'vm_overview' : 'dashboard'));
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const [loginError, setLoginError] = useState('');
+    const [isSubmitting, setIsSubmitting] = useState(false);
     const [stats, setStats] = useState<Stats>({ inquiries: 0, artifacts: 0, events: 0, venues: 0, history: 0, content: 0, categories: 0, istanbulRum: 0, testPlans: 0, mediaKitDownloads: 0 });
     const syncedSessionIdRef = useRef<string | null>(null);
     const verifiedAdminUserIdRef = useRef<string | null>(null);
@@ -161,14 +162,34 @@ export default function AdminPage() {
 
     const handleLogin = async (e: React.FormEvent) => {
         e.preventDefault();
+        if (isSubmitting) return;
         setLoginError('');
-        const { error } = await supabase.auth.signInWithPassword({
-            email,
-            password,
-        });
+        setIsSubmitting(true);
+        try {
+            const { error } = await supabase.auth.signInWithPassword({
+                email: email.trim(),
+                password,
+            });
 
-        if (error) {
-            setLoginError('Geçersiz e-posta veya şifre. Lütfen tekrar deneyin.');
+            if (error) {
+                const status = typeof error.status === 'number' ? error.status : 0;
+                const msg = (error.message || '').toLowerCase();
+                if (status >= 500 || msg.includes('timeout') || msg.includes('failed to fetch') || msg.includes('network')) {
+                    setLoginError(
+                        `Sunucu geçici olarak yanıt vermedi${status ? ` (HTTP ${status})` : ''}. Şifreniz hatalı olmayabilir; birkaç saniye bekleyip tekrar deneyin.`
+                    );
+                } else if (status === 429 || msg.includes('rate limit')) {
+                    setLoginError('Çok fazla giriş denemesi yapıldı. Lütfen 1 dakika bekleyip tekrar deneyin.');
+                } else if (status === 400 || msg.includes('invalid login credentials')) {
+                    setLoginError('E-posta veya şifre hatalı. Bilgilerinizi kontrol edip tekrar deneyin.');
+                } else {
+                    setLoginError(`Giriş yapılamadı: ${error.message || 'Lütfen tekrar deneyin.'}`);
+                }
+            }
+        } catch {
+            setLoginError('Bağlantı zaman aşımına uğradı. İnternet bağlantınızı kontrol edip tekrar deneyin.');
+        } finally {
+            setIsSubmitting(false);
         }
         // Session will be set automatically by onAuthStateChange listener
     };
@@ -215,15 +236,19 @@ export default function AdminPage() {
                         <p>Yönetici Portalına Giriş Yapın</p>
                     </div>
                     <form onSubmit={handleLogin} className="admin-login-form" data-testid="admin-login-form">
-                        {loginError && <div className="admin-error" role="alert">{loginError}</div>}
+                        {loginError && <div className="admin-error" role="alert" aria-live="polite">{loginError}</div>}
                         <div className="admin-input-group">
                             <label htmlFor="admin-email">E-posta</label>
                             <input
                                 id="admin-email"
+                                name="email"
                                 type="email"
+                                autoComplete="email"
+                                spellCheck={false}
                                 value={email}
                                 onChange={(e) => setEmail(e.target.value)}
-                                placeholder="ornek@galata.org"
+                                placeholder="ornek@galatarumokulu.org"
+                                disabled={isSubmitting}
                                 required
                             />
                         </div>
@@ -231,15 +256,23 @@ export default function AdminPage() {
                             <label htmlFor="admin-password">Şifre</label>
                             <input
                                 id="admin-password"
+                                name="password"
                                 type="password"
+                                autoComplete="current-password"
                                 value={password}
                                 onChange={(e) => setPassword(e.target.value)}
                                 placeholder="••••••••"
+                                disabled={isSubmitting}
                                 required
                             />
                         </div>
-                        <button type="submit" className="admin-btn-primary" style={{ marginTop: '8px' }}>
-                            Giriş Yap
+                        <button
+                            type="submit"
+                            className="admin-btn-primary"
+                            style={{ marginTop: '8px' }}
+                            disabled={isSubmitting}
+                        >
+                            {isSubmitting ? 'Giriş Yapılıyor…' : 'Giriş Yap'}
                         </button>
                     </form>
                 </div>
@@ -255,8 +288,8 @@ export default function AdminPage() {
     ];
 
     const tabs = [
-        { id: 'dashboard', label: 'Gösterge Paneli', Icon: LayoutDashboard },
-        { id: 'inquiries', label: 'Gelen Başvurular', Icon: Inbox },
+        { id: 'dashboard', label: 'CMS Özet Paneli', Icon: LayoutDashboard },
+        { id: 'inquiries', label: 'Ham Web Formları & Aboneler', Icon: Inbox },
         { id: 'hero', label: 'Ana Sayfa Hero & Pan', Icon: ImageIcon },
         { id: 'artifacts', label: 'Arşiv Eserleri', Icon: Package },
         { id: 'events', label: 'Geçmiş Etkinlikler', Icon: Calendar },
@@ -273,8 +306,8 @@ export default function AdminPage() {
         vm_requests: { title: 'Mekân Yönetimi — Kiralama Talepleri', sub: 'Tek işlem dosyası, konsept değerlendirmesi, TR/EN/EL e-posta şablonları, EUR teklif ve TL tahsilat takibi' },
         vm_calendar: { title: 'Mekân Yönetimi — Takvim', sub: 'Kurulum, etkinlik, söküm, vakıf etkinlikleri ve bakım blokları' },
         vm_settings: { title: 'Mekân Yönetimi — Tanımlamalar', sub: 'Alan kapsamları, dinamik EUR tarifeler, ek hizmet grupları, e-posta şablonları ve ortak dokümanlar' },
-        dashboard: { title: 'Gösterge Paneli', sub: 'Genel bakış ve hızlı erişim' },
-        inquiries: { title: 'Gelen Başvurular & Aboneler', sub: 'Mekan kiralama talepleri, arşiv inceleme başvuruları ve e-bülten aboneleri' },
+        dashboard: { title: 'CMS Özet Paneli', sub: 'Web sitesi ve arşiv içerik sayıları — ticari kiralama takibi için sol üstteki Mekân Yönetimi bölümünü kullanın' },
+        inquiries: { title: 'Ham Web Formları & Aboneler', sub: 'Ham web formu kayıtları (mekân başvuruları otomatik olarak Kiralama Talepleri’ne aktarılır), arşiv başvuruları ve bülten aboneleri' },
         hero: { title: 'Ana Sayfa Hero & Pan Yönetimi', sub: 'Açılan kapı görselini, iç mekân sahnelerini ve pan yönlerini yönetin' },
         artifacts: { title: 'Arşiv Eserleri', sub: 'Arşiv eserlerini ekleyin ve yönetin' },
         events: { title: 'Geçmiş Etkinlikler', sub: 'Etkinlik kayıtlarını yönetin' },
@@ -408,20 +441,21 @@ export default function AdminPage() {
                             {/* Stats */}
                             <div className="admin-stats-grid">
                                 {statsCards.map(({ label, value, Icon, color, tab }) => (
-                                    <div
-                                        key={tab}
+                                    <button
+                                        key={`${tab}-${label}`}
+                                        type="button"
                                         className={`admin-stat-card ${color}`}
                                         onClick={() => navigateTo(tab)}
                                         style={{ cursor: 'pointer' }}
                                         title={`${label} modülüne git`}
                                     >
-                                        <div className="admin-stat-icon"><Icon size={20} /></div>
+                                        <div className="admin-stat-icon" aria-hidden="true"><Icon size={20} /></div>
                                         <div>
                                             <div className="admin-stat-label">{label}</div>
                                             <div className="admin-stat-value">{value}</div>
                                             <div className="admin-stat-sub">kayıt mevcut</div>
                                         </div>
-                                    </div>
+                                    </button>
                                 ))}
                             </div>
 

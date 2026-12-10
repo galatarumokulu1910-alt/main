@@ -885,6 +885,138 @@ export default function VenueRequestDetail({
 
     const statusBadge = STATUS_LABELS_TR[request.status] || STATUS_LABELS_TR.new;
 
+    const workflowSteps = [
+        { key: 'new', num: 1, label: 'Yeni Talep' },
+        { key: 'concept', num: 2, label: 'Konsept & İnceleme' },
+        { key: 'quote', num: 3, label: 'Teklif (EUR)' },
+        { key: 'deposit', num: 4, label: 'Sözleşme & %50' },
+        { key: 'confirmed', num: 5, label: 'Kesin Rezervasyon' },
+    ] as const;
+
+    const activeWorkflowIdx = useMemo(() => {
+        if (
+            request.is_historical_record ||
+            request.status === 'cancelled' ||
+            request.status === 'archived' ||
+            request.status === 'rejected'
+        ) {
+            return -1;
+        }
+        switch (request.status) {
+            case 'new':
+                return 0;
+            case 'waiting_info':
+            case 'in_review':
+                return 1;
+            case 'concept_approved':
+            case 'quote_preparing':
+            case 'quote_sent':
+                return 2;
+            case 'awaiting_deposit':
+                return 3;
+            case 'confirmed':
+            case 'completed':
+                return 4;
+            default:
+                return 0;
+        }
+    }, [request.status, request.is_historical_record]);
+
+    const guidedNextStep = useMemo(() => {
+        if (
+            request.is_historical_record ||
+            request.status === 'cancelled' ||
+            request.status === 'archived' ||
+            request.status === 'rejected'
+        ) {
+            return {
+                stepLabel: 'Arşiv / Kapalı',
+                title: 'Bu dosya aktif operasyon kuyruğunda değildir.',
+                ctaLabel: null as string | null,
+                onCta: null as (() => void) | null,
+            };
+        }
+        if (form.concept_decision === 'pending' || form.concept_decision === 'needs_info') {
+            return {
+                stepLabel: 'Adım 1–2 · Konsept & İlk Yanıt',
+                title:
+                    requestCorrespondences.length === 0
+                        ? 'Önce müşterinin gelen talebini inceleyin, konsept kararını verin ve E01/E02 ilk yanıtını gönderin.'
+                        : 'Konsept uygunluk kararını kaydedin (veya eksik bilgi varsa E02 ile isteyin).',
+                ctaLabel: requestCorrespondences.length === 0 ? '2. Yazışmalara Git (E01/E02)' : 'Konsept Kararına İn',
+                onCta: () => {
+                    if (requestCorrespondences.length === 0) {
+                        setTplCode(form.concept_decision === 'needs_info' ? 'E02' : 'E01');
+                        setTab('correspondence');
+                    } else {
+                        setTab('general_concept');
+                        document.getElementById('vm-concept-decision-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }
+                },
+            };
+        }
+        if (form.concept_decision === 'rejected') {
+            return {
+                stepLabel: 'Olumsuz Sonuçlandırma',
+                title: 'Konsept uygun bulunmadı. Müşteriye nazik olumsuz dönüş (E09) yapıp durumu İptal / Arşiv yapabilirsiniz.',
+                ctaLabel: '2. Yazışmalara Git',
+                onCta: () => setTab('correspondence'),
+            };
+        }
+        if (requestQuotes.length === 0) {
+            return {
+                stepLabel: 'Adım 3 · EUR Teklif Hazırlama',
+                title: 'Konsept uygun onaylandı. Şimdi Teklif & Ödemeler sekmesinden v1 EUR teklifini oluşturun.',
+                ctaLabel: '3. Teklif Oluştur',
+                onCta: () => setTab('quote_payments'),
+            };
+        }
+        if (request.status === 'quote_preparing' || latestQuote?.status === 'draft') {
+            return {
+                stepLabel: 'Adım 3 · Teklif Gönderimi',
+                title: 'Teklif oluşturuldu. PDF önizlemesini alıp E05 şablonuyla müşteriye iletin ve “Gönderildi” kaydedin.',
+                ctaLabel: '2. E05 ile Gönder',
+                onCta: () => {
+                    setTplCode('E05');
+                    setTab('correspondence');
+                },
+            };
+        }
+        if (!confirmedReadiness.ready) {
+            return {
+                stepLabel: 'Adım 4 · Sözleşme & İlk %50 Tahsilat',
+                title: `Kesin rezervasyon için eksik adımlar: ${confirmedReadiness.missing.join(' · ')}.`,
+                ctaLabel: '3. Teklif & Ödemelere Git',
+                onCta: () => setTab('quote_payments'),
+            };
+        }
+        if (request.status !== 'confirmed' && request.status !== 'completed') {
+            return {
+                stepLabel: 'Adım 5 · Kesin Rezervasyon',
+                title: 'Sözleşme ve ilk %50 tahsilat tamam. Durumu “Kesin Rezervasyon” yapıp takvim bloğunu ekleyin.',
+                ctaLabel: '1. Takvim Bloğu Ekle',
+                onCta: () => {
+                    setTab('general_concept');
+                    document.getElementById('vm-event-details-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                },
+            };
+        }
+        return {
+            stepLabel: 'Kesin Rezervasyon Aktif',
+            title: 'Etkinlik takvimde kesinleşti. Kalan %50 tahsilat ve operasyon hazırlığını buradan izleyebilirsiniz.',
+            ctaLabel: '3. Ödemeleri Gör',
+            onCta: () => setTab('quote_payments'),
+        };
+    }, [
+        request.is_historical_record,
+        request.status,
+        form.concept_decision,
+        requestCorrespondences.length,
+        requestQuotes.length,
+        latestQuote?.status,
+        confirmedReadiness,
+    ]);
+
     const selectTab = (next: DetailTab) => {
         setTab(next);
         const scrollArea = document.querySelector('.admin-content-area');
@@ -899,11 +1031,11 @@ export default function VenueRequestDetail({
             <div className="vm-case-sticky" data-testid="vm-case-sticky-header">
                 <div className="vm-case-sticky-top">
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-                        <button className="vm-btn vm-btn--sm" onClick={onBack}>
-                            <ArrowLeft size={14} /> Taleplere Dön
+                        <button type="button" className="vm-btn vm-btn--sm" onClick={onBack}>
+                            <ArrowLeft size={14} aria-hidden="true" /> Taleplere Dön
                         </button>
-                        <strong style={{ fontSize: 16 }}>{request.reference_code}</strong>
-                        <span style={{ fontSize: 14, color: '#374151' }}>
+                        <strong className="vm-tabular" translate="no" style={{ fontSize: 16 }}>{request.reference_code}</strong>
+                        <span style={{ fontSize: 14, color: '#374151', fontWeight: 600 }}>
                             {request.customer_name}
                             {request.company_name ? ` — ${request.company_name}` : ''}
                         </span>
@@ -911,13 +1043,23 @@ export default function VenueRequestDetail({
                             {statusBadge.label}
                         </span>
                         <span className="vm-badge vm-badge--muted">{request.locale.toUpperCase()}</span>
+                        <span className="vm-badge vm-badge--muted vm-tabular">
+                            Etkinlik: {request.event_start_date ? formatDateTr(request.event_start_date) : 'Belirsiz'}
+                        </span>
+                        <span className="vm-badge vm-badge--muted vm-tabular">
+                            Talep: {formatDateTr(request.created_at)}
+                        </span>
                         {request.is_historical_record && (
                             <span className="vm-badge vm-badge--draft">Geçmiş Kayıt (Aktif Pipeline Dışı)</span>
                         )}
                     </div>
 
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                        <label htmlFor="vm-sticky-status" style={{ fontSize: 12, fontWeight: 600, color: '#4b5563' }}>
+                            Durum:
+                        </label>
                         <select
+                            id="vm-sticky-status"
                             aria-label="Talep Durumu"
                             value={statusVal}
                             onChange={(e) => setStatusVal(e.target.value as VenueRequestStatus)}
@@ -932,15 +1074,58 @@ export default function VenueRequestDetail({
                     </div>
                 </div>
 
+                {/* 5-Stage Visual Workflow Stepper */}
+                {activeWorkflowIdx >= 0 && (
+                    <ol className="vm-stepper" aria-label="Süreç Aşamaları">
+                        {workflowSteps.map((step, idx) => {
+                            const state =
+                                idx < activeWorkflowIdx
+                                    ? 'done'
+                                    : idx === activeWorkflowIdx
+                                      ? 'current'
+                                      : 'upcoming';
+                            return (
+                                <li key={step.key} className={`vm-stepper-item vm-stepper-item--${state}`}>
+                                    <span className="vm-stepper-num" aria-hidden="true">
+                                        {state === 'done' ? <Check size={11} /> : step.num}
+                                    </span>
+                                    <span className="vm-stepper-label">{step.label}</span>
+                                </li>
+                            );
+                        })}
+                    </ol>
+                )}
+
+                {/* Guided "Benim Sıradaki Adımım" Strip */}
+                <div className="vm-next-guide">
+                    <div style={{ minWidth: 0 }}>
+                        <span className="vm-guide-pill">{guidedNextStep.stepLabel}</span>{' '}
+                        <span style={{ fontSize: 12.5, color: '#1f2937' }}>{guidedNextStep.title}</span>
+                    </div>
+                    {guidedNextStep.ctaLabel && guidedNextStep.onCta && (
+                        <button
+                            type="button"
+                            className="vm-btn vm-btn--sm vm-btn--primary"
+                            onClick={guidedNextStep.onCta}
+                        >
+                            {guidedNextStep.ctaLabel}
+                        </button>
+                    )}
+                </div>
+
                 {/* Persistent Next Action & Follow-up Bar */}
                 <div className="vm-next-action-bar">
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                        <Clock size={15} color="#b45309" />
+                        <Clock size={15} color="#b45309" aria-hidden="true" />
+                        <label htmlFor="vm-next-action-input" style={{ fontSize: 12, fontWeight: 700, color: '#92400e', whiteSpace: 'nowrap' }}>
+                            Takip Notum:
+                        </label>
                         <input
+                            id="vm-next-action-input"
                             type="text"
                             value={nextAction}
                             onChange={(e) => setNextAction(e.target.value)}
-                            placeholder="Sonraki yapılacak iş (ör. E01 ilk yanıtı gönder, ziyaret tarihi teyit et)..."
+                            placeholder="Ör. E01 ilk yanıtı gönder, ziyaret tarihi teyit et…"
                             style={{
                                 width: '100%',
                                 padding: '6px 9px',
@@ -952,7 +1137,11 @@ export default function VenueRequestDetail({
                         />
                     </div>
                     <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                        <label htmlFor="vm-followup-date" style={{ fontSize: 12, fontWeight: 600, color: '#6b7280', whiteSpace: 'nowrap' }}>
+                            Takip:
+                        </label>
                         <input
+                            id="vm-followup-date"
                             type="date"
                             lang="tr-TR"
                             aria-label="Takip Tarihi"
@@ -969,7 +1158,7 @@ export default function VenueRequestDetail({
                         />
                         {followUpDate && (
                             <span
-                                className="vm-badge vm-badge--neutral"
+                                className="vm-badge vm-badge--muted vm-tabular"
                                 style={{ fontSize: 11.5, whiteSpace: 'nowrap' }}
                                 title="Türkçe görünüm (GG.AA.YYYY)"
                             >
@@ -978,11 +1167,12 @@ export default function VenueRequestDetail({
                         )}
                     </div>
                     <button
+                        type="button"
                         className="vm-btn vm-btn--gold vm-btn--sm"
                         onClick={handleSaveSticky}
                         disabled={saving || !bundle.schemaReady}
                     >
-                        <Save size={13} /> Durum / Takip Kaydet
+                        <Save size={13} aria-hidden="true" /> Durum / Takip Kaydet
                     </button>
                 </div>
 
@@ -1003,6 +1193,7 @@ export default function VenueRequestDetail({
                         {previousCustomerRequests.map((prev) => (
                             <button
                                 key={prev.id}
+                                type="button"
                                 className="vm-btn vm-btn--sm"
                                 onClick={() => onOpenRequest(prev.id)}
                                 style={{ padding: '3px 8px', fontSize: 11.5 }}
@@ -1015,55 +1206,250 @@ export default function VenueRequestDetail({
                 )}
             </div>
 
-            {feedback && <div className="vm-banner vm-banner--success">{feedback}</div>}
-            {errorMsg && <div className="vm-banner vm-banner--danger">{errorMsg}</div>}
+            {feedback && <div className="vm-banner vm-banner--success" role="status" aria-live="polite">{feedback}</div>}
+            {errorMsg && <div className="vm-banner vm-banner--danger" role="alert" aria-live="polite">{errorMsg}</div>}
 
-            {/* CASE FILE TABS */}
-            <div className="vm-tabs" role="tablist">
+            {/* CASE FILE TABS — Numbered in Operational Sequence */}
+            <div className="vm-tabs" role="tablist" aria-label="İşlem Dosyası Bölümleri">
                 <button
+                    type="button"
+                    role="tab"
+                    aria-selected={tab === 'general_concept'}
                     className={`vm-tab ${tab === 'general_concept' ? 'active' : ''}`}
                     onClick={() => selectTab('general_concept')}
                 >
-                    <ShieldCheck size={15} /> Genel &amp; Konsept
+                    <ShieldCheck size={15} aria-hidden="true" /> 1. Talep &amp; Konsept
                 </button>
                 <button
+                    type="button"
+                    role="tab"
+                    aria-selected={tab === 'correspondence'}
                     className={`vm-tab ${tab === 'correspondence' ? 'active' : ''}`}
                     onClick={() => selectTab('correspondence')}
                 >
-                    <Mail size={15} /> Yazışmalar (Copy &amp; Paste) ({requestCorrespondences.length})
+                    <Mail size={15} aria-hidden="true" /> 2. E-posta &amp; Yazışmalar ({requestCorrespondences.length})
                 </button>
                 <button
+                    type="button"
+                    role="tab"
+                    aria-selected={tab === 'quote_payments'}
                     className={`vm-tab ${tab === 'quote_payments' ? 'active' : ''}`}
                     onClick={() => selectTab('quote_payments')}
                 >
-                    <CreditCard size={15} /> Teklif &amp; Ödemeler ({requestQuotes.length})
+                    <CreditCard size={15} aria-hidden="true" /> 3. Teklif &amp; Ödemeler ({requestQuotes.length})
                 </button>
                 <button
+                    type="button"
+                    role="tab"
+                    aria-selected={tab === 'files'}
                     className={`vm-tab ${tab === 'files' ? 'active' : ''}`}
                     onClick={() => selectTab('files')}
                 >
-                    <Paperclip size={15} /> Belgeler ({requestFiles.length})
+                    <Paperclip size={15} aria-hidden="true" /> 4. Belgeler ({requestFiles.length})
                 </button>
                 <button
+                    type="button"
+                    role="tab"
+                    aria-selected={tab === 'history'}
                     className={`vm-tab ${tab === 'history' ? 'active' : ''}`}
                     onClick={() => selectTab('history')}
                 >
-                    <History size={15} /> Geçmiş ({requestLogs.length})
+                    <History size={15} aria-hidden="true" /> 5. İşlem Geçmişi ({requestLogs.length})
                 </button>
             </div>
 
-            {/* TAB 1: GENEL & KONSEPT */}
+            {/* TAB 1: GENEL & KONSEPT — Split clearly into A) Incoming Request Summary, B) My Action: Concept Assessment, C) Editable Case Fields */}
             {tab === 'general_concept' && (
                 <div className="vm-wrap">
-                    <div className="vm-card">
+                    {/* A. INCOMING CUSTOMER REQUEST SUMMARY (READ-ONLY AT-A-GLANCE) */}
+                    <div className="vm-card vm-card--incoming">
+                        <div className="vm-card-head" style={{ marginBottom: 12 }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                                <span className="vm-section-tag vm-section-tag--incoming">MÜŞTERİDEN GELEN TALEP</span>
+                                <h3>Gelen Başvuru Özeti</h3>
+                            </div>
+                            <span className="vm-tabular" style={{ fontSize: 12, color: '#475569' }}>
+                                Kanal: <strong>{CHANNEL_LABELS_TR[request.channel] || request.channel}</strong> · Başvuru:{' '}
+                                <strong>{formatDateTimeTr(request.created_at)}</strong>
+                            </span>
+                        </div>
+
+                        <div className="vm-incoming-grid">
+                            <div>
+                                <span className="vm-summary-label">Başvuru Sahibi / Kurum</span>
+                                <div className="vm-summary-value">
+                                    {request.customer_name}
+                                    {request.company_name ? ` — ${request.company_name}` : ''}
+                                </div>
+                                <div style={{ fontSize: 12, color: '#475569', marginTop: 2 }}>
+                                    {request.customer_email || 'E-posta yok'}
+                                    {request.customer_phone ? ` · ${request.customer_phone}` : ''}
+                                </div>
+                            </div>
+                            <div>
+                                <span className="vm-summary-label">İstenen Etkinlik &amp; Katlar</span>
+                                <div className="vm-summary-value">
+                                    {request.event_title || request.event_type || 'Etkinlik detayı belirtilmedi'}
+                                </div>
+                                <div style={{ fontSize: 12, color: '#475569', marginTop: 2 }}>
+                                    {request.selected_space_codes.length
+                                        ? request.selected_space_codes.map((c) => SPACE_CODE_SHORT_TR[c]).join(', ')
+                                        : 'Alan tercihi belirtilmedi'}
+                                </div>
+                            </div>
+                            <div>
+                                <span className="vm-summary-label">İstenen Etkinlik Tarihi</span>
+                                <div className="vm-summary-value vm-tabular">
+                                    {request.event_start_date ? formatDateTr(request.event_start_date) : 'Belirsiz / Esnek'}
+                                    {request.event_end_date && request.event_end_date !== request.event_start_date
+                                        ? ` – ${formatDateTr(request.event_end_date)}`
+                                        : ''}
+                                </div>
+                                {request.alternative_dates_note && (
+                                    <div style={{ fontSize: 12, color: '#475569', marginTop: 2 }}>
+                                        Alternatif: {request.alternative_dates_note}
+                                    </div>
+                                )}
+                            </div>
+                            <div>
+                                <span className="vm-summary-label">Katılımcı &amp; Teknik Not</span>
+                                <div className="vm-summary-value">
+                                    {request.estimated_guests
+                                        ? `${request.estimated_guests} kişi`
+                                        : request.guest_count_label || request.participant_profile || 'Belirtilmedi'}
+                                </div>
+                                {request.technical_needs && (
+                                    <div style={{ fontSize: 12, color: '#475569', marginTop: 2 }}>
+                                        {request.technical_needs}
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+
+                        {request.raw_inquiry_text && (
+                            <div className="vm-incoming-quote">
+                                <span className="vm-summary-label" style={{ display: 'block', marginBottom: 4 }}>
+                                    Müşterinin Orijinal Mesajı
+                                </span>
+                                <div style={{ whiteSpace: 'pre-wrap', fontSize: 13, color: '#1e293b', lineHeight: 1.5 }}>
+                                    {request.raw_inquiry_text}
+                                </div>
+                            </div>
+                        )}
+                    </div>
+
+                    {/* B. MY ACTION: CONCEPT ASSESSMENT (MOVED UP FOR IMMEDIATE ACTION CLARITY) */}
+                    <div id="vm-concept-decision-card" className="vm-card vm-card--action">
                         <div className="vm-card-head">
-                            <h3>Müşteri ve Orijinal Talep Bilgileri</h3>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                                <span className="vm-section-tag vm-section-tag--action">BENİM ADIMIM</span>
+                                <h3>Konsept ve Kurumsal Uygunluk Kararı</h3>
+                            </div>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                                <span
+                                    className={`vm-badge ${
+                                        form.concept_decision === 'approved'
+                                            ? 'vm-badge--verified'
+                                            : form.concept_decision === 'rejected'
+                                              ? 'vm-badge--unverified'
+                                              : 'vm-badge--draft'
+                                    }`}
+                                >
+                                    Karar:{' '}
+                                    {form.concept_decision === 'approved'
+                                        ? 'Uygun (Teklif Verilebilir)'
+                                        : form.concept_decision === 'needs_info'
+                                          ? 'Ek Bilgi Gerekli'
+                                          : form.concept_decision === 'rejected'
+                                            ? 'Uygun Değil'
+                                            : 'Değerlendirme Bekliyor'}
+                                </span>
+                                <button
+                                    type="button"
+                                    className="vm-btn vm-btn--primary vm-btn--sm"
+                                    onClick={handleSaveGeneralAndConcept}
+                                    disabled={saving || !bundle.schemaReady}
+                                >
+                                    <Save size={13} aria-hidden="true" /> Kararı ve Bilgileri Kaydet
+                                </button>
+                            </div>
+                        </div>
+
+                        <div className="vm-banner vm-banner--info" style={{ marginBottom: 14 }}>
+                            <span>
+                                <strong>KVKK Md. 6 &amp; Nesnel Değerlendirme İlkesi:</strong> Değerlendirme yalnızca tarihi
+                                yapı korunması, mekân lojistiği ve kültürel kullanım kriterlerine dayanır. Kişilerin siyasi
+                                görüşlerine veya özel nitelikli kişisel verilerine ilişkin sınıflandırma/profilleme yapılmaz;
+                                nihai karar yetkili yönetici tarafından manuel kaydedilir.
+                            </span>
+                        </div>
+
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 14 }}>
+                            {CONCEPT_CHECKLIST_ITEMS.map((item) => (
+                                <label
+                                    key={item.key}
+                                    style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, cursor: 'pointer' }}
+                                >
+                                    <input
+                                        type="checkbox"
+                                        checked={Boolean(form.concept_checklist?.[item.key])}
+                                        onChange={(e) =>
+                                            setForm({
+                                                ...form,
+                                                concept_checklist: {
+                                                    ...form.concept_checklist,
+                                                    [item.key]: e.target.checked,
+                                                },
+                                            })
+                                        }
+                                    />
+                                    {item.label}
+                                </label>
+                            ))}
+                        </div>
+
+                        <div className="vm-form-grid">
+                            <div className="vm-field">
+                                <label htmlFor="vm-concept-decision">Yetkili Konsept Kararı (Nihai Teklif Ön Koşulu)</label>
+                                <select
+                                    id="vm-concept-decision"
+                                    value={form.concept_decision}
+                                    onChange={(e) =>
+                                        setForm({ ...form, concept_decision: e.target.value as ConceptDecision })
+                                    }
+                                >
+                                    <option value="pending">Değerlendirme Bekliyor</option>
+                                    <option value="needs_info">Müşteriden Ek Bilgi Gerekli</option>
+                                    <option value="approved">Uygun — Teklif Hazırlanabilir</option>
+                                    <option value="rejected">Uygun Değil — Olumsuz Yanıt</option>
+                                </select>
+                            </div>
+                            <div className="vm-field">
+                                <label htmlFor="vm-concept-notes">Değerlendirme Notu (Nesnel Operasyonel Gerekçe)</label>
+                                <input
+                                    id="vm-concept-notes"
+                                    value={form.concept_notes || ''}
+                                    onChange={(e) => setForm({ ...form, concept_notes: e.target.value || null })}
+                                    placeholder="Ör. Sergi kurulumu duvara müdahalesiz, 22:00 saat sınırı teyit edildi."
+                                />
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* C. EDITABLE CASE FIELDS (CUSTOMER + EVENT + DATES + CALENDAR PUSH) */}
+                    <div id="vm-event-details-card" className="vm-card">
+                        <div className="vm-card-head">
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                                <span className="vm-section-tag">DOSYA DÜZENLEME</span>
+                                <h3>Müşteri ve Orijinal Kayıt Bilgilerini Düzenle</h3>
+                            </div>
                             <button
+                                type="button"
                                 className="vm-btn vm-btn--primary"
                                 onClick={handleSaveGeneralAndConcept}
                                 disabled={saving || !bundle.schemaReady}
                             >
-                                <Save size={14} /> Değişiklikleri Kaydet
+                                <Save size={14} aria-hidden="true" /> Değişiklikleri Kaydet
                             </button>
                         </div>
 
@@ -1086,6 +1472,7 @@ export default function VenueRequestDetail({
                                 <label>E-posta</label>
                                 <input
                                     type="email"
+                                    spellCheck={false}
                                     value={form.customer_email || ''}
                                     onChange={(e) => setForm({ ...form, customer_email: e.target.value || null })}
                                 />
@@ -1093,6 +1480,7 @@ export default function VenueRequestDetail({
                             <div className="vm-field">
                                 <label>Telefon</label>
                                 <input
+                                    type="tel"
                                     value={form.customer_phone || ''}
                                     onChange={(e) => setForm({ ...form, customer_phone: e.target.value || null })}
                                 />
@@ -1124,28 +1512,30 @@ export default function VenueRequestDetail({
                                 rows={3}
                                 value={form.raw_inquiry_text || ''}
                                 onChange={(e) => setForm({ ...form, raw_inquiry_text: e.target.value || null })}
-                                placeholder="Müşteriden gelen orijinal e-posta veya talep notunu buraya yapıştırabilirsiniz..."
+                                placeholder="Müşteriden gelen orijinal e-posta veya talep notunu buraya yapıştırabilirsiniz…"
                             />
                         </div>
                     </div>
 
                     <div className="vm-card">
                         <div className="vm-card-head">
-                            <h3>Etkinlik Detayları, Kat Seçimi ve Tarihler</h3>
+                            <h3>Etkinlik Detayları, Kat Seçimi, Tarihler ve Takvim Bloğu</h3>
                             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                                 <button
+                                    type="button"
                                     className="vm-btn vm-btn--sm"
                                     onClick={() => handlePushDatesToCalendar('option')}
                                     disabled={saving || !bundle.schemaReady}
                                 >
-                                    <Calendar size={13} /> Geçici Opsiyon Olarak Takvime Ekle
+                                    <Calendar size={13} aria-hidden="true" /> Geçici Opsiyon Olarak Takvime Ekle
                                 </button>
                                 <button
+                                    type="button"
                                     className="vm-btn vm-btn--gold vm-btn--sm"
                                     onClick={() => handlePushDatesToCalendar('confirmed')}
                                     disabled={saving || !bundle.schemaReady}
                                 >
-                                    <CheckCircle2 size={13} /> Kesin Rezervasyon Bloğu Ekle
+                                    <CheckCircle2 size={13} aria-hidden="true" /> Kesin Rezervasyon Bloğu Ekle
                                 </button>
                             </div>
                         </div>
@@ -1353,89 +1743,6 @@ export default function VenueRequestDetail({
                                     rows={3}
                                     value={form.technical_needs || ''}
                                     onChange={(e) => setForm({ ...form, technical_needs: e.target.value || null })}
-                                />
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* CONCEPT ASSESSMENT CARD */}
-                    <div className="vm-card">
-                        <div className="vm-card-head">
-                            <h3>Konsept ve Kurumsal Uygunluk Değerlendirmesi (Manuel Yetkili Kararı)</h3>
-                            <span
-                                className={`vm-badge ${
-                                    form.concept_decision === 'approved'
-                                        ? 'vm-badge--verified'
-                                        : form.concept_decision === 'rejected'
-                                          ? 'vm-badge--unverified'
-                                          : 'vm-badge--draft'
-                                }`}
-                            >
-                                Karar:{' '}
-                                {form.concept_decision === 'approved'
-                                    ? 'Uygun (Teklif Verilebilir)'
-                                    : form.concept_decision === 'needs_info'
-                                      ? 'Ek Bilgi Gerekli'
-                                      : form.concept_decision === 'rejected'
-                                        ? 'Uygun Değil'
-                                        : 'Değerlendirme Bekliyor'}
-                            </span>
-                        </div>
-
-                        <div className="vm-banner vm-banner--info" style={{ marginBottom: 14 }}>
-                            <span>
-                                <strong>KVKK Md. 6 &amp; Nesnel Değerlendirme İlkesi:</strong> Değerlendirme yalnızca tarihi
-                                yapı korunması, mekân lojistiği ve kültürel kullanım kriterlerine dayanır. Kişilerin siyasi
-                                görüşlerine veya özel nitelikli kişisel verilerine ilişkin sınıflandırma/profilleme yapılmaz;
-                                nihai karar yetkili yönetici tarafından manuel kaydedilir.
-                            </span>
-                        </div>
-
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 14 }}>
-                            {CONCEPT_CHECKLIST_ITEMS.map((item) => (
-                                <label
-                                    key={item.key}
-                                    style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, cursor: 'pointer' }}
-                                >
-                                    <input
-                                        type="checkbox"
-                                        checked={Boolean(form.concept_checklist?.[item.key])}
-                                        onChange={(e) =>
-                                            setForm({
-                                                ...form,
-                                                concept_checklist: {
-                                                    ...form.concept_checklist,
-                                                    [item.key]: e.target.checked,
-                                                },
-                                            })
-                                        }
-                                    />
-                                    {item.label}
-                                </label>
-                            ))}
-                        </div>
-
-                        <div className="vm-form-grid">
-                            <div className="vm-field">
-                                <label>Yetkili Konsept Kararı (Nihai Teklif Ön Koşulu)</label>
-                                <select
-                                    value={form.concept_decision}
-                                    onChange={(e) =>
-                                        setForm({ ...form, concept_decision: e.target.value as ConceptDecision })
-                                    }
-                                >
-                                    <option value="pending">Değerlendirme Bekliyor</option>
-                                    <option value="needs_info">Müşteriden Ek Bilgi Gerekli</option>
-                                    <option value="approved">Uygun — Teklif Hazırlanabilir</option>
-                                    <option value="rejected">Uygun Değil — Olumsuz Yanıt</option>
-                                </select>
-                            </div>
-                            <div className="vm-field">
-                                <label>Değerlendirme Notu (Nesnel Operasyonel Gerekçe)</label>
-                                <input
-                                    value={form.concept_notes || ''}
-                                    onChange={(e) => setForm({ ...form, concept_notes: e.target.value || null })}
-                                    placeholder="Ör. Sergi kurulumu duvara müdahalesiz, 22:00 saat sınırı teyit edildi."
                                 />
                             </div>
                         </div>

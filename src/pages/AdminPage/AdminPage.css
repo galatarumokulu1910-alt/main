@@ -329,8 +329,18 @@
     gap: 12px;
     position: relative;
     overflow: hidden;
-    cursor: default;
+    cursor: pointer;
+    text-align: left;
+    font-family: inherit;
+    width: 100%;
     transition: box-shadow 0.2s, transform 0.2s;
+}
+
+.admin-stat-card:focus-visible,
+.admin-quick-btn:focus-visible,
+.admin-nav-item:focus-visible {
+    outline: 2px solid var(--admin-gold);
+    outline-offset: 2px;
 }
 
 .admin-stat-card:hover {
@@ -415,6 +425,7 @@
     font-weight: 800;
     color: var(--admin-text-primary);
     line-height: 1;
+    font-variant-numeric: tabular-nums;
 }
 
 .admin-stat-sub {
@@ -445,7 +456,7 @@
     padding: 16px;
     cursor: pointer;
     text-align: left;
-    transition: all 0.18s;
+    transition: border-color 0.18s, background-color 0.18s, box-shadow 0.18s;
     display: flex;
     align-items: center;
     gap: 12px;

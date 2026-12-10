@@ -12,6 +12,14 @@ import VenueSettings from './VenueSettings';
 import './VenueManagement.css';
 
 export type VenueManagementScreen = 'vm_overview' | 'vm_requests' | 'vm_calendar' | 'vm_settings';
+export type VenueRequestsQuickFilter =
+    | 'all'
+    | 'unanswered'
+    | 'waiting_info'
+    | 'follow_up_due'
+    | 'quotes_to_prepare'
+    | 'quotes_awaiting'
+    | 'pending_payments';
 
 interface VenueManagementShellProps {
     activeScreen: VenueManagementScreen;
@@ -27,6 +35,7 @@ export default function VenueManagementShell({
     const [errorMsg, setErrorMsg] = useState<string | null>(null);
     const [selectedRequestId, setSelectedRequestId] = useState<string | null>(null);
     const [autoOpenCreate, setAutoOpenCreate] = useState(false);
+    const [quickFilter, setQuickFilter] = useState<VenueRequestsQuickFilter>('all');
 
     const loadBundle = useCallback(async () => {
         setErrorMsg(null);
@@ -106,8 +115,9 @@ export default function VenueManagementShell({
                     bundle={bundle}
                     onOpenRequest={handleOpenRequest}
                     onCreateManualClick={handleCreateManualFromOverview}
-                    onGoToRequests={() => {
+                    onGoToRequests={(preset = 'all') => {
                         setSelectedRequestId(null);
+                        setQuickFilter(preset);
                         onNavigateScreen('vm_requests');
                     }}
                     onGoToCalendar={() => onNavigateScreen('vm_calendar')}
@@ -122,6 +132,8 @@ export default function VenueManagementShell({
                     onRefresh={loadBundle}
                     autoOpenCreateModal={autoOpenCreate}
                     onConsumedAutoCreate={() => setAutoOpenCreate(false)}
+                    quickFilter={quickFilter}
+                    onClearQuickFilter={() => setQuickFilter('all')}
                 />
             )}
 
