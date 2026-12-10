@@ -13,6 +13,8 @@ import {
     CHANNEL_LABELS_TR,
     computeOverviewSummary,
     formatDateTr,
+    formatSpacesTr,
+    SPACE_CODE_COMPACT_TR,
     SPACE_CODE_SHORT_TR,
     STATUS_LABELS_TR,
 } from '../../../../services/venueManagement/domain';
@@ -30,6 +32,7 @@ import type {
     WebVenueInquiryRecord,
 } from '../../../../services/venueManagement/types';
 import type { VenueRequestsQuickFilter } from './VenueManagementShell';
+import TrDateInput from './TrDateInput';
 import VenueRequestDetail from './VenueRequestDetail';
 
 interface VenueRequestsProps {
@@ -527,9 +530,7 @@ export default function VenueRequests({
                                                     {r.event_title || r.event_type || 'Etkinlik detayı bekleniyor'}
                                                     <span style={{ color: '#6b7280' }}>
                                                         {' · '}
-                                                        {r.selected_space_codes.length
-                                                            ? r.selected_space_codes.join(' + ')
-                                                            : 'Alan belirlenmedi'}
+                                                        {formatSpacesTr(r.selected_space_codes)}
                                                     </span>
                                                 </div>
                                             </td>
@@ -706,11 +707,12 @@ export default function VenueRequests({
                                     />
                                 </div>
                                 <div className="vm-field">
-                                    <label>Etkinlik Tarihi (Opsiyonel)</label>
-                                    <input
-                                        type="date"
+                                    <label htmlFor="vm-new-event-date">Etkinlik Tarihi (Opsiyonel)</label>
+                                    <TrDateInput
+                                        id="vm-new-event-date"
+                                        ariaLabel="Etkinlik Tarihi"
                                         value={newReq.event_start_date}
-                                        onChange={(e) => setNewReq({ ...newReq, event_start_date: e.target.value })}
+                                        onChange={(iso) => setNewReq({ ...newReq, event_start_date: iso })}
                                     />
                                 </div>
                             </div>
@@ -727,7 +729,7 @@ export default function VenueRequests({
                                             className={`vm-chip ${newReq.selected_space_codes.includes(code) ? 'selected' : ''}`}
                                             onClick={() => toggleNewSpace(code)}
                                         >
-                                            {code}
+                                            {SPACE_CODE_COMPACT_TR[code]}
                                         </button>
                                     ))}
                                 </div>
@@ -739,7 +741,7 @@ export default function VenueRequests({
                                     rows={4}
                                     value={newReq.raw_inquiry_text}
                                     onChange={(e) => setNewReq({ ...newReq, raw_inquiry_text: e.target.value })}
-                                    placeholder="Müşteriden gelen e-posta metnini veya telefon özetini doğrudan buraya yapıştırabilirsiniz..."
+                                    placeholder="Müşteriden gelen e-posta metnini veya telefon özetini doğrudan buraya yapıştırabilirsiniz…"
                                 />
                             </div>
 
@@ -753,11 +755,12 @@ export default function VenueRequests({
                                         />
                                     </div>
                                     <div className="vm-field">
-                                        <label>Takip Tarihi</label>
-                                        <input
-                                            type="date"
+                                        <label htmlFor="vm-new-followup-date">Takip Tarihi</label>
+                                        <TrDateInput
+                                            id="vm-new-followup-date"
+                                            ariaLabel="Takip Tarihi"
                                             value={newReq.follow_up_date}
-                                            onChange={(e) => setNewReq({ ...newReq, follow_up_date: e.target.value })}
+                                            onChange={(iso) => setNewReq({ ...newReq, follow_up_date: iso })}
                                         />
                                     </div>
                                 </div>

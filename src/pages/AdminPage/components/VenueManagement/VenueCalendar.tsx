@@ -4,8 +4,10 @@ import {
     findAcousticBalconyWarnings,
     findCalendarHardConflicts,
     formatDateTr,
+    SPACE_CODE_COMPACT_TR,
     SPACE_CODE_SHORT_TR,
 } from '../../../../services/venueManagement/domain';
+import TrDateInput from './TrDateInput';
 import {
     deleteCalendarBlock,
     upsertCalendarBlock,
@@ -213,8 +215,8 @@ export default function VenueCalendar({ bundle, onRefresh, onOpenRequest }: Venu
                                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                                     <span className="vm-cal-daynum">{cell.day}</span>
                                     {hasL1 && hasL2 && (
-                                        <span title="Kat 1 Büyük Salon ile Kat 2 Balkonu akustik uyarısı — manuel operasyonel kontrol gerekir" style={{ fontSize: 11, color: '#b45309', fontWeight: 700 }}>
-                                            ⚠ L1/L2
+                                        <span title="1. Kat Büyük Salon ile 2. Kat Balkonu akustik uyarısı — manuel operasyonel kontrol gerekir" style={{ fontSize: 11, color: '#b45309', fontWeight: 700 }}>
+                                            ⚠ 1.&amp;2. Kat
                                         </span>
                                     )}
                                 </div>
@@ -223,17 +225,18 @@ export default function VenueCalendar({ bundle, onRefresh, onOpenRequest }: Venu
                                         b.hold_status === 'option'
                                             ? 'vm-cal-pill--option'
                                             : `vm-cal-pill--${b.block_category}`;
+                                    const spaceLabel = SPACE_CODE_COMPACT_TR[b.space_code] || b.space_code;
                                     return (
                                         <button
                                             key={b.id}
                                             type="button"
                                             className={`vm-cal-pill ${pillClass}`}
-                                            title={`${b.space_code} · ${CATEGORY_LABELS[b.block_category]} · ${b.title}${b.option_expires_at ? ` (Opsiyon son: ${formatDateTr(b.option_expires_at)})` : ''}`}
+                                            title={`${spaceLabel} · ${CATEGORY_LABELS[b.block_category]} · ${b.title}${b.option_expires_at ? ` (Opsiyon son: ${formatDateTr(b.option_expires_at)})` : ''}`}
                                             onClick={() => {
                                                 if (b.request_id) onOpenRequest(b.request_id);
                                             }}
                                         >
-                                            [{b.space_code}] {b.title}
+                                            {spaceLabel.split(' ')[0]} {spaceLabel.split(' ')[1] || ''} · {b.title}
                                         </button>
                                     );
                                 })}
@@ -269,7 +272,7 @@ export default function VenueCalendar({ bundle, onRefresh, onOpenRequest }: Venu
                                 filteredBlocks.map((b) => (
                                     <tr key={b.id}>
                                         <td style={{ whiteSpace: 'nowrap' }}>{formatDateTr(b.start_date)} – {formatDateTr(b.end_date)}</td>
-                                        <td><strong>{b.space_code}</strong></td>
+                                        <td><strong>{SPACE_CODE_COMPACT_TR[b.space_code] || b.space_code}</strong></td>
                                         <td>
                                             <span className={`vm-cal-pill ${b.hold_status === 'option' ? 'vm-cal-pill--option' : `vm-cal-pill--${b.block_category}`}`}>
                                                 {CATEGORY_LABELS[b.block_category]} ({b.hold_status === 'confirmed' ? 'Kesin' : b.hold_status === 'option' ? 'Opsiyon' : 'İç Blok'})
@@ -305,12 +308,12 @@ export default function VenueCalendar({ bundle, onRefresh, onOpenRequest }: Venu
                         {errorMsg && <div className="vm-banner vm-banner--danger" style={{ marginBottom: 12 }}>{errorMsg}</div>}
                         {hardConflictPreview.length > 0 && (
                             <div className="vm-banner vm-banner--danger" style={{ marginBottom: 12 }}>
-                                <strong>Çakışma Engeli:</strong> {hardConflictPreview[0].title} ({hardConflictPreview[0].space_code}, {formatDateTr(hardConflictPreview[0].start_date)} – {formatDateTr(hardConflictPreview[0].end_date)}) ile kesin/iç blok çakışması var.
+                                <strong>Çakışma Engeli:</strong> {hardConflictPreview[0].title} ({SPACE_CODE_COMPACT_TR[hardConflictPreview[0].space_code]}, {formatDateTr(hardConflictPreview[0].start_date)} – {formatDateTr(hardConflictPreview[0].end_date)}) ile kesin/iç blok çakışması var.
                             </div>
                         )}
                         {acousticPreview.length > 0 && (
                             <div className="vm-banner vm-banner--warn" style={{ marginBottom: 12 }}>
-                                <strong>Kat 1 / Kat 2 Balkon Akustik Uyarısı:</strong> Aynı tarihlerde {acousticPreview[0].space_code} üzerinde "{acousticPreview[0].title}" mevcut. Eşzamanlı kullanım için manuel operasyonel uygunluk kontrolü yapın.
+                                <strong>1. Kat / 2. Kat Balkon Akustik Uyarısı:</strong> Aynı tarihlerde {SPACE_CODE_COMPACT_TR[acousticPreview[0].space_code]} üzerinde “{acousticPreview[0].title}” mevcut. Eşzamanlı kullanım için manuel operasyonel uygunluk kontrolü yapın.
                             </div>
                         )}
                         <form onSubmit={handleAddBlock} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -347,21 +350,23 @@ export default function VenueCalendar({ bundle, onRefresh, onOpenRequest }: Venu
                                     </select>
                                 </div>
                                 <div className="vm-field">
-                                    <label>Başlangıç Tarihi</label>
-                                    <input
-                                        type="date"
+                                    <label htmlFor="vm-cal-start">Başlangıç Tarihi</label>
+                                    <TrDateInput
+                                        id="vm-cal-start"
+                                        ariaLabel="Başlangıç Tarihi"
                                         required
                                         value={newBlock.start_date}
-                                        onChange={(e) => setNewBlock({ ...newBlock, start_date: e.target.value, end_date: e.target.value > newBlock.end_date ? e.target.value : newBlock.end_date })}
+                                        onChange={(iso) => setNewBlock({ ...newBlock, start_date: iso, end_date: iso && iso > newBlock.end_date ? iso : newBlock.end_date })}
                                     />
                                 </div>
                                 <div className="vm-field">
-                                    <label>Bitiş Tarihi</label>
-                                    <input
-                                        type="date"
+                                    <label htmlFor="vm-cal-end">Bitiş Tarihi</label>
+                                    <TrDateInput
+                                        id="vm-cal-end"
+                                        ariaLabel="Bitiş Tarihi"
                                         required
                                         value={newBlock.end_date}
-                                        onChange={(e) => setNewBlock({ ...newBlock, end_date: e.target.value })}
+                                        onChange={(iso) => setNewBlock({ ...newBlock, end_date: iso })}
                                     />
                                 </div>
                             </div>
@@ -377,11 +382,12 @@ export default function VenueCalendar({ bundle, onRefresh, onOpenRequest }: Venu
                             </div>
                             {newBlock.hold_status === 'option' && (
                                 <div className="vm-field">
-                                    <label>Geçici Rezervasyon (Opsiyon) Bitiş Tarihi (Manuel)</label>
-                                    <input
-                                        type="date"
+                                    <label htmlFor="vm-cal-option-exp">Geçici Rezervasyon (Opsiyon) Bitiş Tarihi</label>
+                                    <TrDateInput
+                                        id="vm-cal-option-exp"
+                                        ariaLabel="Opsiyon Bitiş Tarihi"
                                         value={newBlock.option_expires_at}
-                                        onChange={(e) => setNewBlock({ ...newBlock, option_expires_at: e.target.value })}
+                                        onChange={(iso) => setNewBlock({ ...newBlock, option_expires_at: iso })}
                                     />
                                 </div>
                             )}

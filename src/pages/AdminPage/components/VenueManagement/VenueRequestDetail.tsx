@@ -22,6 +22,7 @@ import {
     Upload,
 } from 'lucide-react';
 import {
+    ACTIVITY_ACTION_LABELS_TR,
     buildQuotePdfHtml,
     calculateEurQuote,
     CHANNEL_LABELS_TR,
@@ -33,15 +34,25 @@ import {
     formatAttachmentLabelTr,
     formatDateTimeTr,
     formatDateTr,
+    formatSpacesTr,
     getMarketingDeckForLocale,
     inclusiveDaysBetween,
     MARKETING_DECK_META_BY_LOCALE,
     QUOTE_STATUS_LABELS_TR,
     renderEmailTemplate,
     SERVICE_GROUP_LABELS_TR,
+    SPACE_CODE_COMPACT_TR,
     SPACE_CODE_SHORT_TR,
     STATUS_LABELS_TR,
 } from '../../../../services/venueManagement/domain';
+import {
+    composeHumanReplyEmail,
+    detectSmartEventCategory,
+    getSmartQuestionOptions,
+    SMART_CATEGORY_LABELS_TR,
+    type SmartEventCategory,
+} from '../../../../services/venueManagement/smartEmailComposer';
+import TrDateInput from './TrDateInput';
 import {
     buildQuotePdfFileName,
 } from '../../../../services/venueManagement/corporateBrandConfig';
@@ -122,11 +133,18 @@ export default function VenueRequestDetail({
     // Editable General & Concept form state
     const [form, setForm] = useState<VenueRequest>({ ...request });
 
-    // Correspondence Copy & Paste state
+    // Correspondence Copy & Paste + Smart Context-Aware Composer state
     const [tplCode, setTplCode] = useState<EmailTemplateCode>('E01');
     const [emailLocale, setEmailLocale] = useState<VenueLocale>(request.locale || 'tr');
     const [emailSubject, setEmailSubject] = useState('');
     const [emailBody, setEmailBody] = useState('');
+    const [smartMode, setSmartMode] = useState(true);
+    const [smartCategory, setSmartCategory] = useState<SmartEventCategory>(() => detectSmartEventCategory(request));
+    const [smartSelectedQIds, setSmartSelectedQIds] = useState<string[]>(() =>
+        getSmartQuestionOptions(detectSmartEventCategory(request), request)
+            .filter((o) => o.defaultChecked)
+            .map((o) => o.id)
+    );
     const [copiedField, setCopiedField] = useState<'subject' | 'body' | null>(null);
     const [inboundSubject, setInboundSubject] = useState('');
     const [inboundBody, setInboundBody] = useState('');
@@ -185,6 +203,14 @@ export default function VenueRequestDetail({
         setNextAction(request.next_action || '');
         setFollowUpDate(request.follow_up_date || '');
         setEmailLocale(request.locale || 'tr');
+        const detectedCat = detectSmartEventCategory(request);
+        setSmartCategory(detectedCat);
+        setSmartSelectedQIds(
+            getSmartQuestionOptions(detectedCat, request)
+                .filter((o) => o.defaultChecked)
+                .map((o) => o.id)
+        );
+        setSmartMode(true);
         setQPdfLocale(request.locale || 'tr');
         setQValidUntil('');
         setQSpaces(request.selected_space_codes.length ? request.selected_space_codes : ['L1']);
@@ -301,14 +327,63 @@ export default function VenueRequestDetail({
         [bundle.templates, tplCode]
     );
 
+    const smartQuestionOptions = useMemo(
+        () => getSmartQuestionOptions(smartCategory, request),
+        [smartCategory, request]
+    );
+
+    const isSmartSupportedTpl = tplCode === 'E01' || tplCode === 'E03';
+
     useEffect(() => {
+        if (isSmartSupportedTpl && smartMode) {
+            const composed = composeHumanReplyEmail({
+                request,
+                locale: emailLocale,
+                templateCode: tplCode,
+                category: smartCategory,
+                selectedQuestionIds: smartSelectedQIds,
+            });
+            setEmailSubject(composed.subject);
+            setEmailBody(composed.body);
+            setCopiedField(null);
+            return;
+        }
         if (!activeTemplate) return;
         const quoteForTemplate = tplCode === 'E05' ? selectedE05Quote : latestQuote;
         const rendered = renderEmailTemplate(activeTemplate, emailLocale, request, quoteForTemplate, bundle.spaces);
         setEmailSubject(rendered.subject);
         setEmailBody(rendered.body);
         setCopiedField(null);
-    }, [activeTemplate, emailLocale, request, latestQuote, selectedE05Quote, tplCode, bundle.spaces]);
+    }, [
+        isSmartSupportedTpl,
+        smartMode,
+        smartCategory,
+        smartSelectedQIds,
+        activeTemplate,
+        emailLocale,
+        request,
+        latestQuote,
+        selectedE05Quote,
+        tplCode,
+        bundle.spaces,
+    ]);
+
+    const handleSelectSmartCategory = (nextCat: SmartEventCategory) => {
+        setSmartCategory(nextCat);
+        setSmartMode(true);
+        setSmartSelectedQIds(
+            getSmartQuestionOptions(nextCat, request)
+                .filter((o) => o.defaultChecked)
+                .map((o) => o.id)
+        );
+    };
+
+    const toggleSmartQuestion = (qId: string) => {
+        setSmartMode(true);
+        setSmartSelectedQIds((prev) =>
+            prev.includes(qId) ? prev.filter((id) => id !== qId) : [...prev, qId]
+        );
+    };
 
     const unresolvedEmailVars = useMemo(
         () => findUnresolvedVariables(`${emailSubject}\n${emailBody}`),
@@ -387,9 +462,25 @@ export default function VenueRequestDetail({
         setSaving(true);
         try {
             const decisionChanged = form.concept_decision !== request.concept_decision;
+            // Smart status sync when Concept Decision changes (eliminates double-save friction)
+            let syncedStatus: VenueRequestStatus | undefined;
+            if (decisionChanged && !form.is_historical_record) {
+                if (form.concept_decision === 'needs_info' && ['new', 'in_review'].includes(request.status)) {
+                    syncedStatus = 'waiting_info';
+                } else if (
+                    form.concept_decision === 'approved' &&
+                    ['new', 'in_review', 'waiting_info'].includes(request.status)
+                ) {
+                    syncedStatus = 'concept_approved';
+                } else if (form.concept_decision === 'rejected' && !['confirmed', 'completed'].includes(request.status)) {
+                    syncedStatus = 'rejected';
+                }
+            }
+
             await updateVenueRequest(
                 request.id,
                 {
+                    ...(syncedStatus ? { status: syncedStatus } : {}),
                     customer_name: form.customer_name,
                     company_name: form.company_name,
                     customer_email: form.customer_email,
@@ -424,11 +515,18 @@ export default function VenueRequestDetail({
                     concept_decided_at: decisionChanged ? new Date().toISOString() : form.concept_decided_at,
                 },
                 decisionChanged
-                    ? `Genel bilgiler ve konsept kararı güncellendi (${form.concept_decision}).`
+                    ? `Konsept kararı güncellendi (${form.concept_decision})${syncedStatus ? ` · Durum otomatik "${STATUS_LABELS_TR[syncedStatus].label}" yapıldı` : ''}.`
                     : 'Talep detayları ve konsept bilgileri kaydedildi.'
             );
+            if (syncedStatus) {
+                setStatusVal(syncedStatus);
+            }
             await onRefresh();
-            setFeedback('Genel bilgiler ve konsept değerlendirmesi kaydedildi.');
+            setFeedback(
+                syncedStatus
+                    ? `Konsept kararı kaydedildi ve dosya durumu otomatik “${STATUS_LABELS_TR[syncedStatus].label}” olarak güncellendi.`
+                    : 'Genel bilgiler ve konsept değerlendirmesi kaydedildi.'
+            );
         } catch (err) {
             setErrorMsg(err instanceof Error ? err.message : 'Kaydedilemedi.');
         } finally {
@@ -701,7 +799,7 @@ export default function VenueRequestDetail({
                 }
             );
             await onRefresh();
-            setFeedback('Yeni EUR teklif versiyonu (değişmez fiyat snapshot) oluşturuldu.');
+            setFeedback('Yeni fiyat teklifi (EUR) oluşturuldu.');
         } catch (err) {
             setErrorMsg(err instanceof Error ? err.message : 'Teklif kaydedilemedi.');
         } finally {
@@ -775,11 +873,9 @@ export default function VenueRequestDetail({
             const targetLoc = quote.pdf_snapshot?.locale || locOverride || quote.pdf_locale || form.locale || 'tr';
             const saved = await uploadQuoteBinaryPdf(form, quote, file, targetLoc);
             await onRefresh();
-            setFeedback(
-                `Gerçek binary PDF (${saved.fileName}) doğrulandı (application/pdf · SHA-256: ${saved.sha256.slice(0, 12)}…) ve arşive kaydedildi.`
-            );
+            setFeedback(`Teklif PDF dosyası (${saved.fileName}) doğrulandı ve güvenli arşive kaydedildi.`);
         } catch (err) {
-            setErrorMsg(err instanceof Error ? err.message : 'Binary PDF yüklenemedi.');
+            setErrorMsg(err instanceof Error ? err.message : 'PDF dosyası yüklenemedi.');
         } finally {
             setSaving(false);
         }
@@ -793,10 +889,10 @@ export default function VenueRequestDetail({
             const saved = await saveQuoteHtmlSnapshotToCaseFile(form, quote, targetLoc);
             await onRefresh();
             setFeedback(
-                `HTML önizleme kopyası kaydedildi (${saved.fileName}). Not: Gerçek binary PDF arşivi için "Gerçek PDF Yükle (.pdf)" butonunu kullanın.`
+                `Web önizleme kopyası kaydedildi (${saved.fileName}). Resmi PDF arşivi için “PDF Yükle (.pdf)” butonunu kullanabilirsiniz.`
             );
         } catch (err) {
-            setErrorMsg(err instanceof Error ? err.message : 'HTML önizleme kaydedilemedi.');
+            setErrorMsg(err instanceof Error ? err.message : 'Web önizleme kaydedilemedi.');
         } finally {
             setSaving(false);
         }
@@ -842,7 +938,7 @@ export default function VenueRequestDetail({
         try {
             await uploadPrivateVenueFile(request.id, uploadCategory, file);
             await onRefresh();
-            setFeedback(`"${file.name}" özel depolama alanına (private venue-documents) yüklendi.`);
+            setFeedback(`“${file.name}” güvenli vakıf arşivine yüklendi.`);
         } catch (err) {
             setErrorMsg(err instanceof Error ? err.message : 'Dosya yüklenemedi.');
         } finally {
@@ -941,17 +1037,12 @@ export default function VenueRequestDetail({
                 stepLabel: 'Adım 1–2 · Konsept & İlk Yanıt',
                 title:
                     requestCorrespondences.length === 0
-                        ? 'Önce müşterinin gelen talebini inceleyin, konsept kararını verin ve E01/E02 ilk yanıtını gönderin.'
-                        : 'Konsept uygunluk kararını kaydedin (veya eksik bilgi varsa E02 ile isteyin).',
-                ctaLabel: requestCorrespondences.length === 0 ? '2. Yazışmalara Git (E01/E02)' : 'Konsept Kararına İn',
+                        ? 'Önce gelen talebi inceleyin, konsept kararını verin ve talebe özel ilk yanıtı (E01) gönderin.'
+                        : 'Eksik bilgi bekleniyorsa E03 ile ek detay isteyin veya gelen bilgilere göre konsept kararını güncelleyin.',
+                ctaLabel: requestCorrespondences.length === 0 ? '2. Yazışmalara Git (E01)' : '2. Ek Bilgi İste (E03)',
                 onCta: () => {
-                    if (requestCorrespondences.length === 0) {
-                        setTplCode(form.concept_decision === 'needs_info' ? 'E02' : 'E01');
-                        setTab('correspondence');
-                    } else {
-                        setTab('general_concept');
-                        document.getElementById('vm-concept-decision-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                    }
+                    setTplCode(requestCorrespondences.length === 0 ? 'E01' : 'E03');
+                    setTab('correspondence');
                 },
             };
         }
@@ -1050,7 +1141,7 @@ export default function VenueRequestDetail({
                             Talep: {formatDateTr(request.created_at)}
                         </span>
                         {request.is_historical_record && (
-                            <span className="vm-badge vm-badge--draft">Geçmiş Kayıt (Aktif Pipeline Dışı)</span>
+                            <span className="vm-badge vm-badge--draft">Arşiv Kaydı (Aktif Listeyi Etkilemez)</span>
                         )}
                     </div>
 
@@ -1140,31 +1231,13 @@ export default function VenueRequestDetail({
                         <label htmlFor="vm-followup-date" style={{ fontSize: 12, fontWeight: 600, color: '#6b7280', whiteSpace: 'nowrap' }}>
                             Takip:
                         </label>
-                        <input
+                        <TrDateInput
                             id="vm-followup-date"
-                            type="date"
-                            lang="tr-TR"
-                            aria-label="Takip Tarihi"
-                            title={followUpDate ? `Takip Tarihi: ${formatDateTr(followUpDate)}` : 'Takip Tarihi'}
+                            ariaLabel="Takip Tarihi"
                             value={followUpDate}
-                            onChange={(e) => setFollowUpDate(e.target.value)}
-                            style={{
-                                padding: '6px 9px',
-                                border: '1px solid #e5e7eb',
-                                borderRadius: 6,
-                                fontSize: 13,
-                                background: '#fff',
-                            }}
+                            onChange={setFollowUpDate}
+                            compact
                         />
-                        {followUpDate && (
-                            <span
-                                className="vm-badge vm-badge--muted vm-tabular"
-                                style={{ fontSize: 11.5, whiteSpace: 'nowrap' }}
-                                title="Türkçe görünüm (GG.AA.YYYY)"
-                            >
-                                {formatDateTr(followUpDate)}
-                            </span>
-                        )}
                     </div>
                     <button
                         type="button"
@@ -1650,64 +1723,72 @@ export default function VenueRequestDetail({
 
                         <div className="vm-form-grid" style={{ marginTop: 14 }}>
                             <div className="vm-field">
-                                <label>Kurulum Başlangıç</label>
-                                <input
-                                    type="date"
+                                <label htmlFor="vm-setup-start">Kurulum Başlangıç</label>
+                                <TrDateInput
+                                    id="vm-setup-start"
+                                    ariaLabel="Kurulum Başlangıç Tarihi"
                                     value={form.setup_start_date || ''}
-                                    onChange={(e) => setForm({ ...form, setup_start_date: e.target.value || null })}
+                                    onChange={(iso) => setForm({ ...form, setup_start_date: iso || null })}
                                 />
                             </div>
                             <div className="vm-field">
-                                <label>Kurulum Bitiş</label>
-                                <input
-                                    type="date"
+                                <label htmlFor="vm-setup-end">Kurulum Bitiş</label>
+                                <TrDateInput
+                                    id="vm-setup-end"
+                                    ariaLabel="Kurulum Bitiş Tarihi"
                                     value={form.setup_end_date || ''}
-                                    onChange={(e) => setForm({ ...form, setup_end_date: e.target.value || null })}
+                                    onChange={(iso) => setForm({ ...form, setup_end_date: iso || null })}
                                 />
                             </div>
                             <div className="vm-field">
-                                <label>Etkinlik Başlangıç</label>
-                                <input
-                                    type="date"
+                                <label htmlFor="vm-event-start">Etkinlik Başlangıç</label>
+                                <TrDateInput
+                                    id="vm-event-start"
+                                    ariaLabel="Etkinlik Başlangıç Tarihi"
                                     value={form.event_start_date || ''}
-                                    onChange={(e) => setForm({ ...form, event_start_date: e.target.value || null })}
+                                    onChange={(iso) => setForm({ ...form, event_start_date: iso || null })}
                                 />
                             </div>
                             <div className="vm-field">
-                                <label>Etkinlik Bitiş</label>
-                                <input
-                                    type="date"
+                                <label htmlFor="vm-event-end">Etkinlik Bitiş</label>
+                                <TrDateInput
+                                    id="vm-event-end"
+                                    ariaLabel="Etkinlik Bitiş Tarihi"
                                     value={form.event_end_date || ''}
-                                    onChange={(e) => setForm({ ...form, event_end_date: e.target.value || null })}
+                                    onChange={(iso) => setForm({ ...form, event_end_date: iso || null })}
                                 />
                             </div>
                             <div className="vm-field">
-                                <label>Söküm Başlangıç</label>
-                                <input
-                                    type="date"
+                                <label htmlFor="vm-teardown-start">Söküm Başlangıç</label>
+                                <TrDateInput
+                                    id="vm-teardown-start"
+                                    ariaLabel="Söküm Başlangıç Tarihi"
                                     value={form.teardown_start_date || ''}
-                                    onChange={(e) => setForm({ ...form, teardown_start_date: e.target.value || null })}
+                                    onChange={(iso) => setForm({ ...form, teardown_start_date: iso || null })}
                                 />
                             </div>
                             <div className="vm-field">
-                                <label>Söküm Bitiş</label>
-                                <input
-                                    type="date"
+                                <label htmlFor="vm-teardown-end">Söküm Bitiş</label>
+                                <TrDateInput
+                                    id="vm-teardown-end"
+                                    ariaLabel="Söküm Bitiş Tarihi"
                                     value={form.teardown_end_date || ''}
-                                    onChange={(e) => setForm({ ...form, teardown_end_date: e.target.value || null })}
+                                    onChange={(iso) => setForm({ ...form, teardown_end_date: iso || null })}
                                 />
                             </div>
                             <div className="vm-field">
-                                <label>Geçici Opsiyon Bitiş Tarihi (Manuel)</label>
-                                <input
-                                    type="date"
+                                <label htmlFor="vm-option-exp">Geçici Opsiyon Bitiş Tarihi</label>
+                                <TrDateInput
+                                    id="vm-option-exp"
+                                    ariaLabel="Geçici Opsiyon Bitiş Tarihi"
                                     value={form.option_expires_at || ''}
-                                    onChange={(e) => setForm({ ...form, option_expires_at: e.target.value || null })}
+                                    onChange={(iso) => setForm({ ...form, option_expires_at: iso || null })}
                                 />
                             </div>
                             <div className="vm-field">
-                                <label>Sözleşme Durumu</label>
+                                <label htmlFor="vm-contract-status">Sözleşme Durumu</label>
                                 <select
+                                    id="vm-contract-status"
                                     value={form.contract_status}
                                     onChange={(e) =>
                                         setForm({ ...form, contract_status: e.target.value as ContractStatus })
@@ -1719,11 +1800,12 @@ export default function VenueRequestDetail({
                                 </select>
                             </div>
                             <div className="vm-field">
-                                <label>Sözleşme İmza Tarihi</label>
-                                <input
-                                    type="date"
+                                <label htmlFor="vm-contract-signed">Sözleşme İmza Tarihi</label>
+                                <TrDateInput
+                                    id="vm-contract-signed"
+                                    ariaLabel="Sözleşme İmza Tarihi"
                                     value={form.contract_signed_at || ''}
-                                    onChange={(e) => setForm({ ...form, contract_signed_at: e.target.value || null })}
+                                    onChange={(iso) => setForm({ ...form, contract_signed_at: iso || null })}
                                 />
                             </div>
                         </div>
@@ -1750,23 +1832,45 @@ export default function VenueRequestDetail({
                 </div>
             )}
 
-            {/* TAB 2: YAZIŞMALAR (COPY & PASTE) */}
+            {/* TAB 2: YAZIŞMALAR */}
             {tab === 'correspondence' && (
                 <div className="vm-wrap">
+                    {/* Original Customer Inquiry Reference Strip (so staff see what the customer wrote while replying) */}
+                    <div className="vm-card vm-card--incoming" style={{ padding: '14px 16px' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 6 }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                                <span className="vm-section-tag vm-section-tag--incoming">MÜŞTERİ TALEBİ (REFERANS)</span>
+                                <strong style={{ fontSize: 13 }}>
+                                    {request.customer_name}
+                                    {request.company_name ? ` — ${request.company_name}` : ''}
+                                </strong>
+                            </div>
+                            <span className="vm-tabular" style={{ fontSize: 12, color: '#475569' }}>
+                                Etkinlik: <strong>{request.event_start_date ? formatDateTr(request.event_start_date) : 'Belirsiz'}</strong>
+                                {' · '}Alan: <strong>{formatSpacesTr(request.selected_space_codes)}</strong>
+                            </span>
+                        </div>
+                        <div style={{ fontSize: 12.5, color: '#334155', whiteSpace: 'pre-wrap', lineHeight: 1.45 }}>
+                            {request.raw_inquiry_text || 'Orijinal mesaj metni girilmemiş.'}
+                        </div>
+                    </div>
+
                     <div className="vm-card">
                         <div className="vm-card-head">
-                            <h3>E-posta Hazırlama (Copy &amp; Paste — Manuel Gmail Gönderimi)</h3>
-                            {activeTemplate?.is_draft_content && (
+                            <h3>E-posta Hazırlama (Gmail’e Kopyala-Yapıştır)</h3>
+                            {activeTemplate?.is_draft_content && !smartMode && (
                                 <span className="vm-badge vm-badge--draft">TASLAK ŞABLON İÇERİĞİ</span>
+                            )}
+                            {isSmartSupportedTpl && smartMode && (
+                                <span className="vm-badge vm-badge--verified">Talebe Özel Akıllı Metin</span>
                             )}
                         </div>
 
                         <div className="vm-banner vm-banner--info" style={{ marginBottom: 14 }}>
                             <span>
-                                <strong>Çalışma Akışı:</strong> 1) Şablon ve dili seçin · 2) Metni kontrol edip düzenleyin ·
-                                3) Konu ve metni ayrı ayrı kopyalayıp Gmail’den manuel gönderin · 4) Gönderim sonrası
-                                mutlaka <strong>“Gönderildi Olarak İşaretle”</strong> butonuna basın. (Kopyalama işlemi
-                                otomatik gönderim olarak kaydedilmez.)
+                                <strong>Çalışma Akışı:</strong> 1) Şablon ve dili seçin · 2) Metni kontrol edip gerekirse düzenleyin ·
+                                3) Konu ve metni kopyalayıp Gmail’den gönderin · 4) Gönderim sonrası
+                                mutlaka <strong>“Gönderildi Olarak İşaretle”</strong> butonuna basın.
                             </span>
                         </div>
 
@@ -1832,7 +1936,58 @@ export default function VenueRequestDetail({
                             </div>
                         )}
 
-                        {(tplCode === 'E01' || tplCode === 'E03') && (
+                        {isSmartSupportedTpl && (
+                            <div className="vm-smart-composer" data-testid="vm-smart-email-composer">
+                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
+                                    <div>
+                                        <strong style={{ fontSize: 12.5, color: '#111827' }}>
+                                            Talebe Özel Yanıt Oluşturucu (Müşterinin yazdıklarını tekrar sormaz)
+                                        </strong>
+                                        <div style={{ fontSize: 11.5, color: '#4b5563', marginTop: 2 }}>
+                                            Etkinlik türünü seçin ve yalnızca gerçekten eksik olan soruları işaretleyin — metin anında doğal dille güncellenir.
+                                        </div>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        className="vm-btn vm-btn--sm"
+                                        onClick={() => setSmartMode((prev) => !prev)}
+                                    >
+                                        {smartMode ? 'Standart Şablona Geç' : 'Talebe Özel Metni Aç'}
+                                    </button>
+                                </div>
+
+                                {smartMode && (
+                                    <>
+                                        <div className="vm-chip-row" style={{ marginBottom: 10 }}>
+                                            {(['shoot', 'exhibition', 'conference', 'general'] as SmartEventCategory[]).map((cat) => (
+                                                <button
+                                                    key={cat}
+                                                    type="button"
+                                                    className={`vm-chip ${smartCategory === cat ? 'selected' : ''}`}
+                                                    onClick={() => handleSelectSmartCategory(cat)}
+                                                >
+                                                    {SMART_CATEGORY_LABELS_TR[cat]}
+                                                </button>
+                                            ))}
+                                        </div>
+                                        <div className="vm-smart-q-grid">
+                                            {smartQuestionOptions.map((opt) => (
+                                                <label key={opt.id} className="vm-smart-q-item">
+                                                    <input
+                                                        type="checkbox"
+                                                        checked={smartSelectedQIds.includes(opt.id)}
+                                                        onChange={() => toggleSmartQuestion(opt.id)}
+                                                    />
+                                                    <span>{opt.labelTr}</span>
+                                                </label>
+                                            ))}
+                                        </div>
+                                    </>
+                                )}
+                            </div>
+                        )}
+
+                        {(tplCode === 'E01' || tplCode === 'E03') && !smartMode && (
                             <div className="vm-banner vm-banner--warn" style={{ marginBottom: 12 }} data-testid="vm-repeat-info-reminder">
                                 <span>
                                     <strong>Operatör Hatırlatması ({tplCode}):</strong> Müşterinin daha önce ilettiği bilgileri
@@ -2054,9 +2209,11 @@ export default function VenueRequestDetail({
                                                 )}
                                                 <span className="vm-badge vm-badge--muted">{c.locale.toUpperCase()}</span>
                                                 {c.attachment_file_name && (
-                                                    <span className="vm-badge vm-badge--draft">
-                                                        <Paperclip size={11} /> {c.attachment_file_name}
-                                                        {c.attachment_sha256 ? ` · SHA-256: ${c.attachment_sha256.slice(0, 8)}…` : ''}
+                                                    <span
+                                                        className="vm-badge vm-badge--draft"
+                                                        title={c.attachment_sha256 ? `Doğrulama kodu: ${c.attachment_sha256}` : undefined}
+                                                    >
+                                                        <Paperclip size={11} aria-hidden="true" /> {c.attachment_file_name}
                                                     </span>
                                                 )}
                                                 <strong>{c.subject}</strong>
@@ -2094,15 +2251,15 @@ export default function VenueRequestDetail({
                     {/* EUR Quote Builder */}
                     <div className="vm-card">
                         <div className="vm-card-head">
-                            <h3>Yeni EUR Teklif Versiyonu Oluştur</h3>
+                            <h3>Yeni Fiyat Teklifi Oluştur (EUR)</h3>
                             <span className="vm-badge vm-badge--draft">
-                                1 Kurulum + 1 Söküm Dahil · İlave Gün %50 · PDF Taslak
+                                1 Kurulum + 1 Söküm Dahil · İlave Gün %50
                             </span>
                         </div>
 
                         <div style={{ marginBottom: 12 }}>
                             <label style={{ fontSize: 12, fontWeight: 600, color: '#374151', display: 'block', marginBottom: 6 }}>
-                                Teklif Alan(lar)ı (Çok Katlı Kiralama Desteklenir)
+                                Kiralanacak Alan(lar) — Birden Fazla Kat Seçilebilir
                             </label>
                             <div className="vm-chip-row">
                                 {ALL_SPACES.map((code) => {
@@ -2115,7 +2272,8 @@ export default function VenueRequestDetail({
                                             className={`vm-chip ${selected ? 'selected' : ''}`}
                                             onClick={() => toggleQuoteSpace(code)}
                                         >
-                                            {code} {stdRate != null ? `(${stdRate} €/gün)` : '(Tarife Tanımsız)'}
+                                            {SPACE_CODE_COMPACT_TR[code]}{' '}
+                                            {stdRate != null ? `(${stdRate.toLocaleString('tr-TR')} €/gün)` : '· Özel Fiyat'}
                                         </button>
                                     );
                                 })}
@@ -2124,7 +2282,7 @@ export default function VenueRequestDetail({
 
                         <div className="vm-form-grid" style={{ marginBottom: 12 }}>
                             <div className="vm-field">
-                                <label>Etkinlik Günü (%100)</label>
+                                <label>Etkinlik Günü (Tam Gün Bedeli)</label>
                                 <input
                                     type="number"
                                     min={1}
@@ -2133,7 +2291,7 @@ export default function VenueRequestDetail({
                                 />
                             </div>
                             <div className="vm-field">
-                                <label>Kurulum Günü (İlk 1 Gün Dahil)</label>
+                                <label>Kurulum Günü (İlk 1 Gün Ücretsiz)</label>
                                 <input
                                     type="number"
                                     min={0}
@@ -2142,7 +2300,7 @@ export default function VenueRequestDetail({
                                 />
                             </div>
                             <div className="vm-field">
-                                <label>Söküm Günü (İlk 1 Gün Dahil)</label>
+                                <label>Söküm Günü (İlk 1 Gün Ücretsiz)</label>
                                 <input
                                     type="number"
                                     min={0}
@@ -2162,11 +2320,12 @@ export default function VenueRequestDetail({
                                 </select>
                             </div>
                             <div className="vm-field">
-                                <label>Teklif Geçerlilik Tarihi (Opsiyonel)</label>
-                                <input
-                                    type="date"
+                                <label htmlFor="vm-quote-valid-until">Teklif Geçerlilik Tarihi (Opsiyonel)</label>
+                                <TrDateInput
+                                    id="vm-quote-valid-until"
+                                    ariaLabel="Teklif Geçerlilik Tarihi"
                                     value={qValidUntil}
-                                    onChange={(e) => setQValidUntil(e.target.value)}
+                                    onChange={setQValidUntil}
                                 />
                             </div>
                         </div>
@@ -2181,8 +2340,11 @@ export default function VenueRequestDetail({
                                 marginBottom: 12,
                             }}
                         >
-                            <div style={{ fontSize: 12, fontWeight: 700, color: '#374151', marginBottom: 8 }}>
-                                Günlük Alan Bedeli (EUR) — Standart Tarife Yoksa Pozitif Özel Fiyat Girilebilir
+                            <div style={{ fontSize: 12.5, fontWeight: 700, color: '#374151', marginBottom: 4 }}>
+                                Günlük Mekân Kira Bedeli (EUR)
+                            </div>
+                            <div style={{ fontSize: 12, color: '#6b7280', marginBottom: 10 }}>
+                                Standart tarife henüz girilmediği için bu teklif için belirlenen günlük kira tutarını Euro cinsinden yazın.
                             </div>
                             <div className="vm-form-grid">
                                 {qSpaces.map((code) => {
@@ -2190,14 +2352,14 @@ export default function VenueRequestDetail({
                                     return (
                                         <div key={code} className="vm-field">
                                             <label>
-                                                {code} Günlük EUR{' '}
-                                                {stdRate != null ? `(Standart: ${stdRate} €)` : '(Standart Tarife Yok)'}
+                                                {SPACE_CODE_COMPACT_TR[code]} — Günlük Bedel (EUR)
+                                                {stdRate != null ? ` (Standart: ${stdRate.toLocaleString('tr-TR')} €)` : ''}
                                             </label>
                                             <input
                                                 type="number"
                                                 min={0}
                                                 step="50"
-                                                placeholder={stdRate != null ? String(stdRate) : 'Özel pozitif EUR girin'}
+                                                placeholder={stdRate != null ? String(stdRate) : 'Ör. 3500'}
                                                 value={qCustomRates[code] ?? ''}
                                                 onChange={(e) =>
                                                     setQCustomRates({ ...qCustomRates, [code]: e.target.value })
@@ -2207,11 +2369,11 @@ export default function VenueRequestDetail({
                                     );
                                 })}
                                 <div className="vm-field">
-                                    <label>Özel Fiyat Gerekçesi (Özel fiyat girildiyse zorunlu)</label>
+                                    <label>Fiyat Notu / Onay Gerekçesi (Özel fiyat girildiyse zorunlu)</label>
                                     <input
                                         value={qCustomReason}
                                         onChange={(e) => setQCustomReason(e.target.value)}
-                                        placeholder="Ör. Nihai tarife öncesi yönetim kurulu onaylı özel gün fiyatı"
+                                        placeholder="Ör. Yönetim kurulu onaylı 1 günlük çekim bedeli"
                                     />
                                 </div>
                             </div>
@@ -2307,7 +2469,7 @@ export default function VenueRequestDetail({
                     {/* Saved Quote Versions */}
                     <div className="vm-card">
                         <div className="vm-card-head">
-                            <h3>Teklif Versiyonları (Değişmez Fiyat Snapshot)</h3>
+                            <h3>Hazırlanan Teklifler ({requestQuotes.length})</h3>
                         </div>
                         {requestQuotes.length === 0 ? (
                             <p style={{ margin: 0, color: '#6b7280', fontSize: 13 }}>Henüz oluşturulmuş teklif yok.</p>
@@ -2321,29 +2483,32 @@ export default function VenueRequestDetail({
                                     <div key={q.id} className="vm-list-item" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
                                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
                                             <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-                                                <strong>V{String(q.version_no).padStart(2, '0')}</strong>
+                                                <strong>Teklif v{q.version_no}</strong>
                                                 <span className="vm-badge" style={{ background: qSt.bg, color: qSt.color }}>
                                                     {qSt.label}
                                                 </span>
                                                 {q.is_draft_commercial_pdf && (
-                                                    <span className="vm-badge vm-badge--draft">Taslak Ticari Koşullar</span>
+                                                    <span className="vm-badge vm-badge--draft">Taslak Koşullar</span>
                                                 )}
                                                 {q.locked_at && (
-                                                    <span className="vm-badge vm-badge--verified">Dondurulmuş Snapshot</span>
+                                                    <span className="vm-badge vm-badge--verified">Fiyatı Kilitli</span>
                                                 )}
                                                 {hasBinaryPdf && (
-                                                    <span className="vm-badge vm-badge--verified">
-                                                        Arşivli PDF · SHA-256: {q.pdf_sha256!.slice(0, 8)}…
+                                                    <span
+                                                        className="vm-badge vm-badge--verified"
+                                                        title={`Doğrulama kodu (SHA-256): ${q.pdf_sha256}`}
+                                                    >
+                                                        PDF Kaydedildi
                                                     </span>
                                                 )}
                                                 {q.uses_custom_rate && (
                                                     <span className="vm-badge vm-badge--draft">Özel Günlük Fiyat</span>
                                                 )}
-                                                <strong style={{ fontSize: 15 }}>
+                                                <strong className="vm-tabular" style={{ fontSize: 15 }}>
                                                     {q.total_eur.toLocaleString('tr-TR', { minimumFractionDigits: 2 })} EUR
                                                 </strong>
                                                 <span style={{ fontSize: 12, color: '#6b7280' }}>
-                                                    ({q.selected_space_codes.join('+')} · {q.event_days}G etkinlik, {q.setup_days}G kurulum, {q.teardown_days}G söküm)
+                                                    ({formatSpacesTr(q.selected_space_codes)} · {q.event_days} gün etkinlik, {q.setup_days} gün kurulum, {q.teardown_days} gün söküm)
                                                 </span>
                                             </div>
                                             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
@@ -2352,21 +2517,21 @@ export default function VenueRequestDetail({
                                                     className="vm-btn vm-btn--sm"
                                                     onClick={() => handleOpenQuotePdf(q, 'preview')}
                                                 >
-                                                    <Eye size={13} /> Teklif Önizle (A4)
+                                                    <Eye size={13} aria-hidden="true" /> Önizle (A4)
                                                 </button>
                                                 <button
                                                     type="button"
                                                     className="vm-btn vm-btn--sm"
                                                     onClick={() => handleOpenQuotePdf(q, 'print')}
                                                 >
-                                                    <Printer size={13} /> Yazdır / Tarayıcıdan PDF Kaydet
+                                                    <Printer size={13} aria-hidden="true" /> Yazdır / PDF Kaydet
                                                 </button>
                                                 {!pdfUploadLocked && (
                                                     <label
                                                         className="vm-btn vm-btn--primary vm-btn--sm"
                                                         style={{ cursor: saving || !bundle.schemaReady ? 'not-allowed' : 'pointer' }}
                                                     >
-                                                        <Upload size={13} /> Gerçek PDF Yükle (.pdf)
+                                                        <Upload size={13} aria-hidden="true" /> PDF Yükle (.pdf)
                                                         <input
                                                             type="file"
                                                             accept="application/pdf,.pdf"
@@ -2387,7 +2552,7 @@ export default function VenueRequestDetail({
                                                             )
                                                         }
                                                     >
-                                                        <Download size={13} /> Kayıtlı PDF’i İndir (.pdf)
+                                                        <Download size={13} aria-hidden="true" /> Kayıtlı PDF’i İndir
                                                     </button>
                                                 )}
                                                 <button
@@ -2395,9 +2560,9 @@ export default function VenueRequestDetail({
                                                     className="vm-btn vm-btn--sm"
                                                     onClick={() => handleSaveQuoteHtmlSnapshot(q)}
                                                     disabled={saving || !bundle.schemaReady}
-                                                    title="Yardımcı HTML önizleme kopyasını arşive kaydeder (gerçek binary PDF yerine geçmez)"
+                                                    title="Yardımcı web önizleme kopyasını arşive kaydeder"
                                                 >
-                                                    <Save size={13} /> HTML Önizleme Kaydet (.html)
+                                                    <Save size={13} aria-hidden="true" /> Web Kopyası Kaydet
                                                 </button>
                                                 {q.status === 'draft' && (
                                                     <button
@@ -2422,9 +2587,9 @@ export default function VenueRequestDetail({
                                             </div>
                                         </div>
                                         <div style={{ fontSize: 11.5, color: '#6b7280', marginTop: 4 }}>
-                                            Standart PDF Dosya Adı: <code>{getStandardQuoteFileName(q)}</code>
+                                            Dosya Adı: <code>{getStandardQuoteFileName(q)}</code>
                                             {q.valid_until ? ` · Geçerlilik: ${formatDateTr(q.valid_until)}` : ''}
-                                            {!hasBinaryPdf ? ' · Arşivli binary PDF henüz yüklenmedi (Önce "Yazdır / Tarayıcıdan PDF Kaydet" ile oluşturup "Gerçek PDF Yükle (.pdf)" ile arşive ekleyin).' : ''}
+                                            {!hasBinaryPdf ? ' · PDF henüz yüklenmedi (Önce “Yazdır / PDF Kaydet” ile bilgisayara indirip “PDF Yükle (.pdf)” ile dosyaya ekleyin).' : ''}
                                         </div>
                                         {q.custom_rate_reason && (
                                             <div style={{ fontSize: 12, color: '#92400e', marginTop: 4 }}>
@@ -2541,17 +2706,15 @@ export default function VenueRequestDetail({
                                                     />
                                                 </div>
                                                 <div className="vm-field">
-                                                    <label>
-                                                        Ödeme Tarihi{d.paid_at ? ` (${formatDateTr(d.paid_at)})` : ''}
-                                                    </label>
-                                                    <input
-                                                        type="date"
-                                                        lang="tr-TR"
+                                                    <label htmlFor={`vm-pay-date-${p.id}`}>Ödeme Tarihi</label>
+                                                    <TrDateInput
+                                                        id={`vm-pay-date-${p.id}`}
+                                                        ariaLabel="Ödeme Tarihi"
                                                         value={d.paid_at}
-                                                        onChange={(e) =>
+                                                        onChange={(iso) =>
                                                             setPayDrafts({
                                                                 ...payDrafts,
-                                                                [p.id]: { ...d, paid_at: e.target.value },
+                                                                [p.id]: { ...d, paid_at: iso },
                                                             })
                                                         }
                                                     />
@@ -2589,19 +2752,18 @@ export default function VenueRequestDetail({
                 </div>
             )}
 
-            {/* TAB 4: BELGELER (PRIVATE STORAGE) */}
+            {/* TAB 4: BELGELER */}
             {tab === 'files' && (
                 <div className="vm-wrap">
                     <div className="vm-card">
                         <div className="vm-card-head">
-                            <h3>Özel Müşteri Belgeleri (Private Storage: venue-documents)</h3>
+                            <h3>Müşteri Belgeleri (Güvenli Vakıf Arşivi)</h3>
                         </div>
 
                         <div className="vm-banner vm-banner--info" style={{ marginBottom: 14 }}>
                             <span>
-                                Müşteri belgeleri kesinlikle public storage üzerinde tutulmaz; yalnızca yetkili admin
-                                oturumunun erişebildiği özel <code>venue-documents</code> alanında saklanır ve kısa süreli
-                                imzalı bağlantı (signed URL) ile açılır.
+                                Müşteri belgeleri herkese açık olarak yayınlanmaz; yalnızca yetkili vakıf yöneticilerinin
+                                erişebildiği güvenli arşivde saklanır ve indirme sırasında tek kullanımlık güvenli bağlantı ile açılır.
                             </span>
                         </div>
 
@@ -2652,10 +2814,8 @@ export default function VenueRequestDetail({
                                                 <strong>{f.file_name}</strong>
                                             </div>
                                             <div style={{ fontSize: 11.5, color: '#6b7280', marginTop: 3 }}>
-                                                Özel Depolama: {f.storage_bucket} · {f.mime_type || 'dosya'} ·{' '}
-                                                {f.size_bytes ? `${Math.round(f.size_bytes / 1024)} KB` : ''} ·{' '}
-                                                {formatDateTr(f.created_at)}
-                                                {f.file_sha256 ? ` · SHA-256: ${f.file_sha256.slice(0, 12)}…` : ''}
+                                                {f.size_bytes ? `${Math.round(f.size_bytes / 1024)} KB · ` : ''}
+                                                Yükleme: {formatDateTr(f.created_at)}
                                             </div>
                                         </div>
                                         <button
@@ -2731,7 +2891,7 @@ export default function VenueRequestDetail({
                                     <div>
                                         <div style={{ fontWeight: 600, fontSize: 13 }}>{l.summary_tr}</div>
                                         <div style={{ fontSize: 11.5, color: '#6b7280', marginTop: 2 }}>
-                                            {l.action_type} · {l.actor_email || 'Yetkili Admin'}
+                                            {ACTIVITY_ACTION_LABELS_TR[l.action_type] || l.action_type} · {l.actor_email || 'Yetkili Yönetici'}
                                         </div>
                                     </div>
                                     <span style={{ fontSize: 11.5, color: '#6b7280' }}>

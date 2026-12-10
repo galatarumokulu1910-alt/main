@@ -11,7 +11,7 @@ import {
     Plus,
     Send,
 } from 'lucide-react';
-import { CHANNEL_LABELS_TR, computeOverviewSummary, formatDateTr, SPACE_CODE_SHORT_TR, STATUS_LABELS_TR } from '../../../../services/venueManagement/domain';
+import { CHANNEL_LABELS_TR, computeOverviewSummary, formatDateTr, formatSpacesTr, STATUS_LABELS_TR } from '../../../../services/venueManagement/domain';
 import type { VenueManagementBundle } from '../../../../services/venueManagement/repository';
 import type { VenueRequestsQuickFilter } from './VenueManagementShell';
 
@@ -180,7 +180,7 @@ export default function VenueOverview({
                                                 <span className="vm-badge" style={{ background: st.bg, color: st.color }}>{st.label}</span>
                                             </div>
                                             <div className="vm-meta-dates" style={{ fontSize: 12, color: '#4b5563', marginTop: 3 }}>
-                                                {req.selected_space_codes.map((c) => SPACE_CODE_SHORT_TR[c]).join(', ') || 'Alan henüz seçilmedi'}
+                                                {formatSpacesTr(req.selected_space_codes, 'Alan henüz seçilmedi')}
                                                 {req.event_start_date ? ` · Etkinlik: ${formatDateTr(req.event_start_date)}` : ''}
                                                 {` · Talep: ${formatDateTr(req.created_at)}`}
                                             </div>
@@ -246,7 +246,7 @@ export default function VenueOverview({
                                     <div>
                                         <strong>{formatDateTr(req.event_start_date)}</strong> — {req.event_title || req.customer_name}
                                         <div style={{ fontSize: 12, color: '#4b5563', marginTop: 2 }}>
-                                            {req.reference_code} · {req.selected_space_codes.join(', ') || 'Kat seçilmedi'}
+                                            {req.reference_code} · {formatSpacesTr(req.selected_space_codes, 'Kat seçilmedi')}
                                         </div>
                                     </div>
                                     <button type="button" className="vm-btn vm-btn--sm" onClick={() => onOpenRequest(req.id)}>

@@ -91,6 +91,34 @@ export const SPACE_CODE_SHORT_TR: Record<VenueSpaceCode, string> = {
     MEZZ: 'Asma Kat (Opsiyonel Ek Alan)',
 };
 
+export const SPACE_CODE_COMPACT_TR: Record<VenueSpaceCode, string> = {
+    L1: '1. Kat (Büyük Salon)',
+    L2: '2. Kat (Sergi Salonları)',
+    L3: '3. Kat (9 Sergi Salonu)',
+    ALL: 'Tüm Katlar (1–3. Kat)',
+    MEZZ: 'Asma Kat',
+};
+
+export function formatSpacesTr(codes: VenueSpaceCode[], emptyLabel = 'Alan belirlenmedi'): string {
+    if (!codes || codes.length === 0) return emptyLabel;
+    return codes.map((c) => SPACE_CODE_COMPACT_TR[c] || c).join(' + ');
+}
+
+export const ACTIVITY_ACTION_LABELS_TR: Record<string, string> = {
+    request_created: 'Yeni Talep Oluşturuldu',
+    request_updated: 'Talep Bilgisi Güncellendi',
+    web_inquiry_imported: 'Web Başvurusundan Aktarıldı',
+    approved_backfill_imported: 'Onaylı Web Başvurusu Aktarıldı',
+    correspondence_logged: 'Yazışma Kaydedildi',
+    quote_created: 'Fiyat Teklifi Oluşturuldu',
+    quote_status_updated: 'Teklif Durumu Güncellendi',
+    quote_pdf_uploaded: 'Teklif PDF Yüklendi',
+    payment_recorded: 'TL Tahsilat Kaydedildi',
+    calendar_block_saved: 'Takvim Bloğu Kaydedildi',
+    calendar_block_deleted: 'Takvim Bloğu Kaldırıldı',
+    file_uploaded: 'Belge Yüklendi',
+};
+
 export const FILE_CATEGORY_LABELS_TR: Record<string, string> = {
     concept: 'Konsept Dosyası',
     quote: 'Teklif',
@@ -497,7 +525,7 @@ export function calculateEurQuote(input: QuoteCalculationInput): QuoteCalculatio
         if (effectiveDailyRate === null || effectiveDailyRate <= 0) {
             return {
                 ok: false,
-                error: `${SPACE_CODE_SHORT_TR[code]} için standart günlük EUR tarife tanımlı değil. Sıfır fiyatlı teklif oluşturulamaz; lütfen Tanımlamalar'dan tarife girin veya pozitif özel günlük EUR fiyat belirtin.`,
+                error: `${SPACE_CODE_COMPACT_TR[code]} için standart günlük kira tarifesi henüz girilmemiş. Teklif oluşturmak için aşağıda bu teklife özel günlük kira bedelini (EUR) yazın veya Tanımlamalar bölümünden standart tarife belirleyin.`,
                 usesCustomRate: false,
                 includedSetupDays,
                 includedTeardownDays,

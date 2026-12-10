@@ -104,7 +104,7 @@ export default function VenueSettings({ bundle, onRefresh }: VenueSettingsProps)
         try {
             await saveSpaceSettings(sp, rt);
             await onRefresh();
-            flash(`${sp.code} mekân ve tarife ayarları kaydedildi. Geçmiş teklif fiyatları etkilenmez.`);
+            flash(`${sp.name_tr} mekân ve tarife ayarları kaydedildi. Geçmiş teklif fiyatları etkilenmez.`);
         } catch (err) {
             setErrorMsg(err instanceof Error ? err.message : 'Kaydedilemedi.');
         }
@@ -171,7 +171,7 @@ export default function VenueSettings({ bundle, onRefresh }: VenueSettingsProps)
             setDeckFiles((prev) => ({ ...prev, [loc]: null }));
             await onRefresh();
             flash(
-                `${MARKETING_DECK_META_BY_LOCALE[loc].languageLabel} Kurumsal Marketing Deck (${version}) güncellendi. Eski sürümler private depolamada korunur.`
+                `${MARKETING_DECK_META_BY_LOCALE[loc].languageLabel} Kurumsal Tanıtım Kataloğu (${version}) güncellendi. Eski sürümler güvenli arşivde korunur.`
             );
         } catch (err) {
             setErrorMsg(err instanceof Error ? err.message : 'Doküman güncellenemedi.');
@@ -222,8 +222,8 @@ export default function VenueSettings({ bundle, onRefresh }: VenueSettingsProps)
                 <div className="vm-wrap">
                     <div className="vm-banner vm-banner--info">
                         <span>
-                            <strong>Fiyat Yönetişimi:</strong> Nihai EUR tarifeler belirlenene kadar alan tarifeleri boş bırakılır (hard-code fiyat yoktur).
-                            Tarife güncellendiğinde geçmiş tekliflerin dondurulmuş (snapshot) fiyatları <strong>asla etkilenmez</strong>. Simone Restaurant ve Kat 4 Arşiv kapsam dışıdır.
+                            <strong>Fiyat Yönetimi:</strong> Nihai EUR tarifeler belirlenene kadar alan tarifeleri boş bırakılır (önceden sabitlenmiş fiyat yoktur).
+                            Tarife güncellendiğinde daha önce hazırlanmış tekliflerin kayıtlı fiyatları <strong>asla etkilenmez</strong>. Simone Restaurant ve Kat 4 Vakıf Arşivi kapsam dışıdır.
                         </span>
                     </div>
 
@@ -235,12 +235,12 @@ export default function VenueSettings({ bundle, onRefresh }: VenueSettingsProps)
                                 <div className="vm-card-head">
                                     <div>
                                         <h3>
-                                            [{sp.code}] {sp.name_tr}
+                                            {sp.name_tr}
                                             {sp.is_optional_addon && <span className="vm-badge vm-badge--draft">Opsiyonel Ek Alan</span>}
                                         </h3>
                                         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 6 }}>
                                             <span className={`vm-badge ${sp.area_verification_status === 'verified_cad' ? 'vm-badge--verified' : 'vm-badge--draft'}`}>
-                                                Alan: {sp.net_area_m2 ?? '—'} m² ({sp.area_verification_status === 'verified_cad' ? 'CAD Doğrulandı' : 'Kaynak PDF Bekleniyor'})
+                                                Alan: {sp.net_area_m2 ?? '—'} m² ({sp.area_verification_status === 'verified_cad' ? 'Resmi Proje Ölçüsü' : 'Resmi Ölçü Bekleniyor'})
                                             </span>
                                             <span className="vm-badge vm-badge--unverified">
                                                 Kapasite: {sp.capacity_verification_status === 'verified_official' ? 'Resmi Onaylı' : 'DOĞRULANMADI (Otomatik garanti yok)'}
@@ -430,7 +430,7 @@ export default function VenueSettings({ bundle, onRefresh }: VenueSettingsProps)
             {tab === 'templates' && (
                 <div className="vm-card">
                     <div className="vm-card-head">
-                        <h3>E-posta Şablon Editörü (E01–E10 · TR / EN / EL · Copy & Paste)</h3>
+                        <h3>E-posta Şablon Editörü (E01–E10 · TR / EN / EL)</h3>
                         <button type="button" className="vm-btn vm-btn--primary vm-btn--sm" onClick={handleSaveTemplate}>
                             <Save size={14} /> Şablonu Kaydet
                         </button>
@@ -508,8 +508,7 @@ export default function VenueSettings({ bundle, onRefresh }: VenueSettingsProps)
                             <strong>Çok Dilli Kurumsal Marketing Deck (TR / EN / EL):</strong> E01 (İlk Yanıt) ve E02
                             (Mekân Tanıtımı) yazışmalarında seçili iletişim diline göre yalnızca eşleşen dildeki PDF
                             otomatik önerilir. İlgili dilde PDF yüklü değilse başka bir dile otomatik geçiş yapılmaz.
-                            Yeni sürüm yüklendiğinde önceki PDF sürümleri private <code>venue-documents</code> alanında
-                            korunur.
+                            Yeni sürüm yüklendiğinde önceki PDF sürümleri güvenli vakıf arşivinde korunur.
                         </span>
                     </div>
 
@@ -598,7 +597,7 @@ export default function VenueSettings({ bundle, onRefresh }: VenueSettingsProps)
                                             />
                                         </div>
                                         <div className="vm-field">
-                                            <label>Yeni PDF Sürümü Yükle (.pdf — Private Storage)</label>
+                                            <label>Yeni PDF Sürümü Yükle (.pdf)</label>
                                             <input
                                                 type="file"
                                                 accept="application/pdf,.pdf"
