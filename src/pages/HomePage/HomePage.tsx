@@ -4,8 +4,8 @@ import { DoorOpen, DoorClosed } from 'lucide-react';
 import { useI18n } from '../../i18n/I18nContext';
 import { useCmsContent } from '../../hooks/useCmsContent';
 import SEO from '../../components/SEO/SEO';
-import { supabase } from '../../services/supabaseClient';
-import { resolveEventSlug } from '../../utils/eventSlug';
+import homeLatestEventsData from '../../data/homeLatestEvents.json';
+import { resolveEventSlug, normalizeEventEditorialFields } from '../../utils/eventSlug';
 import { buildInstitutionalJsonLd, VENUE_INFO, normalizeLegacyMediaUrl } from '../../config/venueInfo';
 import { decodeHtmlEntities } from '../../utils/decodeHtml';
 import { DEFAULT_FACADE_IMAGE, DEFAULT_FACADE_SRCSET, getHeroSlideSrcSet, parseHeroConfig } from '../../config/heroConfig';
@@ -20,6 +20,22 @@ const CURATED_EVENT_TAG_EL: Record<string, string> = {
     'Atölye & Eğitim': 'Εργαστήριο & Εκπαίδευση',
 };
 
+interface HomeLatestEvent {
+    id: string;
+    slug?: string | null;
+    cover_image_url?: string | null;
+    title_tr?: string | null;
+    title_en?: string | null;
+    title_el?: string | null;
+    event_date?: string | null;
+    type_tr?: string | null;
+    type_en?: string | null;
+    type_el?: string | null;
+}
+
+const INITIAL_LATEST_EVENTS: HomeLatestEvent[] = homeLatestEventsData as HomeLatestEvent[];
+let cachedLatestEvents: HomeLatestEvent[] | null = null;
+
 export default function HomePage() {
     const { lang, localizePath } = useI18n();
     const l = lang || 'en';
@@ -30,7 +46,7 @@ export default function HomePage() {
     const facadeImageSrc = heroConfig.facadeImageUrl || DEFAULT_FACADE_IMAGE;
     const facadeImageSrcSet = heroConfig.facadeImageUrl ? undefined : DEFAULT_FACADE_SRCSET;
 
-    const [latestEvents, setLatestEvents] = useState<any[]>([]);
+    const [latestEvents, setLatestEvents] = useState<HomeLatestEvent[]>(() => cachedLatestEvents ?? INITIAL_LATEST_EVENTS);
     const [curatedTitleFn, setCuratedTitleFn] = useState<((slugOrId: string | null | undefined, lang: 'tr' | 'en' | 'el') => string) | null>(null);
     // Hero "door" sequence: facade (closed) → light through the seam (ajar) → interior tour (open)
     const [doorPhase, setDoorPhase] = useState<'closed' | 'ajar' | 'open'>('closed');
@@ -120,20 +136,54 @@ export default function HomePage() {
     };
 
     useEffect(() => {
-        let active = true;
+        if (cachedLatestEvents) return;
+        const supabaseUrl = (import.meta.env.VITE_SUPABASE_URL || '').replace(/\/+$/, '');
+        const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || '';
+        if (!supabaseUrl || !supabaseAnonKey) return;
+
+        const controller = new AbortController();
         const fetchLatest = async () => {
-            const { data } = await supabase
-                .from('past_events')
-                .select('id, slug, cover_image_url, title_tr, title_en, title_el, event_date, type_tr, type_en, type_el')
-                .eq('status', 'published')
-                .order('event_date', { ascending: false })
-                .limit(3);
-            if (!active) return;
-            if (data) setLatestEvents(data);
+            try {
+                // Direct public PostgREST fetch bypasses shared supabase.auth session/token refresh locks
+                const endpoint = `${supabaseUrl}/rest/v1/past_events?select=id,slug,cover_image_url,title_tr,title_en,title_el,event_date,type_tr,type_en,type_el&status=eq.published&order=event_date.desc&limit=3`;
+                const res = await fetch(endpoint, {
+                    headers: {
+                        apikey: supabaseAnonKey,
+                        Authorization: `Bearer ${supabaseAnonKey}`,
+                        Accept: 'application/json',
+                    },
+                    signal: controller.signal,
+                });
+                if (!res.ok) return;
+                const rawData = (await res.json()) as HomeLatestEvent[];
+                if (!Array.isArray(rawData) || rawData.length === 0) return;
+                const data = rawData.map(normalizeEventEditorialFields);
+                cachedLatestEvents = data;
+                setLatestEvents((prev) => {
+                    const same =
+                        prev.length === data.length &&
+                        prev.every(
+                            (p, i) =>
+                                p.id === data[i].id &&
+                                p.slug === data[i].slug &&
+                                p.title_tr === data[i].title_tr &&
+                                p.title_en === data[i].title_en &&
+                                p.title_el === data[i].title_el &&
+                                p.event_date === data[i].event_date &&
+                                p.cover_image_url === data[i].cover_image_url &&
+                                p.type_tr === data[i].type_tr &&
+                                p.type_en === data[i].type_en &&
+                                p.type_el === data[i].type_el
+                        );
+                    return same ? prev : data;
+                });
+            } catch {
+                // Keep instant bundled snapshot on abort or transient network error
+            }
         };
         fetchLatest();
         return () => {
-            active = false;
+            controller.abort();
         };
     }, []);
 
@@ -390,11 +440,13 @@ export default function HomePage() {
                     <div className="hp-events__grid">
                         {latestEvents.map((evt, idx) => {
                             const evtSlug = resolveEventSlug(evt);
+                            const titleByLang = l === 'tr' ? evt.title_tr : l === 'el' ? evt.title_el : evt.title_en;
+                            const typeByLang = l === 'tr' ? evt.type_tr : l === 'el' ? evt.type_el : evt.type_en;
                             const evtTitle = decodeHtmlEntities(
                                 (l !== 'tr' && curatedTitleFn
                                     ? curatedTitleFn(evtSlug, l as 'tr' | 'en' | 'el') || curatedTitleFn(evt.id, l as 'tr' | 'en' | 'el')
                                     : '') ||
-                                    evt[`title_${l}`] ||
+                                    titleByLang ||
                                     evt.title_en ||
                                     evt.title_tr ||
                                     ''
@@ -408,12 +460,13 @@ export default function HomePage() {
                                             alt={evtTitle}
                                             className="hp-event-card__img"
                                             loading="lazy"
+                                            decoding="async"
                                             width="400"
                                             height="300"
                                         />
                                         <div className="hp-event-card__overlay" aria-hidden="true" />
                                         <span className={`hp-event-card__badge hp-event-card__badge${badgeColors[idx % badgeColors.length]}`}>
-                                            {(l === 'el' ? CURATED_EVENT_TAG_EL[evt.type_tr || ''] : '') || evt[`type_${l}`] || evt.type_en || ''}
+                                            {(l === 'el' ? CURATED_EVENT_TAG_EL[evt.type_tr || ''] : '') || typeByLang || evt.type_en || ''}
                                         </span>
                                     </div>
                                     <h3 className="hp-event-card__title">

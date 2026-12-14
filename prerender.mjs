@@ -1064,7 +1064,29 @@ function run() {
         return chunks.join('');
     };
 
-    // Pre-build hub directory links for /gecmis-etkinlikler and /arsiv* so every dynamic route is linked in static HTML
+    // Pre-build hub directory links for /, /gecmis-etkinlikler and /arsiv* so dynamic routes are linked in static HTML
+    const buildHomeLatestEventsSection = (lang) => {
+        const latest = [...events]
+            .sort((a, b) => String(b.event_date || '').localeCompare(String(a.event_date || '')))
+            .slice(0, 3);
+        if (latest.length === 0) return '';
+        const items = latest
+            .map((evt) => {
+                const href = localizeRoute(`/gecmis-etkinlikler/${evt.slug}`, lang);
+                const t = (lang === 'tr' ? evt.title_tr : lang === 'el' ? evt.title_el : evt.title_en) || evt.title_tr;
+                const d = evt.event_date ? ` (${evt.event_date})` : '';
+                return `<li><a href="${escapeHtml(href)}">${escapeHtml(t)}</a>${escapeHtml(d)}</li>`;
+            })
+            .join('');
+        const heading =
+            lang === 'tr'
+                ? 'Son Etkinlikler ve Sergiler'
+                : lang === 'el'
+                  ? 'Πρόσφατες Εκδηλώσεις και Εκθέσεις'
+                  : 'Latest Events and Exhibitions';
+        return `<section><h2>${heading}</h2><ul>${items}</ul></section>`;
+    };
+
     const buildEventHubLinks = (lang) => {
         const items = events.map((evt) => {
             const href = localizeRoute(`/gecmis-etkinlikler/${evt.slug}`, lang);
@@ -1220,7 +1242,9 @@ function run() {
             usedDescriptions.add(description.toLowerCase());
 
             let hubLinksHtml = '';
-            if (page.basePath === '/gecmis-etkinlikler') {
+            if (page.basePath === '/') {
+                hubLinksHtml = buildHomeLatestEventsSection(lang);
+            } else if (page.basePath === '/gecmis-etkinlikler') {
                 hubLinksHtml = buildEventHubLinks(lang);
             } else if (page.basePath.startsWith('/arsiv')) {
                 hubLinksHtml = buildArtifactHubLinks(lang);

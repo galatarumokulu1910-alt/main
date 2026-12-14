@@ -10,6 +10,7 @@ import {
     resolveEventSlug,
     resolveEventIdFromStabilizedSlug,
 } from '../../services/dbSync';
+import { normalizeEventEditorialFields } from '../../utils/eventSlug';
 import { PRODUCTION_SITE_ORIGIN, VENUE_INFO, normalizeLegacyMediaUrl } from '../../config/venueInfo';
 import { decodeHtmlEntities } from '../../utils/decodeHtml';
 import SEO from '../../components/SEO/SEO';
@@ -146,19 +147,27 @@ export default function EventDetailPage() {
     if (loading) return <div style={{ padding: '80px 20px', textAlign: 'center' }}>{l === 'tr' ? 'Etkinlik detayları yükleniyor…' : l === 'el' ? 'Φόρτωση λεπτομερειών εκδήλωσης…' : 'Loading Event Details…'}</div>;
     if (!eventData) return <NotFoundPage />;
 
-    const stabilizedSlug = resolveEventSlug(eventData);
-    const curatedTitle = l !== 'tr' ? (getCuratedEventTitle(stabilizedSlug, l) || getCuratedEventTitle(eventData.id, l)) : '';
-    const title = decodeHtmlEntities(curatedTitle || eventData[`title_${l}`] || eventData.title_en || eventData.title_tr || '');
-    const localizedDbDesc = l === 'tr' ? eventData.description_tr : eventData[`description_${l}`];
-    const curatedDesc = getCuratedEventDescription(stabilizedSlug, l) || getCuratedEventDescription(eventData.id, l);
+    const normalizedEventData = normalizeEventEditorialFields(eventData);
+    const stabilizedSlug = resolveEventSlug(normalizedEventData);
+    const curatedTitle = l !== 'tr' ? (getCuratedEventTitle(stabilizedSlug, l) || getCuratedEventTitle(normalizedEventData.id, l)) : '';
+    const title = decodeHtmlEntities(curatedTitle || normalizedEventData[`title_${l}`] || normalizedEventData.title_en || normalizedEventData.title_tr || '');
+    const localizedDbDesc = l === 'tr' ? normalizedEventData.description_tr : normalizedEventData[`description_${l}`];
+    const curatedDesc = getCuratedEventDescription(stabilizedSlug, l) || getCuratedEventDescription(normalizedEventData.id, l);
     const hasNativeTranslation = Boolean((localizedDbDesc && localizedDbDesc.trim()) || (curatedDesc && curatedDesc.trim()));
+    const useCuratedTrEditorial =
+        l === 'tr' &&
+        Boolean(curatedDesc) &&
+        typeof localizedDbDesc === 'string' &&
+        (localizedDbDesc.includes('9. cu 212 Photography Istanbul') ||
+            localizedDbDesc.includes('Martin Parr Short & Sweet sergisi Mavi tarafından desteklenmektedir.') ||
+            localizedDbDesc.includes('Galata Rum Okulu Vakfı Kültür Merkezi’nde'));
 
     const rawDesc = decodeHtmlEntities(
-        (l === 'tr' ? localizedDbDesc || curatedDesc : curatedDesc || localizedDbDesc) ||
-            (l !== 'tr' ? eventData.description_en : '') ||
-            eventData.description_tr ||
-            eventData.description_en ||
-            eventData.description_el ||
+        (l === 'tr' ? (useCuratedTrEditorial ? curatedDesc : localizedDbDesc || curatedDesc) : curatedDesc || localizedDbDesc) ||
+            (l !== 'tr' ? normalizedEventData.description_en : '') ||
+            normalizedEventData.description_tr ||
+            normalizedEventData.description_en ||
+            normalizedEventData.description_el ||
             ''
     );
     const isShowingTurkishFallback = l !== 'tr' && !hasNativeTranslation && Boolean(eventData.description_tr);
@@ -178,9 +187,9 @@ export default function EventDetailPage() {
             : rawDesc;
 
     const category = decodeHtmlEntities(
-        (l === 'el' ? CURATED_EVENT_TAG_EL[eventData.sub_tag || eventData.type_tr || ''] : '') ||
-            eventData[`type_${l}`] ||
-            eventData.type_en ||
+        (l === 'el' ? CURATED_EVENT_TAG_EL[normalizedEventData.sub_tag || normalizedEventData.type_tr || ''] : '') ||
+            normalizedEventData[`type_${l}`] ||
+            normalizedEventData.type_en ||
             ''
     );
     const resolvedEventDateIso =

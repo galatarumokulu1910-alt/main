@@ -41,3 +41,39 @@ export function resolveEventIdFromStabilizedSlug(slugOrId: string): string | nul
     if (STABILIZED_EVENT_SLUGS[slugOrId]) return slugOrId;
     return SLUG_TO_EVENT_ID[slugOrId] || null;
 }
+
+/**
+ * Lightweight editorial guard for the 3 newest events so HomePage, PastEventsPage,
+ * and EventDetailPage reflect audited TR/EN/EL titles and existing categories
+ * immediately, while yielding to any future manual Admin edits.
+ */
+export function normalizeEventEditorialFields<T extends Record<string, any>>(event: T): T {
+    if (!event || !event.id) return event;
+    const next: Record<string, any> = { ...event };
+
+    if (typeof next.title_tr === 'string') {
+        next.title_tr = next.title_tr.trim();
+    }
+
+    if (event.id === '3f64b512-eb83-4615-b3cb-7f7e412ab263') {
+        if (next.title_en === 'Martin Parr: Short & Sweet — Mavi Jeans') {
+            next.title_en = 'Martin Parr: Short & Sweet Exhibition — Mavi Jeans';
+        }
+        if (next.title_el === 'Martin Parr «Short & Sweet» — Mavi Jeans') {
+            next.title_el = 'Έκθεση Martin Parr «Short & Sweet» — Mavi Jeans';
+        }
+        if (next.type_tr === 'Kurumsal Seminer & Zirve') {
+            next.type_tr = 'Sanat Sergisi & Bienal';
+            next.type_en = 'Art Exhibition & Biennial';
+            next.type_el = 'Έκθεση Τέχνης & Μπιενάλε';
+        }
+    }
+
+    if (event.id === 'cce2fe9c-68c9-4159-9992-5a7d0c1c114e') {
+        if (typeof next.title_tr === 'string' && /^212 Photography\s+26\/09\/2026/i.test(next.title_tr)) {
+            next.title_tr = '9. 212 Photography Istanbul';
+        }
+    }
+
+    return next as T;
+}
