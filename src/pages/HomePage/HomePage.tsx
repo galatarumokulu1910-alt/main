@@ -207,7 +207,7 @@ export default function HomePage() {
         <div className="home-page">
             <SEO 
                 titleKey="home.title" 
-                aiSchema={buildInstitutionalJsonLd(localizePath('/'))}
+                aiSchema={buildInstitutionalJsonLd(localizePath('/'), l as 'tr' | 'en' | 'el')}
             />
             {/* ══════ HERO — "The Modern Past" (facade doors open onto panning interior halls) ══════ */}
             <header

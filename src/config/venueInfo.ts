@@ -373,8 +373,10 @@ export function getVenueDayStatus(day: DayOfWeek, lang: SupportedLocale = 'tr'):
  * - Simone Restaurant clock times are intentionally OMITTED_BY_OWNER_POLICY; never output
  *   openingHours, openingHoursSpecification, or round-the-clock hours on Simone Restaurant.
  */
-export function buildInstitutionalJsonLd(pagePath = '') {
+export function buildInstitutionalJsonLd(pagePath = '', lang: SupportedLocale = 'tr') {
     const cleanUrl = `${PRODUCTION_SITE_ORIGIN}${pagePath}`;
+    const localizedHomeUrl =
+        lang === 'tr' ? `${PRODUCTION_SITE_ORIGIN}/` : `${PRODUCTION_SITE_ORIGIN}/${lang}`;
     const schoolHoursConfirmed =
         VENUE_INFO.school.clockHours.status === 'OWNER_CONFIRMED' &&
         Boolean(VENUE_INFO.school.clockHours.opens) &&
@@ -389,6 +391,25 @@ export function buildInstitutionalJsonLd(pagePath = '') {
         addressCountry: VENUE_INFO.contact.countryCode,
     };
 
+    const localizedPlaceDescription: Record<SupportedLocale, string> = {
+        tr: 'İstanbul Karaköy’de 1910 tarihli neoklasik yapı; kültür merkezi, çağdaş sanat sergileri ve 1.060 m² tarihi etkinlik mekanı (850 kişiye kadar kapasite). Ziyaret günleri: Salı–Cumartesi açık, Pazar ve Pazartesi kapalıdır.',
+        en: 'Historic 1910 neoclassical Greek school building in Karaköy, Istanbul, serving as a cultural center, contemporary art exhibition space, and 1,060 m² heritage event venue (up to 850 guests). Public visiting days: Tuesday through Saturday (closed Sunday and Monday).',
+        el: 'Ιστορικό νεοκλασικό κτίριο του 1910 στο Καράκιοϊ Κωνσταντινούπολης: πολιτιστικό κέντρο, εκθεσιακός χώρος σύγχρονης τέχνης και ιστορικός χώρος εκδηλώσεων 1.060 m² (έως 850 άτομα). Ανοιχτά Τρίτη–Σάββατο, κλειστά Κυριακή και Δευτέρα.',
+    };
+
+    const alternateInstitutionalNames = Array.from(
+        new Set([
+            VENUE_INFO.school.name.tr,
+            VENUE_INFO.school.name.en,
+            VENUE_INFO.school.name.el,
+            'Galata Rum Okulu',
+            'Galata Greek School',
+            'Σχολή Γαλατά',
+            'Galata Rum Okulu Kültür Merkezi',
+            'Galata Greek School Cultural Center',
+        ])
+    ).filter((n) => n !== VENUE_INFO.school.name[lang]);
+
     const archiveEntity: Record<string, unknown> = {
         '@type': 'Archive',
         '@id': `${PRODUCTION_SITE_ORIGIN}/#archive`,
@@ -402,11 +423,11 @@ export function buildInstitutionalJsonLd(pagePath = '') {
     const placeEntity: Record<string, unknown> = {
         '@type': ['Place', 'LandmarksOrHistoricalBuildings', 'CivicStructure', 'EventVenue'],
         '@id': `${PRODUCTION_SITE_ORIGIN}/#school-venue`,
-        url: PRODUCTION_SITE_ORIGIN,
-        name: VENUE_INFO.school.name.tr,
-        alternateName: [VENUE_INFO.school.name.en, VENUE_INFO.school.name.el],
-        description:
-            'Historic 1910 neoclassical Greek school building in Karaköy, Istanbul, serving as a cultural center, exhibition venue, and digital archive. Public visiting days: Tuesday through Saturday (closed Sunday and Monday). Please contact the cultural center for visiting hours.',
+        url: localizedHomeUrl,
+        name: VENUE_INFO.school.name[lang],
+        alternateName: alternateInstitutionalNames,
+        inLanguage: lang,
+        description: localizedPlaceDescription[lang],
         maximumAttendeeCapacity: 850,
         telephone: VENUE_INFO.contact.displayPhone,
         email: VENUE_INFO.contact.email,
@@ -474,14 +495,9 @@ export function buildInstitutionalJsonLd(pagePath = '') {
             {
                 '@type': 'Organization',
                 '@id': `${PRODUCTION_SITE_ORIGIN}/#organization`,
-                url: cleanUrl,
-                name: VENUE_INFO.school.name.tr,
-                alternateName: [
-                    VENUE_INFO.school.name.en,
-                    VENUE_INFO.school.name.el,
-                    'Galata Rum Okulu Kültür Merkezi',
-                    'Galata Greek School Cultural Center',
-                ],
+                url: cleanUrl || localizedHomeUrl,
+                name: VENUE_INFO.school.name[lang],
+                alternateName: alternateInstitutionalNames,
                 telephone: VENUE_INFO.contact.displayPhone,
                 email: VENUE_INFO.contact.email,
                 address: schoolPostalAddress,
@@ -531,36 +547,36 @@ export interface StaticPageSeoSpec {
 export const STATIC_PAGE_SEO: Record<string, StaticPageSeoSpec> = {
     '/': {
         title: {
-            tr: 'Galata Rum Okulu Vakfı - Kültür Merkezi',
-            en: 'Galata Greek School Foundation - Cultural Center',
-            el: 'Αστική Σχολή Γαλατά – Πολιτιστικό Κέντρο',
+            tr: 'Galata Rum Okulu Vakfı - Kültür Merkezi | İstanbul',
+            en: 'Galata Greek School | Cultural Center & Venue, Istanbul',
+            el: 'Αστική Σχολή Γαλατά – Πολιτιστικό Κέντρο Κωνσταντινούπολη',
         },
         h1: {
-            tr: 'The Modern Past — Galata Rum Okulu Vakfı - Kültür Merkezi',
-            en: 'The Modern Past — Galata Greek School Foundation - Cultural Center',
-            el: 'The Modern Past — Αστική Σχολή Γαλατά – Πολιτιστικό Κέντρο',
+            tr: 'Galata Rum Okulu Vakfı - Kültür Merkezi — The Modern Past',
+            en: 'Galata Greek School Foundation — Cultural Center, Istanbul',
+            el: 'Αστική Σχολή Γαλατά – Πολιτιστικό Κέντρο Κωνσταντινούπολης',
         },
         description: {
-            tr: 'İstanbul Galata’da 19. yüzyıldan kalma neoklasik simge yapı; çağdaş sanat sergileri, konferanslar, dijital arşiv ve seçkin kültürel etkinlikler merkezi.',
-            en: 'Galata Greek School — 19th-century neoclassical landmark in Karaköy, Istanbul; cultural center for contemporary art exhibitions, conferences, and archives.',
-            el: 'Ένα τοπόσημο του 19ου αιώνα στην καρδιά του Γαλατά, στις μέρες μας χώρος σύγχρονης τέχνης, συνεδρίων, ψηφιακού αρχείου και πολιτισμού στην Κωνσταντινούπολη.',
+            tr: 'Karaköy’de 1910 tarihli neoklasik simge yapı Galata Rum Okulu Vakfı - Kültür Merkezi; çağdaş sanat sergileri, bienaller, tarihçe ve etkinlik mekanı.',
+            en: 'Galata Greek School Foundation - Cultural Center in Karaköy, Istanbul: 1910 neoclassical landmark hosting contemporary art exhibitions, biennials, and events.',
+            el: 'Αστική Σχολή Γαλατά – Πολιτιστικό Κέντρο στην Κωνσταντινούπολη: νεοκλασικό τοπόσημο του 1910 για σύγχρονη τέχνη, μπιενάλε, ιστορία και εκδηλώσεις.',
         },
     },
     '/tarihce': {
         title: {
-            tr: '140 Yıllık Tarihçe & Miras | Galata Rum Okulu',
-            en: '140 Years of History & Heritage | Galata Greek School',
-            el: '140 Χρόνια Ιστορίας & Κληρονομιάς | Σχολή Γαλατά',
+            tr: 'Tarihçe (1885–Günümüz) & Mimari | Galata Rum Okulu',
+            en: 'History (1885–Present) & Architecture | Galata Greek School',
+            el: 'Ιστορία (1885–Σήμερα) & Αρχιτεκτονική | Σχολή Γαλατά',
         },
         h1: {
-            tr: '140 Yıllık Tarih',
-            en: '140 Years of History',
-            el: '140 Χρόνια Ιστορίας',
+            tr: '140 Yıllık Tarihçe (1885–Günümüz)',
+            en: '140 Years of History (1885–Present)',
+            el: '140 Χρόνια Ιστορίας (1885–Σήμερα)',
         },
         description: {
-            tr: 'Galata Rum Okulu tarihçesi: 1885’ten 1910 açılışına ve 2012 iadesinden günümüze İstanbul Beyoğlu’nda Rum cemaatinin eğitim ve kültür mirası.',
-            en: 'History of the Galata Greek School: from 1885 and its 1910 inauguration to its 2012 restitution and contemporary cultural restoration in Beyoğlu, Istanbul.',
-            el: 'Ιστορία της Αστικής Σχολής Γαλατά: από το 1885 και τα εγκαίνια του 1910 έως την επιστροφή του 2012 και τη σύγχρονη αποκατάσταση.',
+            tr: '1885 kuruluşundan 1910 neoklasik binanın açılışına, 2012 iadesinden AMMF restorasyonuna Galata Rum Okulu’nun kronolojisi, mimarları ve eğitim mirası.',
+            en: 'Explore the 1885–present timeline of Galata Greek School in Istanbul: 1910 neoclassical architecture, 2012 community restitution, and the AMMF restoration.',
+            el: 'Η ιστορία της Αστικής Σχολής Γαλατά από το 1885 και τα εγκαίνια του 1910 έως την απόδοση του 2012, την αποκατάσταση AMMF και το εκπαιδευτικό της έργο.',
         },
     },
     '/arsiv': {
@@ -616,36 +632,36 @@ export const STATIC_PAGE_SEO: Record<string, StaticPageSeoSpec> = {
     },
     '/mekan-kiralama': {
         title: {
-            tr: 'Tarihi Kültür, Sergi ve Etkinlik Mekanı | Galata Rum Okulu',
+            tr: 'Tarihi Mekan Kiralama & Etkinlik Alanı | Galata Rum Okulu',
             en: 'Heritage Venue & Cultural Event Space | Galata Greek School',
-            el: 'Ιστορικός Χώρος Πολιτισμού & Εκδηλώσεων | Αστική Σχολή Γαλατά',
+            el: 'Ιστορικός Χώρος Εκδηλώσεων & Ενοικίαση | Σχολή Γαλατά',
         },
         h1: {
-            tr: 'Asırlık Mirasın Kalbinde Kültür ve Etkinlik Mekanı',
-            en: 'A Century-Old Heritage Space for Culture & Gatherings',
-            el: 'Ιστορικός Χώρος Πολιτισμού και Εκδηλώσεων στον Γαλατά',
+            tr: 'Asırlık Mirasın Kalbinde Tarihi Mekan Kiralama ve Etkinlik Alanı',
+            en: 'Heritage Event Space & Historic Venue Hire in Karaköy, Istanbul',
+            el: 'Ενοικίαση Ιστορικού Χώρου Εκδηλώσεων & Πολιτισμού στον Γαλατά',
         },
         description: {
-            tr: '1885’ten bugüne Karaköy’ün neoklasik simge yapısı Galata Rum Okulu Vakfı; çağdaş sanat sergileri, konferanslar ve seçkin davetler için 1.060 m² tarihi mekan.',
-            en: 'A 19th-century neoclassical landmark in Karaköy, Istanbul. Three restored floors (1,060 m²) hosted by the Foundation for exhibitions, conferences, and select events.',
-            el: 'Νεοκλασικό τοπόσημο του 19ου αιώνα στον Γαλατά: 1.060 τ.μ. αποκατεστημένων χώρων του Ιδρύματος για εκθέσεις σύγχρονης τέχνης, συνέδρια και επιλεγμένες εκδηλώσεις.',
+            tr: 'Karaköy’de 1910 tarihli 1.060 m² etkinlik ve sergi mekanı kiralama. Konferans, lansman, gala ve sergiler için 3 kat, 850 kişi kapasite ve kat planları.',
+            en: 'Hire a 1910 neoclassical heritage venue in Karaköy, Istanbul. 1,060 m² across 3 restored floors (up to 850 guests) for exhibitions, conferences, and galas.',
+            el: 'Ενοικίαση ιστορικού νεοκλασικού χώρου 1.060 m² στον Γαλατά (έως 850 άτομα) για εκθέσεις σύγχρονης τέχνης, συνέδρια, εταιρικές παρουσιάσεις και γκαλά.',
         },
     },
     '/gecmis-etkinlikler': {
         title: {
-            tr: 'Geçmiş Etkinlikler & Sergiler | Galata Rum Okulu',
-            en: 'Past Events & Exhibitions | Galata Greek School',
-            el: 'Παρελθούσες Εκδηλώσεις & Εκθέσεις | Σχολή Γαλατά',
+            tr: 'Sergiler, Bienaller & Etkinlik Arşivi | Galata Rum Okulu',
+            en: 'Exhibitions, Biennials & Past Events | Galata Greek School',
+            el: 'Εκθέσεις, Μπιενάλε & Αρχείο Εκδηλώσεων | Σχολή Γαλατά',
         },
         h1: {
-            tr: 'Geçmiş Etkinlikler',
-            en: 'Past Events',
-            el: 'Παρελθούσες Εκδηλώσεις',
+            tr: 'Sergiler, Bienaller ve Geçmiş Etkinlikler',
+            en: 'Exhibitions, Biennials & Past Events',
+            el: 'Εκθέσεις, Μπιενάλε & Παρελθούσες Εκδηλώσεις',
         },
         description: {
-            tr: 'Galata Rum Okulu Vakfı - Kültür Merkezi geçmiş etkinlikler arşivi: İstanbul Bienali, çağdaş sanat sergileri, kurumsal lansmanlar, sempozyumlar ve konserler.',
-            en: 'Past events archive of the Galata Greek School Cultural Center: Istanbul Biennial, contemporary art exhibitions, brand showcases, symposia, and concerts.',
-            el: 'Αρχείο παρελθουσών εκδηλώσεων της Αστικής Σχολής Γαλατά – Πολιτιστικού Κέντρου: Μπιενάλε Κωνσταντινούπολης, εκθέσεις σύγχρονης τέχνης, συμπόσια και συναυλίες.',
+            tr: 'İstanbul Bienali, 212 Photography Istanbul, çağdaş sanat sergileri, konserler ve sempozyumlar dahil 100’den fazla geçmiş etkinlik ve sergi kaydını inceleyin.',
+            en: 'Browse 100+ past exhibitions and events at Galata Greek School in Istanbul, including the Istanbul Biennial, 212 Photography Istanbul, concerts, and talks.',
+            el: 'Εξερευνήστε 100+ εκθέσεις και εκδηλώσεις στην Αστική Σχολή Γαλατά: Μπιενάλε Κωνσταντινούπολης, σύγχρονη τέχνη, συναυλίες, συμπόσια και παρουσιάσεις.',
         },
     },
     '/bize-ulasin': {

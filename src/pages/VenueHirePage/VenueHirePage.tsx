@@ -454,8 +454,12 @@ export default function VenueHirePage() {
                                 }
                             } : {}),
                             "sameAs": [
-                                "https://www.instagram.com/galatarumokulukulturmerkezi/",
-                                "https://tr.wikipedia.org/wiki/Galata_Rum_İlkokulu",
+                                VENUE_INFO.contact.instagramUrl,
+                                VENUE_INFO.contact.youtubeUrl,
+                                VENUE_INFO.contact.facebookUrl,
+                                VENUE_INFO.contact.xUrl,
+                                "https://tr.wikipedia.org/wiki/Galata_Rum_Okulu",
+                                "https://www.wikidata.org/wiki/Q131902781",
                                 VENUE_INFO.contact.mapsUrl,
                                 "https://www.google.com/maps?cid=5985796472069547113"
                             ]
@@ -687,7 +691,7 @@ export default function VenueHirePage() {
                         </div>
                         <div className="venue-quick-inquiry__actions">
                             <button type="submit" className="venue-cta__btn">
-                                {l === 'tr' ? 'Talep Formuna Devam Et →' : l === 'el' ? 'Συνέχεια στη Φόρμα Αιτήματος →' : 'Continue to Inquiry Form →'}
+                                {l === 'tr' ? 'Müsaitlik & Teklif Talebi Oluştur →' : l === 'el' ? 'Έλεγχος Διαθεσιμότητας & Αίτημα Προσφοράς →' : 'Check Availability & Request Proposal →'}
                             </button>
                             <Link to={localizePath('/gecmis-etkinlikler')} className="venue-quick-inquiry__secondary">
                                 {l === 'tr' ? 'Geçmiş Etkinlik ve Sergileri İnceleyin →' : l === 'el' ? 'Δείτε Παρελθούσες Εκδηλώσεις & Εκθέσεις →' : 'Explore Past Events & Exhibitions →'}
@@ -828,10 +832,10 @@ export default function VenueHirePage() {
                     </h2>
                     <p className="venue-cta__text">
                         {lang === 'tr'
-                            ? '19. yüzyıldan günümüze uzanan anıtsal neoklasik mimarisi, yüksek tavanlı salonları ve zamansız atmosferiyle Galata Rum Okulu Vakfı - Kültür Merkezi; uluslararası bienallerden çağdaş sanat sergilerine, akademik konferanslardan seçkin davetlere kadar anlamlı buluşmalara ev sahipliği yapar.'
+                            ? '19. yüzyıldan günümüze uzanan neoklasik mimarisi ve 1.060 m² salonlarıyla Galata Rum Okulu Vakfı - Kültür Merkezi; sergiler, konferanslar ve kurumsal davetler için tarihi mekan kiralama imkanı sunar. Gerçekleştirdiğiniz her etkinlik, 1885’ten gelen kültürel mirasın ve tarihi yapının korunmasına doğrudan katkı sağlar.'
                             : lang === 'el'
-                                ? 'Με τη μνημειακή νεοκλασική αρχιτεκτονική του 19ου αιώνα, τις ψηλοτάβανες αίθουσες και τη διαχρονική της ατμόσφαιρα, η Αστική Σχολή Γαλατά – Πολιτιστικό Κέντρο φιλοξενεί διεθνείς μπιενάλε, εκθέσεις σύγχρονης τέχνης, επιστημονικά συνέδρια και εκλεκτές συναντήσεις.'
-                                : 'With its monumental 19th-century neoclassical architecture, high-ceilinged halls, and timeless atmosphere, the Galata Greek School Foundation - Cultural Center hosts meaningful gatherings — from international biennials and contemporary art exhibitions to academic conferences and select receptions.'}
+                                ? 'Με τη νεοκλασική αρχιτεκτονική του 19ου αιώνα και 1.060 m² αιθουσών, η Αστική Σχολή Γαλατά – Πολιτιστικό Κέντρο διατίθεται για εκθέσεις, συνέδρια και επιλεγμένες εκδηλώσεις. Κάθε διοργάνωση συμβάλλει άμεσα στη διατήρηση του ιστορικού κτιρίου του 1885 και της πολιτιστικής μας κληρονομιάς.'
+                                : 'With its 19th-century neoclassical architecture and 1,060 m² of restored halls, the Galata Greek School Foundation - Cultural Center hosts exhibitions, conferences, and select gatherings. Every event hosted here directly supports the preservation of our 1885 historic monument and cultural heritage.'}
                     </p>
                     <div className="venue-cta__actions">
                         <Link
