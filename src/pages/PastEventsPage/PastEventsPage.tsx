@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useI18n } from '../../i18n/I18nContext';
-import { supabase } from '../../services/supabaseClient';
+import { fetchPublicSupabaseRows } from '../../utils/publicSupabaseFetch';
 import { getCuratedEventTitle } from '../../services/dbSync';
 import { resolveEventSlug, normalizeEventEditorialFields } from '../../utils/eventSlug';
 import { PRODUCTION_SITE_ORIGIN, normalizeLegacyMediaUrl } from '../../config/venueInfo';
@@ -13,7 +13,9 @@ import './PastEventsPage.css';
 const CURATED_EVENT_TAG_EL: Record<string, string> = {
     'Sanat Sergisi & Bienal': 'Έκθεση Τέχνης & Μπιενάλε',
     'Konferans, Söyleşi & Sempozyum': 'Συνέδριο, Ομιλία & Συμπόσιο',
+    'Konferans & Sempozyum': 'Συνέδριο & Συμπόσιο',
     'Kurumsal Etkinlik & Lansman': 'Εταιρική Εκδήλωση & Παρουσίαση',
+    'Özel Resepsiyon & Lansman': 'Ιδιωτική Δεξίωση & Παρουσίαση',
     'Performans, Konser & Tiyatro': 'Παράσταση, Συναυλία & Θέατρο',
     'Atölye & Eğitim': 'Εργαστήριο & Εκπαίδευση',
 };
@@ -45,69 +47,96 @@ export default function PastEventsPage() {
     const sentinelRef = useRef<HTMLDivElement | null>(null);
     const PAGE_SIZE = 10;
 
-    // Fetch tags and counts once
+    // Fetch tags and counts once (auth-lock-free direct PostgREST)
     useEffect(() => {
+        const controller = new AbortController();
         const fetchTags = async () => {
-            const { data } = await supabase
-                .from('past_events')
-                .select('sub_tag, type_tr, type_en, type_el')
-                .eq('status', 'published');
-            
-            if (data) {
-                const counts: Record<string, number> = {};
-                const labels: Record<string, { tr: string; en: string; el: string }> = {};
-                data.forEach(e => {
-                    const tag = e.sub_tag || e.type_tr || '';
-                    if (tag && tag.trim().length > 0) {
-                        counts[tag] = (counts[tag] || 0) + 1;
-                        if (!labels[tag]) {
-                            labels[tag] = {
-                                tr: e.sub_tag || e.type_tr || tag,
-                                en: e.type_en || e.type_tr || tag,
-                                el: CURATED_EVENT_TAG_EL[tag] || e.type_el || e.type_en || e.type_tr || tag,
-                            };
+            try {
+                const data = await fetchPublicSupabaseRows(
+                    'past_events',
+                    new URLSearchParams({
+                        select: 'sub_tag,type_tr,type_en,type_el',
+                        status: 'eq.published',
+                    }),
+                    controller.signal
+                );
+
+                if (data) {
+                    const counts: Record<string, number> = {};
+                    const labels: Record<string, { tr: string; en: string; el: string }> = {};
+                    data.forEach((e) => {
+                        const tag = e.sub_tag || e.type_tr || '';
+                        if (tag && tag.trim().length > 0) {
+                            counts[tag] = (counts[tag] || 0) + 1;
+                            if (!labels[tag]) {
+                                labels[tag] = {
+                                    tr: e.sub_tag || e.type_tr || tag,
+                                    en: e.type_en || e.type_tr || tag,
+                                    el: CURATED_EVENT_TAG_EL[tag] || e.type_el || e.type_en || e.type_tr || tag,
+                                };
+                            }
                         }
-                    }
-                });
-                setTagCounts(counts);
-                setTagLabels(labels);
-                setSubTags(Object.keys(counts).sort((a, b) => counts[b] - counts[a]));
-                setTotalEvents(data.length);
+                    });
+                    setTagCounts(counts);
+                    setTagLabels(labels);
+                    setSubTags(Object.keys(counts).sort((a, b) => counts[b] - counts[a]));
+                    setTotalEvents(data.length);
+                }
+            } catch {
+                // Ignore abort
             }
         };
         fetchTags();
+        return () => controller.abort();
     }, []);
 
-    // Fetch paginated events based on page and filter
+    // Fetch paginated events based on page and filter (auth-lock-free direct PostgREST)
     useEffect(() => {
+        const controller = new AbortController();
+        let active = true;
+
         const fetchEvents = async () => {
             setLoading(true);
-            let query = supabase
-                .from('past_events')
-                .select('id, slug, cover_image_url, title_tr, title_en, title_el, event_date, type_tr, type_en, type_el, sub_tag')
-                .eq('status', 'published')
-                .order('event_date', { ascending: false })
-                .range(page * PAGE_SIZE, (page + 1) * PAGE_SIZE - 1);
+            try {
+                const params = new URLSearchParams({
+                    select: 'id,slug,cover_image_url,title_tr,title_en,title_el,event_date,type_tr,type_en,type_el,sub_tag',
+                    status: 'eq.published',
+                    order: 'event_date.desc',
+                    limit: String(PAGE_SIZE),
+                    offset: String(page * PAGE_SIZE),
+                });
 
-            if (activeFilter) {
-                query = query.or(`sub_tag.eq."${activeFilter}",type_tr.eq."${activeFilter}"`);
-            }
-
-            const { data } = await query;
-            if (data) {
-                const normalized = data.map(normalizeEventEditorialFields);
-                if (page === 0) {
-                    setEvents(normalized);
-                } else {
-                    setEvents(prev => [...prev, ...normalized]);
+                if (activeFilter) {
+                    const escaped = activeFilter.replace(/"/g, '\\"');
+                    params.set('or', `(sub_tag.eq."${escaped}",type_tr.eq."${escaped}")`);
                 }
-                setHasMore(data.length === PAGE_SIZE);
-            } else {
-                setHasMore(false);
+
+                const data = await fetchPublicSupabaseRows('past_events', params, controller.signal);
+                if (!active) return;
+
+                if (data) {
+                    const normalized = data.map(normalizeEventEditorialFields);
+                    if (page === 0) {
+                        setEvents(normalized);
+                    } else {
+                        setEvents((prev) => [...prev, ...normalized]);
+                    }
+                    setHasMore(data.length === PAGE_SIZE);
+                } else {
+                    setHasMore(false);
+                }
+            } catch {
+                if (active) setHasMore(false);
+            } finally {
+                if (active) setLoading(false);
             }
-            setLoading(false);
         };
         fetchEvents();
+
+        return () => {
+            active = false;
+            controller.abort();
+        };
     }, [page, activeFilter]);
 
     // Handle filter clicks

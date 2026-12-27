@@ -66,6 +66,7 @@ export default function AdminEvents() {
     // Form State
     const [isEditing, setIsEditing] = useState(false);
     const [currentId, setCurrentId] = useState<string | null>(null);
+    const [currentSlug, setCurrentSlug] = useState<string>('');
     const [activeLangTab, setActiveLangTab] = useState<'tr' | 'en' | 'el'>('tr');
     const [formData, setFormData] = useState({
         cover_image_url: '',
@@ -132,6 +133,7 @@ export default function AdminEvents() {
     const resetForm = () => {
         setIsEditing(false);
         setCurrentId(null);
+        setCurrentSlug('');
         setFormData({
             cover_image_url: '',
             thumbnail_images: [],
@@ -159,6 +161,7 @@ export default function AdminEvents() {
     const editItem = (item: any) => {
         setIsEditing(true);
         setCurrentId(item.id);
+        setCurrentSlug(typeof item.slug === 'string' ? item.slug.trim() : '');
         const matchedKey = resolveCategoryKey(item.type_tr || '', item.type_en || '', eventCategories);
         const matchedCat = eventCategories.find(c => c.key === matchedKey);
         setFormData({
@@ -196,9 +199,24 @@ export default function AdminEvents() {
 
         try {
             const payload: any = { ...formData, sub_tag: null };
-            // Auto-generate slug from title_tr if not editing
-            if (!isEditing) {
-                payload.slug = slugify(formData.title_tr);
+            // Auto-generate deterministic, collision-free slug for new events or legacy rows missing a slug
+            if (!isEditing || !currentSlug) {
+                const baseSlug = slugify(formData.title_tr) || `etkinlik-${Date.now()}`;
+                const takenSlugs = new Set(
+                    events
+                        .filter((ev) => !currentId || ev.id !== currentId)
+                        .map((ev) => (typeof ev.slug === 'string' ? ev.slug.trim() : ''))
+                        .filter(Boolean)
+                );
+                let uniqueSlug = baseSlug;
+                if (takenSlugs.has(uniqueSlug)) {
+                    const yearSuffix = (formData.event_date || '').slice(0, 4);
+                    uniqueSlug =
+                        yearSuffix && !takenSlugs.has(`${baseSlug}-${yearSuffix}`)
+                            ? `${baseSlug}-${yearSuffix}`
+                            : `${baseSlug}-${Date.now().toString().slice(-4)}`;
+                }
+                payload.slug = uniqueSlug;
             }
 
             if (isEditing && currentId) {

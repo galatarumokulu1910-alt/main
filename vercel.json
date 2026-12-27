@@ -1857,6 +1857,10 @@
     ],
     "rewrites": [
         {
+            "source": "/sitemap.xml",
+            "destination": "/api/sitemap"
+        },
+        {
             "source": "/events.json",
             "destination": "/api/events-feed?format=json"
         },
@@ -1923,6 +1927,18 @@
         {
             "source": "/el/arsiv/:path*",
             "destination": "/el/admin/index.html"
+        },
+        {
+            "source": "/gecmis-etkinlikler/:slug",
+            "destination": "/api/event-page?lang=tr&slug=:slug"
+        },
+        {
+            "source": "/en/gecmis-etkinlikler/:slug",
+            "destination": "/api/event-page?lang=en&slug=:slug"
+        },
+        {
+            "source": "/el/gecmis-etkinlikler/:slug",
+            "destination": "/api/event-page?lang=el&slug=:slug"
         },
         {
             "source": "/:path*",

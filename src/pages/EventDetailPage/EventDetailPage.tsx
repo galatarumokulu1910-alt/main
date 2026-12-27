@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useI18n } from '../../i18n/I18nContext';
-import { supabase } from '../../services/supabaseClient';
+import { fetchPublicSupabaseRows } from '../../utils/publicSupabaseFetch';
 import { trackEvent } from '../../utils/analytics';
 import {
     getCuratedEventDescription,
@@ -21,7 +21,9 @@ import './EventDetailPage.css';
 const CURATED_EVENT_TAG_EL: Record<string, string> = {
     'Sanat Sergisi & Bienal': 'Έκθεση Τέχνης & Μπιενάλε',
     'Konferans, Söyleşi & Sempozyum': 'Συνέδριο, Ομιλία & Συμπόσιο',
+    'Konferans & Sempozyum': 'Συνέδριο & Συμπόσιο',
     'Kurumsal Etkinlik & Lansman': 'Εταιρική Εκδήλωση & Παρουσίαση',
+    'Özel Resepsiyon & Lansman': 'Ιδιωτική Δεξίωση & Παρουσίαση',
     'Performans, Konser & Tiyatro': 'Παράσταση, Συναυλία & Θέατρο',
     'Atölye & Eğitim': 'Εργαστήριο & Εκπαίδευση',
 };
@@ -52,69 +54,117 @@ export default function EventDetailPage() {
     }, [eventData, l]);
 
     useEffect(() => {
+        const controller = new AbortController();
+        let active = true;
+
         const fetchEvent = async () => {
             if (!slug) {
                 setLoading(false);
                 return;
             }
             const preservedMatch = getPreservedLegacyEvent(slug);
-            if (!preservedMatch) {
+            if (preservedMatch) {
+                setEventData(preservedMatch);
+                setLoading(false);
+            } else {
                 setLoading(true);
             }
 
-            // 1. Try slug column first
-            let result = await supabase
-                .from('past_events')
-                .select('*')
-                .eq('slug', slug)
-                .maybeSingle();
+            let matchedRow: any = null;
 
-            // 2. Try stabilized slug mapping (for the 5 events whose DB slug was null before migration)
-            if (!result.data) {
-                const stabilizedId = resolveEventIdFromStabilizedSlug(slug);
-                if (stabilizedId) {
-                    result = await supabase
-                        .from('past_events')
-                        .select('*')
-                        .eq('id', stabilizedId)
-                        .maybeSingle();
+            try {
+                // 1. Direct auth-free lookup by slug (only published events)
+                const bySlugRows = await fetchPublicSupabaseRows(
+                    'past_events',
+                    new URLSearchParams({
+                        select: '*',
+                        status: 'eq.published',
+                        slug: `eq.${slug}`,
+                        limit: '1',
+                    }),
+                    controller.signal
+                );
+                matchedRow = bySlugRows?.[0] ?? null;
+
+                // 2. Stabilized slug mapping fallback
+                if (!matchedRow) {
+                    const stabilizedId = resolveEventIdFromStabilizedSlug(slug);
+                    if (stabilizedId) {
+                        const byStabRows = await fetchPublicSupabaseRows(
+                            'past_events',
+                            new URLSearchParams({
+                                select: '*',
+                                status: 'eq.published',
+                                id: `eq.${stabilizedId}`,
+                                limit: '1',
+                            }),
+                            controller.signal
+                        );
+                        matchedRow = byStabRows?.[0] ?? null;
+                    }
                 }
+
+                // 3. Legacy UUID deep-link fallback
+                if (!matchedRow && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(slug)) {
+                    const byIdRows = await fetchPublicSupabaseRows(
+                        'past_events',
+                        new URLSearchParams({
+                            select: '*',
+                            status: 'eq.published',
+                            id: `eq.${slug}`,
+                            limit: '1',
+                        }),
+                        controller.signal
+                    );
+                    matchedRow = byIdRows?.[0] ?? null;
+                }
+            } catch {
+                // Fall back to bundled snapshot if network/abort fails
             }
 
-            // 3. Fallback: try as UUID id (for backward compatibility with legacy UUID deep links)
-            if (!result.data && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(slug)) {
-                result = await supabase
-                    .from('past_events')
-                    .select('*')
-                    .eq('id', slug)
-                    .maybeSingle();
-            }
-
-            const current = result.data ?? preservedMatch ?? null;
+            if (!active) return;
+            const current = matchedRow ?? preservedMatch ?? null;
             setEventData(current);
             setLoading(false);
 
             if (current) {
-                const { data: relData } = await supabase
-                    .from('past_events')
-                    .select('id, slug, title_tr, title_en, title_el, cover_image_url, event_date, type_tr, type_en, type_el, sub_tag')
-                    .eq('status', 'published')
-                    .neq('id', current.id)
-                    .order('event_date', { ascending: false })
-                    .limit(12);
-
-                if (relData && relData.length > 0) {
-                    const sameCategory = relData.filter(
-                        (r: any) =>
-                            (current.sub_tag && r.sub_tag === current.sub_tag) ||
-                            (current.type_tr && r.type_tr === current.type_tr)
+                try {
+                    const relData = await fetchPublicSupabaseRows(
+                        'past_events',
+                        new URLSearchParams({
+                            select: 'id,slug,title_tr,title_en,title_el,cover_image_url,event_date,type_tr,type_en,type_el,sub_tag',
+                            status: 'eq.published',
+                            id: `neq.${current.id}`,
+                            order: 'event_date.desc',
+                            limit: '12',
+                        }),
+                        controller.signal
                     );
-                    const picked = (sameCategory.length >= 3 ? sameCategory : [...sameCategory, ...relData.filter((r: any) => !sameCategory.includes(r))]).slice(0, 3);
-                    setRelatedEvents(picked);
+
+                    if (active && relData && relData.length > 0) {
+                        const sameCategory = relData.filter(
+                            (r: any) =>
+                                (current.sub_tag && r.sub_tag === current.sub_tag) ||
+                                (current.type_tr && r.type_tr === current.type_tr)
+                        );
+                        const picked = (
+                            sameCategory.length >= 3
+                                ? sameCategory
+                                : [...sameCategory, ...relData.filter((r: any) => !sameCategory.includes(r))]
+                        ).slice(0, 3);
+                        setRelatedEvents(picked);
+                    }
+                } catch {
+                    // Ignore non-critical related events error
                 }
             }
         };
         fetchEvent();
+
+        return () => {
+            active = false;
+            controller.abort();
+        };
     }, [slug]);
 
     const rawGalleryImages: string[] = eventData?.thumbnail_images || eventData?.gallery_urls || [];

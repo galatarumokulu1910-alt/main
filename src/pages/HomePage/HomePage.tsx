@@ -15,7 +15,9 @@ import './HomePage.css';
 const CURATED_EVENT_TAG_EL: Record<string, string> = {
     'Sanat Sergisi & Bienal': 'Έκθεση Τέχνης & Μπιενάλε',
     'Konferans, Söyleşi & Sempozyum': 'Συνέδριο, Ομιλία & Συμπόσιο',
+    'Konferans & Sempozyum': 'Συνέδριο & Συμπόσιο',
     'Kurumsal Etkinlik & Lansman': 'Εταιρική Εκδήλωση & Παρουσίαση',
+    'Özel Resepsiyon & Lansman': 'Ιδιωτική Δεξίωση & Παρουσίαση',
     'Performans, Konser & Tiyatro': 'Παράσταση, Συναυλία & Θέατρο',
     'Atölye & Eğitim': 'Εργαστήριο & Εκπαίδευση',
 };

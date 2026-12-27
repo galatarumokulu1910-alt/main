@@ -1211,7 +1211,68 @@ function writeRouteFile(distDir, routePath, htmlContent) {
     fs.writeFileSync(outPath, htmlContent, 'utf8');
 }
 
-function run() {
+async function fetchLiveSupabaseEventsForBuild(existingEvents) {
+    const supabaseUrl = (process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL || 'https://tvloakrlqazcadokliaf.supabase.co').replace(/\/+$/, '');
+    const supabaseKey =
+        process.env.VITE_SUPABASE_ANON_KEY ||
+        process.env.SUPABASE_ANON_KEY ||
+        'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR2bG9ha3JscWF6Y2Fkb2tsaWFmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI5NTMwODcsImV4cCI6MjA4ODUyOTA4N30.yU2-aCCeVG9nuSAYQba04LZjVBIHsL64Mae0HckzZRo';
+
+    try {
+        const selectCols =
+            'id,slug,title_tr,title_en,title_el,event_date,cover_image_url,type_tr,type_en,type_el,description_tr,description_en,description_el,created_at';
+        const res = await fetch(
+            `${supabaseUrl}/rest/v1/past_events?status=eq.published&select=${selectCols}&order=event_date.desc,created_at.desc`,
+            {
+                headers: {
+                    apikey: supabaseKey,
+                    Authorization: `Bearer ${supabaseKey}`,
+                    Accept: 'application/json',
+                },
+                signal: AbortSignal.timeout(6000),
+            }
+        );
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const liveRows = await res.json();
+        if (!Array.isArray(liveRows) || liveRows.length === 0) return existingEvents;
+
+        const existingIds = new Set(existingEvents.map((e) => e.id));
+        const livePublishedIds = new Set(liveRows.map((r) => r.id));
+        const kept = existingEvents.filter((e) => livePublishedIds.has(e.id));
+        const cleanLf = (s) => (typeof s === 'string' ? s.replace(/\r\n/g, '\n').trim() : '');
+
+        let addedCount = 0;
+        for (const r of liveRows) {
+            if (!existingIds.has(r.id)) {
+                addedCount++;
+                kept.push({
+                    id: r.id,
+                    slug: cleanLf(r.slug) || r.id,
+                    title_tr: cleanLf(r.title_tr),
+                    title_en: cleanLf(r.title_en),
+                    title_el: cleanLf(r.title_el),
+                    event_date: r.event_date,
+                    cover_image_url: r.cover_image_url,
+                    type_tr: cleanLf(r.type_tr),
+                    type_en: cleanLf(r.type_en),
+                    type_el: cleanLf(r.type_el),
+                    description_tr: cleanLf(r.description_tr),
+                    description_en: cleanLf(r.description_en),
+                    description_el: cleanLf(r.description_el),
+                });
+            }
+        }
+        if (addedCount > 0) {
+            console.log(`Live Supabase build sync: auto-merged ${addedCount} newly published /admin event(s).`);
+        }
+        return kept;
+    } catch (err) {
+        console.warn(`Live Supabase build sync skipped (using bundled snapshot): ${err instanceof Error ? err.message : String(err)}`);
+        return existingEvents;
+    }
+}
+
+async function run() {
     const distDir = path.join(__dirname, 'dist');
     const indexHtmlPath = path.join(distDir, 'index.html');
     const appHtmlPath = path.join(distDir, 'app.html');
@@ -1280,7 +1341,7 @@ function run() {
 
     const snapshotPath = path.join(__dirname, 'src', 'data', 'seoRouteSnapshot.json');
     const snapshot = JSON.parse(fs.readFileSync(snapshotPath, 'utf8'));
-    const events = snapshot.events || [];
+    const events = await fetchLiveSupabaseEventsForBuild(snapshot.events || []);
     const artifacts = snapshot.artifacts || [];
 
     const usedTitles = new Set();
@@ -1761,7 +1822,10 @@ function run() {
     const sitemapXml = xmlLines.join('\n') + '\n';
 
     fs.writeFileSync(path.join(__dirname, 'public', 'sitemap.xml'), sitemapXml, 'utf8');
-    fs.writeFileSync(path.join(distDir, 'sitemap.xml'), sitemapXml, 'utf8');
+    fs.writeFileSync(path.join(distDir, 'sitemap-static.xml'), sitemapXml, 'utf8');
+    if (fs.existsSync(path.join(distDir, 'sitemap.xml'))) {
+        fs.unlinkSync(path.join(distDir, 'sitemap.xml'));
+    }
 
     for (const staticFile of ['robots.txt', 'llms.txt', 'llms-full.txt', 'index.md', 'mekan-kiralama.md', 'speculation-rules.json']) {
         const srcFile = path.join(__dirname, 'public', staticFile);
@@ -1775,4 +1839,7 @@ function run() {
     );
 }
 
-run();
+run().catch((err) => {
+    console.error('Prerender fatal error:', err);
+    process.exit(1);
+});
