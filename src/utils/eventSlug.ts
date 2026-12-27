@@ -24,6 +24,8 @@ const STABILIZED_EVENT_SLUGS: Record<string, string> = {
     '3d4515ad-474c-45e6-a6fe-39661700191e': '20-istanbul-uluslararasi-mimarlik-ve-kent-filmleri-festivali',
     '3f64b512-eb83-4615-b3cb-7f7e412ab263': 'martin-parr-short-and-sweet-sergisi-mavi-jeans',
     'cce2fe9c-68c9-4159-9992-5a7d0c1c114e': '9-212-photography-istanbul-2026',
+    '0c6b3c27-3011-4add-8967-d07e0fdd762b': 'rebetika-sonsuza-dek',
+    '50de2036-d45b-4d89-b8d9-de28df31ce56': 'yunan-edebiyatinin-uzun-yolculugu-sergisi',
 };
 
 const SLUG_TO_EVENT_ID: Record<string, string> = Object.fromEntries(

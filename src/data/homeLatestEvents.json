@@ -1,5 +1,29 @@
 [
   {
+    "id": "50de2036-d45b-4d89-b8d9-de28df31ce56",
+    "slug": "yunan-edebiyatinin-uzun-yolculugu-sergisi",
+    "cover_image_url": "https://tvloakrlqazcadokliaf.supabase.co/storage/v1/object/public/media/events/a14nmvu8qxt_1797539474444.webp",
+    "title_tr": "\"Yunan Edebiyatının Uzun Yolculuğu. Coğrafyalar, Sesler, Dönüm Noktaları\" sergisi",
+    "title_en": "“The Long Journey of Greek Literature: Geographies, Voices, Milestones” Exhibition",
+    "title_el": "Έκθεση «Ελληνική Λογοτεχνία. Ένα μακρύ ταξίδι. Σταθμοί, γεωγραφίες, φωνές»",
+    "event_date": "2026-12-15",
+    "type_tr": "Konferans & Sempozyum",
+    "type_en": "Conference & Symposium",
+    "type_el": "Συνέδριο & Συμπόσιο"
+  },
+  {
+    "id": "0c6b3c27-3011-4add-8967-d07e0fdd762b",
+    "slug": "rebetika-sonsuza-dek",
+    "cover_image_url": "https://tvloakrlqazcadokliaf.supabase.co/storage/v1/object/public/media/events/a002ewl1xef_1797539170136.webp",
+    "title_tr": "“Rebetika Sonsuza Dek”",
+    "title_en": "“Rebetika Forever”",
+    "title_el": "«Ρεμπέτικα εις τους Αιώνας»",
+    "event_date": "2026-12-12",
+    "type_tr": "Performans, Konser & Tiyatro",
+    "type_en": "Performance, Concert & Theater",
+    "type_el": "Παράσταση, Συναυλία & Θέατρο"
+  },
+  {
     "id": "3d4515ad-474c-45e6-a6fe-39661700191e",
     "slug": "20-istanbul-uluslararasi-mimarlik-ve-kent-filmleri-festivali",
     "cover_image_url": "https://tvloakrlqazcadokliaf.supabase.co/storage/v1/object/public/media/events/l1ivdsy1fs_1796142455508.webp",
@@ -10,29 +34,5 @@
     "type_tr": "Özel Resepsiyon & Lansman",
     "type_en": "Private Reception & Brand Launch",
     "type_el": "Ιδιωτική Δεξίωση & Παρουσίαση"
-  },
-  {
-    "id": "3f64b512-eb83-4615-b3cb-7f7e412ab263",
-    "slug": "martin-parr-short-and-sweet-sergisi-mavi-jeans",
-    "cover_image_url": "https://tvloakrlqazcadokliaf.supabase.co/storage/v1/object/public/media/events/7cm4jb44qiy_1796141681662.webp",
-    "title_tr": "Martin Parr: Short & Sweet Sergisi — Mavi Jeans",
-    "title_en": "Martin Parr: Short & Sweet Exhibition — Mavi Jeans",
-    "title_el": "Έκθεση Martin Parr «Short & Sweet» — Mavi Jeans",
-    "event_date": "2026-10-03",
-    "type_tr": "Sanat Sergisi & Bienal",
-    "type_en": "Art Exhibition & Biennial",
-    "type_el": "Έκθεση Τέχνης & Μπιενάλε"
-  },
-  {
-    "id": "cce2fe9c-68c9-4159-9992-5a7d0c1c114e",
-    "slug": "9-212-photography-istanbul-2026",
-    "cover_image_url": "/images/events/212-photography-istanbul-2026-cover.webp",
-    "title_tr": "9. 212 Photography Istanbul",
-    "title_en": "9th 212 Photography Istanbul",
-    "title_el": "9ο 212 Photography Istanbul",
-    "event_date": "2026-09-26",
-    "type_tr": "Sanat Sergisi & Bienal",
-    "type_en": "Art Exhibition & Biennial",
-    "type_el": "Έκθεση Τέχνης & Μπιενάλε"
   }
 ]
